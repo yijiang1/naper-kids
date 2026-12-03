@@ -13,8 +13,8 @@ file.
 
 ## How the pieces fit together
 
-- **`venues.json`** — the actual content. `venues` is the curated list (89
-  entries as of Sep 2026: id, name, category, lat/lng, address, rating, phone, website,
+- **`venues.json`** — the actual content. `venues` is the curated list (105
+  entries as of Dec 2026: id, name, category, lat/lng, address, rating, phone, website,
   hours, cost, age, note, plus `place_id` once the updater has matched it
   to Google). Also hand-curated, and always optional (missing = the
   default): `season` (`"year-round"` (default) / `"summer"` / `"winter"` /
