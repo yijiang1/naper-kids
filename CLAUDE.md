@@ -48,8 +48,11 @@ file.
   hand-curated `note`, `hours`, `cost`, `age`, `season`, `tags`, `indoor`,
   `kids_menu`, `sound`, or `sensory_support` fields; it only refreshes rating/address/phone/website/lat/lng, and only
   when Google actually returns a value. Google results are matched to
-  existing venues by `place_id`, then by id slug, then by "within 150 m and
-  names mostly overlap" (see `MATCH_RADIUS_M` / `MATCH_NAME_SCORE`).
+  existing venues by `place_id`, then by id slug (only within 2 km and only
+  if the venue has no different `place_id`; see `SLUG_MATCH_RADIUS_M`), then
+  by "within 150 m and names mostly overlap" (see `MATCH_RADIUS_M` /
+  `MATCH_NAME_SCORE`). If every search fails, it exits 1 without touching
+  `venues.json`, so the weekly run shows red instead of a fake fresh date.
   Unmatched results go to `candidates`, except second Google listings of an
   already-matched venue and anything beyond `MAX_CANDIDATE_DISTANCE_M`
   (~55 mi, covering the Chicago six-county metro) from `CENTER`, which are
@@ -300,8 +303,10 @@ and run `node --check` on it. (The first commit shipped with a missing
   which case a rating just stays in `localStorage` (`naperkids_sound_v1`) and
   the footer note stays hidden. One row per (place, browser) in a `ratings` table: the browser's
   random id is `naperkids_voter_v1`, so it is anonymous but not tamper-proof
-  (clear site data = new voter; the Worker caps rows and places per voter and
-  accepts writes only from `ALLOWED_ORIGINS` in `worker/wrangler.toml`). POSTs are
+  (clear site data = new voter; the Worker accepts writes only from
+  `ALLOWED_ORIGINS` in `worker/wrangler.toml`, only for places in
+  `worker/src/venue_ids.js` (written by `build.py`; redeploy after adding a
+  place), and lets one IP start at most 5 new voter ids a day). POSTs are
   `text/plain`, so there's no CORS preflight. The last summary is cached in
   `naperkids_soundstats_v1` so averages show instantly on the next visit.
   The summary shown is the visitors' average once there's at least one rating;

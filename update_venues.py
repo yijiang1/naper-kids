@@ -30,7 +30,9 @@ WHAT IT DOES:
 
   Results are matched to existing venues by Google place id (saved into
   each venue as "place_id" the first time it's seen), then by the venue's
-  "id" slug, then by "same spot + similar name" as a last resort. Venues
+  "id" slug (only within SLUG_MATCH_RADIUS_M, and never against a venue that
+  already has a different place id), then by "same spot + similar name" as a
+  last resort. Venues
   Google doesn't return on a given run are left exactly as they were.
 
   Places Google returns that aren't in venues.json yet go into a separate
@@ -76,6 +78,10 @@ OUTPUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "venues.j
 # This is only the fallback; place_id and id-slug matches come first.
 MATCH_RADIUS_M = 150.0
 MATCH_NAME_SCORE = 0.75
+# An exact id-slug match is trusted further out than the fuzzy one (a park or
+# forest preserve's pin can sit well away from the hand-entered spot), but not
+# across towns.
+SLUG_MATCH_RADIUS_M = 2000.0
 
 # Google results farther than this from CENTER are not kept as candidates
 # (RADIUS_METERS is only a *bias*, so places hours away do show up).
@@ -275,11 +281,19 @@ def find_match(fresh, venues, taken):
         for v in venues:
             if v["id"] not in taken and v.get("place_id") == pid:
                 return v
-    for v in venues:
-        if v["id"] not in taken and v["id"] == fresh["id"]:
-            return v
     if fresh.get("lat") is None or fresh.get("lng") is None:
         return None
+    # Same slug only counts when it's plausibly the same spot: Google returns
+    # same-named places all over the metro ("Central Park" is in a dozen towns).
+    for v in venues:
+        if v["id"] in taken or v["id"] != fresh["id"]:
+            continue
+        if pid and v.get("place_id") and v["place_id"] != pid:
+            continue  # we already know this venue's Google listing, and it isn't this one
+        if v.get("lat") is None or v.get("lng") is None:
+            continue
+        if distance_m(fresh["lat"], fresh["lng"], v["lat"], v["lng"]) <= SLUG_MATCH_RADIUS_M:
+            return v
     best, best_score = None, 0.0
     for v in venues:
         if v["id"] in taken or v.get("lat") is None or v.get("lng") is None:
@@ -384,6 +398,7 @@ def main():
     # 1. Collect everything Google returns, de-duplicated by place id.
     fresh_results = []
     seen_pids = set()
+    searches_ok = 0
     for category, query in CATEGORIES.items():
         print("Searching: {} ...".format(category))
         try:
@@ -394,6 +409,7 @@ def main():
         except Exception as e:
             print("  failed: {}".format(e), file=sys.stderr)
             continue
+        searches_ok += 1
         for place in places:
             pid = place.get("id")
             if pid and pid in seen_pids:
@@ -401,6 +417,13 @@ def main():
             if pid:
                 seen_pids.add(pid)
             fresh_results.append(to_venue(place, category))
+
+    if searches_ok == 0:
+        # Nothing was fetched (bad or expired key, quota, network). Leave
+        # venues.json alone, including its date, so the page doesn't claim a
+        # refresh that didn't happen, and fail so the workflow run shows red.
+        print("Every Google search failed; venues.json was not changed.", file=sys.stderr)
+        sys.exit(1)
 
     # 2. Match results to the venues we already have; refresh their factual fields.
     taken = set()
