@@ -197,24 +197,64 @@ def main():
     assert V["95th-street-library"]["place_id"] == "g4", "place_id lost when Google didn't return it"
     print("run 2 OK: place_id match survives rename, no duplicate candidates")
 
-    # --- Run 3: every API call fails -> nothing but the date changes ---------
+    # --- Run 3: every API call fails -> file untouched (date too), exit 1 ----
     def boom(query):
         raise RuntimeError("network down")
-    kept_venues, kept_candidates, kept_care = data["venues"], data["candidates"], data["care"]
+    with io.open(path, encoding="utf-8") as f:
+        f.seek(0)
+        kept = json.load(f)
+    kept["generated_at"] = "2000-01-01"  # so a rewritten date would show
+    with io.open(path, "w", encoding="utf-8") as f:
+        json.dump(kept, f, indent=2, ensure_ascii=False)
+    with io.open(path, "rb") as f:
+        kept_bytes = f.read()
     upd.search_category = boom
     upd.search_provider = lambda query, lat, lng: boom(query)
     buf = io.StringIO()
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout = sys.stderr = buf
+    exit_code = None
     try:
         upd.main()
+    except SystemExit as e:
+        exit_code = e.code
     finally:
         sys.stdout, sys.stderr = old_out, old_err
+    assert exit_code == 1, "a run where every search failed must fail, got exit {!r}".format(exit_code)
+    with io.open(path, "rb") as f:
+        assert f.read() == kept_bytes, "venues.json (or its date) changed though nothing was fetched"
+    assert "Every Google search failed" in buf.getvalue(), buf.getvalue()
+    print("run 3 OK: when every search fails, venues.json and its date are untouched and the run fails")
+
+    # --- Run 4: a same-named place in another town must not take over a venue -
     with io.open(path, encoding="utf-8") as f:
         data = json.load(f)
-    assert data["venues"] == kept_venues and data["candidates"] == kept_candidates
-    assert data["care"] == kept_care, "care list changed when its lookups failed"
-    print("run 3 OK: API failures leave the data untouched")
+    V = {v["id"]: v for v in data["venues"]}
+    knoch_now = dict(V["knoch-park"])
+    central_now = dict(V["central-park"])
+    V["central-park"].pop("place_id", None)  # no place id yet: only distance protects it
+    with io.open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    fake = {
+        "Parks & Playgrounds": [
+            # same slug as knoch-park, ~1 km off and a different Google listing than the one we have
+            place("elsewhere-1", "Knoch Park", knoch["lat"] + 0.009, knoch["lng"], rating=1.0),
+            # same slug as central-park, ~45 km away in another town
+            place("elsewhere-2", "Central Park", 42.0750, -87.7100, rating=1.0, addr="Central Park, Wilmette, IL, USA"),
+            # same slug, a few hundred metres off, no place id on our side yet -> still the same park
+            place("g11", "Central Park", central_now["lat"] + 0.003, central_now["lng"], rating=4.8,
+                  addr=central_now["address"]),
+        ],
+    }
+    data, log = run_updater(fake, path)
+    V = {v["id"]: v for v in data["venues"]}
+    for key in ("place_id", "lat", "lng", "address", "rating"):
+        assert V["knoch-park"].get(key) == knoch_now.get(key), "knoch-park {} taken over by a different listing".format(key)
+    assert V["central-park"]["place_id"] == "g11", "nearby same-name listing should still match"
+    assert V["central-park"]["address"] == central_now["address"], "far-away Central Park overwrote the address"
+    assert V["central-park"]["rating"] == 4.8
+    assert "Central Park" in [c["name"] for c in data["candidates"]], "far-away namesake should wait as a candidate"
+    print("run 4 OK: same-named places elsewhere don't take over a venue")
 
     shutil.rmtree(tmpdir, ignore_errors=True)
     print("ALL TESTS PASSED")

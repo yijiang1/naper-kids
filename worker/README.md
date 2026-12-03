@@ -14,8 +14,17 @@ npx wrangler d1 create naper-kids      # prints a database_id
 
 ```bash
 npx wrangler d1 execute naper-kids --remote --file=schema.sql
+npx wrangler secret put IP_SALT        # paste any long random string; keeps IP hashes unguessable
 npx wrangler deploy                    # prints https://naper-kids-sound.<you>.workers.dev
 ```
+
+`schema.sql` only adds what's missing, so it's safe to run again on an existing
+database. Run it before deploying a Worker version that needs a new table.
+
+**After adding or renaming a place in `venues.json`,** run `python3 ../build.py`
+(it rewrites `src/venue_ids.js`) and `npx wrangler deploy` again. The Worker
+only accepts ratings for places in that list, so until it's redeployed a new
+place's ratings stay in each visitor's own browser.
 
 3. Put that URL in `const SOUND_API = '';` in `../index_template.html`, run
    `python3 ../build.py`, then commit and push.
@@ -40,14 +49,23 @@ npx wrangler d1 execute naper-kids --remote --command "DELETE FROM ratings WHERE
 
 - A `ratings` table: `venue, voter, rating, time`. `voter` is a random id the
   browser generates; there are no names, accounts or IP addresses stored.
+- An `ip_voters` table: which voter ids each IP started rating with today, so
+  one machine can't invent voters. It holds a salted SHA-256 of (day, IP), not
+  the IP, and rows older than yesterday are deleted as new ones arrive.
 - One rating per browser per place; tapping the same number again clears it.
 - It is **not** tamper-proof. The Worker URL ships in a public page, and anyone
-  who clears their site data gets a new voter id. Guard rails: writes are only
-  accepted from the origins in `ALLOWED_ORIGINS` (a browser on another site is
-  refused; a script that fakes the `Origin` header is not), ids and ratings are
-  validated, a browser can rate at most 150 places, and the table stops growing
-  at 50,000 rows. For real abuse, add a rate-limiting rule in the Cloudflare
-  dashboard (Security > WAF > Rate limiting rules).
+  who clears their site data gets a new voter id. Guard rails:
+  - writes are only accepted from the origins in `ALLOWED_ORIGINS` (a browser on
+    another site is refused; a script that fakes the `Origin` header is not);
+  - only places listed in `src/venue_ids.js` can be rated, and ids and ratings
+    are validated;
+  - one IP can start rating with at most 5 new voter ids a day, so stuffing a
+    place takes many different IPs;
+  - `WRITE_LIMITER` in `wrangler.toml` (Cloudflare's rate-limiting binding)
+    allows 30 writes a minute per IP; delete that block if your account or
+    wrangler version rejects it, and the daily check still applies;
+  - a browser can rate at most 150 places, and the table stops growing at
+    50,000 rows as a cost backstop.
 - Reads return only per-place counts, never voter ids.
 
 ## Tests

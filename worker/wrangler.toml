@@ -6,6 +6,16 @@ compatibility_date = "2025-01-01"
 [vars]
 ALLOWED_ORIGINS = "https://yijiang1.github.io,http://localhost:8000"
 
+# Caps bursts of writes per IP (Cloudflare's Workers rate-limiting binding).
+# Optional: the Worker still runs without it, relying on its daily per-IP check.
+[[ratelimits]]
+name = "WRITE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
 # `wrangler d1 create naper-kids` prints the id; paste it below.
 [[d1_databases]]
 binding = "DB"

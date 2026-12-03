@@ -6,9 +6,20 @@
  *
  * The page sends the POST body as text/plain (no CORS preflight needed), but
  * JSON content types and OPTIONS are handled too.
+ *
+ * Abuse guard rails (the Origin check alone stops browsers on other sites, not
+ * a script that fakes the header, and voter ids are made up by the browser):
+ *   - only places that are on the page can be rated (VENUE_IDS, from build.py);
+ *   - each IP can introduce only a few new voter ids a day, so one machine can't
+ *     invent voters to stuff a place's average or fill the table;
+ *   - an optional Cloudflare rate limiter (WRITE_LIMITER) caps bursts of writes.
+ * IPs are never stored: the daily check keeps a salted one-way hash for two days.
  */
-const MAX_ROWS = 50000;      // refuse new rows past this
-const MAX_PER_VOTER = 150;   // one browser can rate at most this many places
+import { VENUE_IDS } from './venue_ids.js';
+
+const MAX_ROWS = 50000;            // refuse new rows past this (a cost backstop)
+const MAX_PER_VOTER = 150;         // one browser can rate at most this many places
+const MAX_NEW_VOTERS_PER_IP = 5;   // new voter ids one IP may start rating with, per UTC day
 
 function allowedOrigin(request, env) {
   const origin = request.headers.get('Origin');
@@ -28,6 +39,17 @@ function reply(body, status, origin, extra) {
     headers['Access-Control-Max-Age'] = '86400';
   }
   return new Response(body === null ? null : JSON.stringify(body), { status, headers });
+}
+
+// Cloudflare sets CF-Connecting-IP itself; a client can't override it.
+function clientIp(request) {
+  return request.headers.get('CF-Connecting-IP') || 'unknown';
+}
+
+async function ipKey(ip, day, env) {
+  const data = new TextEncoder().encode(`${env.IP_SALT || ''}|${day}|${ip}`);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+  return Array.from(hash.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function countsFor(db, venue) {
@@ -51,12 +73,32 @@ async function summary(db) {
   return out;
 }
 
-async function rate(db, body) {
+// True when this IP may use `voter`: either it already has today, or it still
+// has room for another new voter id today.
+async function voterAllowedForIp(db, env, ip, voter, now) {
+  const day = now.toISOString().slice(0, 10);
+  const who = await ipKey(ip, day, env);
+  const known = await db
+    .prepare('SELECT 1 AS x FROM ip_voters WHERE day = ? AND who = ? AND voter = ?')
+    .bind(day, who, voter).first();
+  if (known) return true;
+  const seen = await db
+    .prepare('SELECT COUNT(*) AS n FROM ip_voters WHERE day = ? AND who = ?').bind(day, who).first();
+  if (seen.n >= MAX_NEW_VOTERS_PER_IP) return false;
+  // Forget hashes older than yesterday, then remember this one.
+  const yesterday = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
+  await db.prepare('DELETE FROM ip_voters WHERE day < ?').bind(yesterday).run();
+  await db.prepare('INSERT OR IGNORE INTO ip_voters (day, who, voter) VALUES (?, ?, ?)')
+    .bind(day, who, voter).run();
+  return true;
+}
+
+async function rate(db, env, body, ip, now) {
   const venue = String(body.venue || '');
   const voter = String(body.voter || '');
   const rating = Number(body.rating);
-  // The shapes the page produces: slug ids, a hex browser id, a whole 0-5.
-  if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(venue)) return { error: 'bad venue' };
+  // The shapes the page produces: a place on the page, a hex browser id, a whole 0-5.
+  if (!VENUE_IDS.has(venue)) return { error: 'bad venue' };
   if (!/^[a-f0-9]{16,64}$/.test(voter)) return { error: 'bad voter' };
   if (!(Number.isInteger(rating) && rating >= 0 && rating <= 5)) return { error: 'bad rating' };
 
@@ -70,6 +112,7 @@ async function rate(db, body) {
       if (total.n >= MAX_ROWS) return { error: 'full' };
       const mine = await db.prepare('SELECT COUNT(*) AS n FROM ratings WHERE voter = ?').bind(voter).first();
       if (mine.n >= MAX_PER_VOTER) return { error: 'limit' };
+      if (!(await voterAllowedForIp(db, env, ip, voter, now))) return { error: 'limit' };
     }
     await db
       .prepare(`INSERT INTO ratings (venue, voter, rating) VALUES (?, ?, ?)
@@ -93,10 +136,16 @@ export default {
 
     if (request.method === 'POST') {
       if (!origin) return reply({ ok: false, error: 'origin not allowed' }, 403, null);
+      const ip = clientIp(request);
+      if (env.WRITE_LIMITER) {
+        const { success } = await env.WRITE_LIMITER.limit({ key: ip });
+        if (!success) return reply({ ok: false, error: 'slow down' }, 429, origin);
+      }
       let body;
       try { body = JSON.parse(await request.text()); }
       catch (e) { return reply({ ok: false, error: 'bad json' }, 400, origin); }
-      const res = await rate(env.DB, body);
+      if (!body || typeof body !== 'object') return reply({ ok: false, error: 'bad json' }, 400, origin);
+      const res = await rate(env.DB, env, body, ip, new Date());
       return res.error
         ? reply({ ok: false, error: res.error }, 400, origin)
         : reply(res, 200, origin);
