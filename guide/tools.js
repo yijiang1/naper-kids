@@ -2159,7 +2159,7 @@ T['quests'] = function(el){
     var pts = logs.map(function(e){ return e.m[me.id]; });
     if (!pts.some(function(v){ return v != null; })){ host.innerHTML = ''; return; }
     chartInto(host, 280, function(W){
-      var top = 22, hgt = 120, x0 = 34, x1 = W - 8, max = Math.max.apply(null, pts.filter(function(v){ return v != null; }).concat([1]));
+      var top = 40, hgt = 120, x0 = 34, x1 = W - 8, max = Math.max.apply(null, pts.filter(function(v){ return v != null; }).concat([1]));
       var bw = Math.min(46, (x1 - x0) / Math.max(pts.length, 1) - 6), s = '';
       s += '<text x="' + x0 + '" y="12" font-size="12" fill="#5B6960">' + esc(me.label) + (me.better === 'lower' ? ' (lower is better)' : ' (higher is better)') + '</text>';
       s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + (top + hgt) + '" y2="' + (top + hgt) + '" stroke="#C9D2C2"/>';
