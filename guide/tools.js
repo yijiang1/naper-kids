@@ -232,7 +232,7 @@ T['sleep-needs'] = function(el){
     SLEEP.map(function(r){ return '<option value="' + r.id + '">' + r.label + '</option>'; }).join('') +
     '</select></label><label class="field">Usual bedtime<input type="time" id="sl-bed" value="20:00"></label></div>' +
     '<div id="sl-out" aria-live="polite"></div><div class="chart" id="sl-chart"></div>' +
-    '<p class="tool-src">Hours in 24 hours, naps included, from the American Academy of Sleep Medicine consensus that the AAP endorses. Babies under 4 months sleep in irregular stretches and have no official range.</p>';
+    '<p class="tool-src">Hours in 24 hours, from the CDC\'s table based on the American Academy of Sleep Medicine consensus. Hours include naps for babies, toddlers and preschoolers. Babies under 4 months have no official range.</p>';
   var sel = $('#sl-age', body), bed = $('#sl-bed', body);
   function draw(){
     var r = SLEEP.filter(function(x){ return x.id === sel.value; })[0];
@@ -313,7 +313,7 @@ T['car-seat'] = function(el){
       else if (ht && ht >= 57 && age >= 8) { stage = 'belt'; why = 'At 4 ft 9 in and older than 8, your child may be ready for the seat belt alone if the seat belt passes the fit check in this article.'; }
       else { stage = 'forward'; why = 'Keep using the harness until your child reaches the seat\'s top harness height or weight limit.'; }
     } else if (outgrown === 'rear'){
-      stage = 'forward'; why = 'Move to a forward-facing seat with a 5-point harness and keep using the top tether.';
+      stage = 'forward'; why = 'Move to a forward-facing seat with a 5-point harness and always use the top tether.';
     } else {
       if (ht && ht >= 57 && age >= 8) { stage = 'belt'; why = 'Your child may be ready for the belt alone. Check the seat belt fit (see the article); if any part fails, stay in the booster.'; }
       else { stage = 'booster'; why = 'Use a belt-positioning booster with the lap and shoulder belt until the belt fits on its own, usually at 4 ft 9 in and between 8 and 12 years old.'; }
@@ -338,6 +338,80 @@ T['car-seat'] = function(el){
       '<ul class="checklist">' + law.map(function(l){ return '<li><span class="' + l[0] + '" aria-hidden="true">' + (l[0] === 'ok' ? '&#10003;' : '!') + '</span><span>' + l[1] + '</span></li>'; }).join('') + '</ul>';
   }
   ins.forEach(function(i){ i.addEventListener('input', draw); i.addEventListener('change', draw); });
+  draw();
+};
+
+/* ================================================= home safety walk-through
+   CPSC childproofing guide, Anchor It!, CPSC window falls and scalds, CDC Up
+   and Away, AAP drowning and gun storage, Illinois Safe Gun Storage Act.
+   See home-safety for the citations. */
+var HOME_ROOMS = [
+  { id: 'all', label: 'Every room', items: [
+    'TVs, dressers and bookcases anchored to the wall',
+    'Smoke alarms on every level, in each bedroom and outside sleeping areas, tested monthly',
+    'Carbon monoxide alarms outside sleeping areas',
+    'Window stops or guards so windows open no more than 4 inches, with furniture kept away from windows',
+    'Cordless window blinds and shades',
+    'Outlet covers your child can\'t remove, or tamper-resistant outlets',
+    'Gates at the top of stairs screwed into the wall' ] },
+  { id: 'kitchen', label: 'Kitchen & laundry', items: [
+    'Latches on cabinets with cleaners, knives, matches and lighters',
+    'Laundry and dishwasher packets in their sealed package, locked up and out of sight',
+    'Anti-tip bracket on a free-standing range',
+    'No carrying hot drinks or food while holding your baby, and no cooking left unattended' ] },
+  { id: 'bath', label: 'Bathroom', items: [
+    'Water heater set to 120°F or lower',
+    'Children never left alone in or near the bathtub, even briefly',
+    'Medicines and vitamins up high and out of sight, with caps relocked every time' ] },
+  { id: 'bed', label: 'Bedrooms & play', items: [
+    'A bare crib: firm mattress, fitted sheet, nothing else',
+    'Spare button batteries out of reach, and toy battery compartments taped shut if a child can open them',
+    'Sets of small high-powered magnets thrown out' ] },
+  { id: 'out', label: 'Pool & yard', items: [
+    'Pool fenced on all four sides, at least 4 feet high',
+    'Pool gate self-closing and self-latching, opening outward, with the latch at least 54 inches up',
+    'An adult "water watcher" whenever children are in or near water',
+    'Coast Guard-approved life jackets for young children and weak swimmers',
+    'Car doors and trunk locked, with keys out of reach' ] },
+  { id: 'guns', label: 'Firearms', items: [
+    'Any gun stored locked and unloaded, with ammunition locked separately',
+    'Keys and combinations kept away from children and teens',
+    'Asking about unlocked guns before your child visits another home' ] }
+];
+T['home-check'] = function(el){
+  var body = G.toolShell(el, 'home-check', 'Home safety walk-through', 'Checklist');
+  var saved = G.store('naperguide_home') || {};
+  var cur = saved.room || HOME_ROOMS[0].id;
+  var checks = saved.checks || {};
+  body.innerHTML = '<p style="margin:0 0 8px">Walk through your home room by room and tick what\'s done.</p>' +
+    '<div class="age-scroller" role="group" aria-label="Room">' + HOME_ROOMS.map(function(r){
+      return '<button type="button" data-room="' + r.id + '" aria-pressed="' + (r.id === cur) + '">' + r.label + '</button>';
+    }).join('') + '</div><ul class="ms-list" id="hc-list"></ul><div id="hc-sum" aria-live="polite"></div>' +
+    '<p class="tool-src">From CPSC, CDC and American Academy of Pediatrics guidance and Illinois law; see the sources below. Ticks are saved only in this browser.</p>';
+  function save(){ G.store('naperguide_home', { room: cur, checks: checks }); }
+  function sum(){
+    var total = 0, done = 0;
+    HOME_ROOMS.forEach(function(r){ r.items.forEach(function(t, i){ total++; if (checks[r.id + ':' + i]) done++; }); });
+    var pct = Math.round(100 * done / total);
+    $('#hc-sum', body).innerHTML = '<div class="result"><div class="result-sub">' + done + ' of ' + total + ' done across your home</div>' +
+      '<div class="ms-progress"><span style="width:' + pct + '%"></span></div></div>';
+  }
+  function draw(){
+    var r = HOME_ROOMS.filter(function(x){ return x.id === cur; })[0];
+    $('#hc-list', body).innerHTML = r.items.map(function(text, i){
+      var key = r.id + ':' + i;
+      return '<li><label><input type="checkbox" data-k="' + key + '"' + (checks[key] ? ' checked' : '') + '><span>' + esc(text) + '</span></label></li>';
+    }).join('');
+    $$('#hc-list input', body).forEach(function(i){ i.addEventListener('change', function(){ checks[i.dataset.k] = i.checked; save(); sum(); }); });
+    sum();
+  }
+  $$('.age-scroller button', body).forEach(function(b){
+    b.addEventListener('click', function(){
+      cur = b.dataset.room; save();
+      $$('.age-scroller button', body).forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      draw();
+    });
+  });
   draw();
 };
 
@@ -672,7 +746,7 @@ T['milestones'] = function(el){
   var saved = G.store('naperguide_ms') || {};
   var cur = saved.age || MILESTONES[0].id;
   var checks = saved.checks || {};
-  body.innerHTML = '<p style="margin:0 0 8px">Pick an age, then tick what your child does. Born early? Use the age they would be from their due date until about age 2.</p>' +
+  body.innerHTML = '<p style="margin:0 0 8px">Pick an age, then tick what your child does. If your child was born early, ask your pediatrician which age to use.</p>' +
     '<div class="age-scroller" role="group" aria-label="Age">' + MILESTONES.map(function(m){
       return '<button type="button" data-age="' + m.id + '" aria-pressed="' + (m.id === cur) + '">' + m.label + '</button>';
     }).join('') + '</div><div id="ms-list"></div><div id="ms-sum" aria-live="polite"></div>' +
@@ -842,9 +916,9 @@ var VISITS = [
   { at: '9 mo', m: 9, flag: 1 }, { at: '12 mo', m: 12 }, { at: '15 mo', m: 15 }, { at: '18 mo', m: 18, flag: 1 },
   { at: '24 mo', m: 24, flag: 1 }, { at: '30 mo', m: 30, flag: 1 },
   { at: 'Ages 3 to 5', m: 36, what: 'Yearly visits. Eye chart vision checks at 4 and 5 (and at 3 if your child can do it). Fluoride varnish continues.' },
-  { at: 'Ages 6 to 10', m: 72, what: 'Yearly visits: growth, school, sleep, activity, safety. One cholesterol test between 9 and 11.' },
+  { at: 'Ages 6 to 10', m: 72, what: 'Yearly visits. One cholesterol test between 9 and 11.' },
   { at: 'Ages 11 to 14', m: 132, what: 'Yearly visits. Depression and suicide-risk screening every year from 12. Tdap, HPV and meningococcal shots at 11 to 12.' },
-  { at: 'Ages 15 to 21', m: 180, what: 'Yearly visits, including time alone with the doctor. One HIV test between 15 and 21, and a second cholesterol test between 17 and 21.' }
+  { at: 'Ages 15 to 21', m: 180, what: 'Yearly visits. Depression screening continues. One HIV test between 15 and 21, and a second cholesterol test between 17 and 21.' }
 ];
 T['well-visits'] = function(el){
   var body = G.toolShell(el, 'well-visits', 'Checkup timeline', 'Timeline');
@@ -853,7 +927,7 @@ T['well-visits'] = function(el){
   // place labels on alternating rows by giving each its own lane via the helper
   body.innerHTML = '<p style="margin:0 0 6px"><strong>Birth to 3 years</strong>: most of the visits happen here.</p><div class="chart">' +
     trackSvg({ min: 0, max: 36, ticks: [0, 6, 12, 18, 24, 30, 36].map(function(m){ return { v: m, label: m === 0 ? 'birth' : m + ' mo' }; }),
-      bands: [{ from: 0, to: 12, label: 'first year: 8 visits', color: '#D7E9F0' }, { from: 12, to: 36, label: 'toddler years', color: '#E6DDF2' }],
+      bands: [{ from: 0, to: 12, label: '7 checkups by age 1', color: '#D7E9F0' }, { from: 12, to: 36, label: 'toddler years', color: '#E6DDF2' }],
       items: dots, label: 'Recommended checkups from birth to 3 years' }) + '</div>' +
     '<div class="legend"><span><i style="background:#2F7E98"></i>Checkup</span><span><i style="background:#B4467A"></i>Checkup with developmental or autism screening</span></div>' +
     '<p style="margin:14px 0 6px"><strong>Age 3 to 21</strong>: one checkup every year.</p>' +
@@ -929,7 +1003,7 @@ T['teen-driving'] = function(el){
   body.innerHTML = '<ol class="timeline-list" style="--stage:#2E5D8A">' + GDL.map(function(p){
     return '<li><strong>' + esc(p.title) + ' <span style="font-weight:400;color:#55635A">' + esc(p.age) + '</span></strong><ul>' +
       p.rules.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></li>';
-  }).join('') + '</ol><p class="tool-src">From the Illinois Secretary of State\'s Graduated Driver Licensing rules. Check the current rules before a test.</p>';
+  }).join('') + '</ol><p class="tool-src">From Illinois\'s Graduated Driver Licensing law. Check the Secretary of State\'s current rules before a test.</p>';
 };
 
 })();
