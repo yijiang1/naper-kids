@@ -25,6 +25,7 @@ Python 3.6 compatible (see CLAUDE.md), stdlib only.
 """
 
 import datetime
+import hashlib
 import html
 import json
 import pathlib
@@ -225,7 +226,37 @@ GUIDE_SEARCH = ('<form class="site-search g-search" action="index.html" role="se
 def head(**kw):
     """The page head and the shared site header (site_shell.py)."""
     kw["header"] = site_header("guide", root="../", search=GUIDE_SEARCH)
-    return HEAD.format(**kw)
+    return stamp_assets(HEAD.format(**kw))
+
+
+# The hand-written CSS and JS get a short hash of their contents in the URL, so
+# a browser fetches the new file as soon as it changes instead of showing a
+# cached old one next to new pages.
+ASSETS = {"../site.css": ROOT / "site.css", "guide.css": GUIDE / "guide.css",
+          "guide.js": GUIDE / "guide.js", "tools.js": GUIDE / "tools.js"}
+
+
+def stamp_assets(text):
+    for href, path in ASSETS.items():
+        v = hashlib.sha1(path.read_bytes()).hexdigest()[:8]
+        for attr in ('href="%s"', 'src="%s"'):
+            text = text.replace(attr % href, (attr % href)[:-1] + '?v=' + v + '"')
+    return text
+
+
+def stale_asset_links(pages):
+    """Pages whose CSS/JS links don't carry the current hash (rerun the build)."""
+    want = stamp_assets(HEAD + FOOT)
+    links = re.findall(r'(?:href|src)="[^"]*\?v=[0-9a-f]+"', want)
+    out = []
+    for page in pages:
+        if not page.exists():
+            out.append("%s is missing; run python3 build_guide.py" % page.name)
+            continue
+        text = page.read_text(encoding="utf-8")
+        if any(l not in text for l in links):
+            out.append("%s links an old copy of the CSS or JS; run python3 build_guide.py" % page.name)
+    return out
 
 FOOT = """<footer class="site-footer">
   <div class="site-wrap">
@@ -324,7 +355,7 @@ def render_article(a, site, articles):
         out.append('<li><a href="#%s">%s</a></li>' % (hid, esc(text)))
     out.append('<li><a href="#refs-h">Sources</a></li></ol></div></aside>')
     out.append('</main>')
-    out.append(FOOT)
+    out.append(stamp_assets(FOOT))
     return "\n".join(out)
 
 
@@ -426,7 +457,7 @@ def render_hub(site, articles):
                '<li><strong>Where experts disagree, we say so.</strong> For example, federal and pediatric vaccine schedules diverged in 2025 and 2026, and the guide shows both.</li>'
                '</ul><p class="hub-updated">Newest review: %s. %d articles.</p></section>' % (fmt_date(newest), len(articles)))
     out.append('</main>')
-    out.append(FOOT)
+    out.append(stamp_assets(FOOT))
     return "\n".join(out)
 
 
@@ -474,6 +505,11 @@ def main():
     articles.sort(key=lambda a: ([s["id"] for s in site["stages"]].index(a["meta"]["stages"][0]),
                                  a["meta"].get("order", 50), a["meta"]["title"]))
     if check_only:
+        stale = stale_asset_links([GUIDE / "index.html"] + [GUIDE / (a["slug"] + ".html") for a in articles])
+        if stale:
+            for e in stale:
+                print("ERROR: " + e)
+            raise SystemExit(1)
         print("guide OK: %d articles, %d sources" % (len(articles), sum(len(a["refs"]) for a in articles)))
         return
     written = 0

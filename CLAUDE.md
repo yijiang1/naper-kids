@@ -131,7 +131,10 @@ Places / Kids' care tabs).
   `guide/guide.css` (guide-only styles on top of `../site.css`), `guide/guide.js`
   (hub filters/search, table of contents) and `guide/tools.js` (the tools) are
   hand-written. After editing `site.css` or `site_shell.py`, rerun both
-  `build.py` and `build_guide.py`.
+  `build.py` and `build_guide.py`. Also rerun `build_guide.py` after editing
+  `guide.css`, `guide.js` or `tools.js`: pages link them with a hash of their
+  contents (`tools.js?v=...`) so browsers don't keep a cached old copy, and
+  `--check` fails while those hashes are stale.
 - **Tools** are `<div data-tool="id"></div>` in an article body; `tools.js`
   draws them into every `div[data-tool]` (the hub's links to them use
   `data-tool-link`: before Dec 2026 they used `data-tool` too and every tool
