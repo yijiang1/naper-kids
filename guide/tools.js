@@ -184,24 +184,24 @@ T['due-date'] = function(el){
     return '<tr><td>' + name + '</td><td>' + weeks + '</td><td>' + shortDate(addDays(start, a)) + ' to ' + shortDate(addDays(start, b)) + '</td></tr>';
   }
   function chart(ga, W){
-    var H = 150, x0 = 20, x1 = W - 20;
+    var H = 146, x0 = 20, x1 = W - 20;
     function X(week){ return x0 + (x1 - x0) * week / 42; }
     var s = '';
     s += '<rect x="' + X(0) + '" y="40" width="' + (X(14) - X(0)) + '" height="26" fill="#F3D6E3"/>';
     s += '<rect x="' + X(14) + '" y="40" width="' + (X(28) - X(14)) + '" height="26" fill="#E6BCD0"/>';
     s += '<rect x="' + X(28) + '" y="40" width="' + (X(42) - X(28)) + '" height="26" fill="#D49AB6"/>';
     s += '<rect x="' + X(37) + '" y="70" width="' + (X(42) - X(37)) + '" height="8" rx="4" fill="#3F6B4F"/>';
-    s += '<text x="' + X(39.5) + '" y="92" font-size="12" text-anchor="middle" fill="#3F6B4F">term (37-42 w)</text>';
+    s += '<text x="' + (X(37) - 6) + '" y="78" font-size="12" text-anchor="end" fill="#3F6B4F">term (37-42 w)</text>';
     s += '<text x="' + X(7) + '" y="58" font-size="13" text-anchor="middle" fill="#5A1F3B" font-weight="600">1st trimester</text>';
     s += '<text x="' + X(21) + '" y="58" font-size="13" text-anchor="middle" fill="#5A1F3B" font-weight="600">2nd trimester</text>';
     s += '<text x="' + X(35) + '" y="58" font-size="13" text-anchor="middle" fill="#fff" font-weight="600">3rd trimester</text>';
     for (var wk = 0; wk <= 42; wk += 2){
-      s += '<line x1="' + X(wk) + '" x2="' + X(wk) + '" y1="66" y2="' + (wk % 10 === 0 ? 76 : 71) + '" stroke="#8a7a82"/>';
-      if (wk % 4 === 0) s += '<text x="' + X(wk) + '" y="110" font-size="11" text-anchor="middle" fill="#55635A">' + wk + 'w</text>';
+      s += '<line x1="' + X(wk) + '" x2="' + X(wk) + '" y1="84" y2="' + (wk % 10 === 0 ? 94 : 89) + '" stroke="#8a7a82"/>';
+      if (wk % 4 === 0) s += '<text x="' + X(wk) + '" y="106" font-size="11" text-anchor="middle" fill="#55635A">' + wk + 'w</text>';
     }
     LANDMARKS.forEach(function(l, i){
-      var y = i % 2 ? 132 : 146;
-      s += '<line x1="' + X(l.w) + '" x2="' + X(l.w) + '" y1="114" y2="' + (y - 10) + '" stroke="#c9b5bf"/>';
+      var y = i % 2 ? 128 : 142;
+      s += '<line x1="' + X(l.w) + '" x2="' + X(l.w) + '" y1="110" y2="' + (y - 10) + '" stroke="#c9b5bf"/>';
       var lx = Math.min(Math.max(X(l.w), textW(l.short, 11) / 2 + 2), W - textW(l.short, 11) / 2 - 2);
       s += '<text x="' + lx + '" y="' + y + '" font-size="11" text-anchor="middle" fill="#55635A">' + esc(l.short) + '</text>';
     });
@@ -900,6 +900,7 @@ function trackSvg(opts, W){
   });
   (opts.ticks || []).forEach(function(t){
     s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 30) + '" y2="' + (y + 36) + '" stroke="#8b968e"/>';
+    s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 54) + '" y2="@GRID_END@" stroke="#E6EAE1"/>';
     s += '<text x="' + X(t.v) + '" y="' + (y + 48) + '" font-size="11" text-anchor="middle" fill="#55635A">' + esc(t.label) + '</text>';
   });
   var rowY = y + 64, lanes = [];
@@ -916,11 +917,10 @@ function trackSvg(opts, W){
     var yy = rowY + lane * 26, col = it.color || '#3F6B4F';
     if (it.to != null) s += '<rect x="' + a + '" y="' + (yy - 6) + '" width="' + Math.max(4, b - a) + '" height="8" rx="4" fill="' + col + '"/>';
     else s += '<circle cx="' + a + '" cy="' + (yy - 2) + '" r="5" fill="' + col + '"/>';
-    s += '<line x1="' + a + '" x2="' + a + '" y1="' + (y + 30) + '" y2="' + (yy - 6) + '" stroke="' + col + '" stroke-opacity=".25"/>';
     s += '<text x="' + tx + '" y="' + (yy + 13) + '" font-size="11.5" text-anchor="' + anchor + '" fill="#223028">' + esc(it.label) + '</text>';
   });
   var H = rowY + lanes.length * 26 + 10;
-  return svg(W, H, s, opts.label);
+  return svg(W, H, s.split('@GRID_END@').join(String(H - 4)), opts.label);
 }
 
 /* ================================================= prenatal timeline
@@ -989,7 +989,7 @@ T['vaccine-timeline'] = function(el){
   var body = G.toolShell(el, 'vaccine-timeline', 'Vaccine timeline', 'Chart');
   var cur = 'aap';
   body.innerHTML = '<div class="field-row"><div class="field">Schedule' + seg('Schedule', [['aap', 'AAP 2026 (Illinois follows this)'], ['cdc', 'CDC as currently posted']], cur) + '</div></div>' +
-    '<div class="vx-wrap" tabindex="0" role="region" aria-label="Vaccine schedule table, scrolls sideways"><div id="vx-table"></div></div>' +
+    '<div class="vx-wrap" tabindex="0" role="region" aria-label="Vaccine schedule table, scrolls sideways"><div id="vx-table"></div></div><p class="scroll-hint">Scroll sideways to see every age.</p>' +
     '<div class="legend">' + Object.keys(VX_KINDS).map(function(k){ return '<span><i class="dose ' + k + '" style="min-width:12px;padding:0"></i>' + VX_KINDS[k] + '</span>'; }).join('') + '</div>' +
     '<p class="tool-src">Numbers are dose numbers; a wide bar is the age window for that dose. * Depends on the brand used. Not shown: vaccines only for specific conditions or travel. Your pediatrician can tell you what your child is due for.</p>';
   function draw(){
@@ -1009,7 +1009,12 @@ T['vaccine-timeline'] = function(el){
       html += '</tr>';
     });
     $('#vx-table', body).innerHTML = html + '</tbody></table>';
+    fit();
   }
+  // The hint under the table shows only while the table is wider than its box.
+  var wrap = $('.vx-wrap', body);
+  function fit(){ wrap.classList.toggle('scrolls', wrap.scrollWidth > wrap.clientWidth + 1); }
+  window.addEventListener('resize', fit);
   bindSeg(body, function(v){ cur = v; draw(); });
   draw();
 };
@@ -1038,7 +1043,7 @@ T['well-visits'] = function(el){
     }).join('') + '</ul>' +
     '<p class="tool-src">From the American Academy of Pediatrics Bright Futures schedule. Your pediatrician may add visits.</p>';
   chartInto($('#wv-chart', body), 560, function(W){
-    return trackSvg({ min: 0, max: 36, ticks: [0, 6, 12, 18, 24, 30, 36].map(function(m){ return { v: m, label: m === 0 ? 'birth' : m + ' mo' }; }),
+    return trackSvg({ min: 0, max: 36, ticks: [[0, 'birth'], [12, '1 year'], [24, '2 years'], [36, '3 years']].map(function(t){ return { v: t[0], label: t[1] }; }),
       bands: [{ from: 0, to: 12, label: '7 checkups by age 1', color: '#D7E9F0' }, { from: 12, to: 36, label: 'toddler years', color: '#E6DDF2' }],
       items: dots, label: 'Recommended checkups from birth to 3 years' }, W);
   });
