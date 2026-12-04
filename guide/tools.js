@@ -341,6 +341,37 @@ T['car-seat'] = function(el){
   draw();
 };
 
+/* ================================================= kindergarten start year
+   105 ILCS 5/10-20.12 (age 5 on or before Sept 1) and 105 ILCS 5/26-1
+   (compulsory from age 6 on or before Sept 1). See preschool-and-kindergarten. */
+T['k-start'] = function(el){
+  var body = G.toolShell(el, 'k-start', 'When can my child start kindergarten?', 'Calculator');
+  body.innerHTML = '<div class="field-row"><label class="field">Child\'s birthday<input type="date" id="ks-b"></label></div>' +
+    '<div id="ks-out" aria-live="polite"></div>' +
+    '<p class="tool-src">Uses Illinois\'s September 1 cutoff. Districts can admit a child earlier after a readiness assessment, and rules differ for full-year calendars. Your date stays in this browser.</p>';
+  var inp = $('#ks-b', body);
+  function fallWhenAge(b, age){
+    // first fall (Sept 1 of year Y) on or before which the child has turned `age`
+    var y = b.getFullYear() + age;
+    var birthdayThatYear = new Date(y, b.getMonth(), b.getDate());
+    return birthdayThatYear <= new Date(y, 8, 1) ? y : y + 1;
+  }
+  function draw(){
+    var b = parseIso(inp.value);
+    if (!b){ $('#ks-out', body).innerHTML = '<div class="result"><div class="result-sub">Enter a birthday to see the school years.</div></div>'; return; }
+    var k = fallWhenAge(b, 5), must = fallWhenAge(b, 6), pk = fallWhenAge(b, 3);
+    function yr(y){ return 'fall ' + y + ' (the ' + y + '-' + String(y + 1).slice(2) + ' school year)'; }
+    $('#ks-out', body).innerHTML = '<div class="result"><div class="result-sub">Can start kindergarten</div><div class="result-big">' + yr(k) + '</div></div>' +
+      '<ul class="checklist">' +
+      '<li><span class="ok" aria-hidden="true">&#10003;</span><span>District preschool: Naperville 203\'s Ann Reid program takes children who are 3 or 4 by September 1, so from ' + yr(pk) + '.</span></li>' +
+      '<li><span class="ok" aria-hidden="true">&#10003;</span><span>Register in the winter or spring before: District 203 opened kindergarten enrollment on February 1 and District 204 on May 1 last cycle.</span></li>' +
+      '<li><span class="no" aria-hidden="true">!</span><span>School is required by law from ' + yr(must) + ', when your child is 6 by September 1. Kindergarten itself isn\'t mandatory in Illinois.</span></li>' +
+      '</ul>';
+  }
+  inp.addEventListener('input', draw); inp.addEventListener('change', draw);
+  draw();
+};
+
 /* ================================================= home safety walk-through
    CPSC childproofing guide, Anchor It!, CPSC window falls and scalds, CDC Up
    and Away, AAP drowning and gun storage, Illinois Safe Gun Storage Act.
@@ -966,18 +997,26 @@ T['formula-amounts'] = function(el){
 /* ================================================= screen time by age
    AAP media guidance; see screen-time. */
 var SCREENS = [
-  { ages: 'Under 18 months', title: 'Video chats only', color: '#2F7E98', text: 'Avoid screens other than video calls with family and friends.' },
-  { ages: '18 to 24 months', title: 'Together, if at all', color: '#B26B12', text: 'If you add media, pick high-quality shows and watch with your child.' },
-  { ages: '2 to 5 years', title: 'About 1 hour a day', color: '#3F6B4F', text: 'Limit to about an hour of quality programs, watched together when you can.' },
-  { ages: '6 and up', title: 'A family plan', color: '#A8552A', text: 'Set consistent limits so screens do not crowd out sleep, activity and time together.' },
-  { ages: 'Teens', title: 'Features, not just hours', color: '#2E5D8A', text: 'Talk about how apps make them feel, turn off notifications, keep phones out of bedrooms at night.' }
+  { ages: 'Under 18 months', color: '#2F7E98',
+    aap: 'Very little media, and only with an adult watching and talking with them. Video chats with family are fine.',
+    sg: 'No screen time.' },
+  { ages: '18 to 24 months', color: '#B26B12',
+    aap: 'If you start media, choose high-quality programs and watch together. Avoid solo use.',
+    sg: 'Less than 1 hour a day.' },
+  { ages: '2 to 5 years', color: '#3F6B4F',
+    aap: 'No more than 1 hour a day of high-quality programs, watched or played together.',
+    sg: 'Less than 1 hour a day.' },
+  { ages: '6 to 18 years', color: '#2E5D8A',
+    aap: 'No set number of hours. Use the 5 Cs and a family media plan, and keep screens out of meals, bedrooms and the hour before bed.',
+    sg: '2 hours a day. Delay smartphones and social media as long as possible.' }
 ];
 T['screen-plan'] = function(el){
-  var body = G.toolShell(el, 'screen-plan', 'Screen time by age', 'At a glance');
-  body.innerHTML = '<div class="stage-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">' + SCREENS.map(function(r){
-    return '<div class="stage-card on" style="--stage:' + r.color + ';text-align:left;opacity:1"><strong style="color:' + r.color + '">' + esc(r.ages) + '</strong>' +
-      '<span style="display:block;font-weight:600;margin:2px 0 4px">' + esc(r.title) + '</span>' + esc(r.text) + '</div>';
-  }).join('') + '</div><p class="tool-src">Summarized from American Academy of Pediatrics guidance. The AAP\'s Family Media Plan helps you set your own house rules.</p>';
+  var body = G.toolShell(el, 'screen-plan', 'Screen time by age: two views', 'Compare');
+  body.innerHTML = '<div class="table-wrap"><table class="screen-compare"><thead><tr><th>Age</th><th>American Academy of Pediatrics</th><th>2026 federal advisory</th></tr></thead><tbody>' +
+    SCREENS.map(function(r){
+      return '<tr><th scope="row" style="color:' + r.color + '">' + esc(r.ages) + '</th><td>' + esc(r.aap) + '</td><td>' + esc(r.sg) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' +
+    '<p class="tool-src">AAP column: its long-standing advice for young children on HealthyChildren.org and its 2026 policy, which focuses on content and habits rather than hours. Federal column: the May 2026 advisory on screen use from the Surgeon General\'s office. Both say to keep devices out of bedrooms at night and to make a family media plan.</p>';
 };
 
 /* ================================================= Illinois teen driving path
