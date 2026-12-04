@@ -1054,7 +1054,9 @@ T['well-visits'] = function(el){
    Actual: NCHS National Health Interview Survey, 2025, share of children
    with a well-child checkup / any doctor visit in the past 12 months
    (Interactive Summary Health Statistics for Children); and NCHS NHSR 184,
-   office-based physician visits per 100 persons, 2019 (NAMCS).
+   office-based physician visits per 100 persons, 2019 (NAMCS); and AHRQ MEPS
+   2024, mean office-based events and office-based physician visits per person
+   by age group (MEPS-HC data tools).
    See well-child-visits for the citations. */
 var VC_AGES = [
   { id: 'u1', label: 'Under 1 year', rec: 7, recNote: 'newborn, 3 to 5 days, and 1, 2, 4, 6 and 9 months', grp: 'g0' },
@@ -1070,6 +1072,12 @@ var VC_GROUPS = [
   { id: 'g1', label: 'Ages 5 to 11', well: 91.6, any: 93.5 },
   { id: 'g2', label: 'Ages 12 to 17', well: 91.4, any: 93.2 }
 ];
+var VC_AVG = [
+  { id: 'v0', label: 'Under 1 year', year: '2019, doctors\' records', doc: 8.2, all: null },
+  { id: 'v1', label: 'Under 5 years', year: '2024, family-reported', doc: 2.6, all: 4.4 },
+  { id: 'v2', label: '5 to 17 years', year: '2024, family-reported', doc: 1.7, all: 4.8 }
+];
+var VC_AVGMAP = { u1: 'v0', a1: 'v1', a2: 'v1', a34: 'v1', a511: 'v2', a1217: 'v2' };
 var VC_STAGE = { newborn: 'u1', baby: 'u1', toddler: 'a1', preschool: 'a34', school: 'a511', teen: 'a1217' };
 T['visit-compare'] = function(el){
   var body = G.toolShell(el, 'visit-compare', 'Checkups: recommended vs. what really happens', 'Compare');
@@ -1080,7 +1088,9 @@ T['visit-compare'] = function(el){
     '<p style="margin:14px 0 6px"><strong>Recommended checkups each year</strong></p><div class="chart" id="vc-rec"></div>' +
     '<p style="margin:14px 0 6px"><strong>Children who had a visit in the past 12 months, 2025</strong></p><div class="chart" id="vc-act"></div>' +
     '<div class="legend"><span><i style="background:#2F7E98"></i>Well-child checkup</span><span><i style="background:#B9D7E2"></i>Doctor visit for any reason</span></div>' +
-    '<p class="tool-src">Recommended: the American Academy of Pediatrics Bright Futures schedule (updated February 2025), counting the 12-month checkup in the second year. Actual: CDC\'s National Health Interview Survey, 2025, as reported by parents. Teens report fewer checkups than their parents do. Office-visit counts are from CDC\'s 2019 survey of doctors\' offices and include sick visits.</p>';
+    '<p style="margin:14px 0 6px"><strong>Average office visits per child each year, sick visits included</strong></p><div class="chart" id="vc-avg"></div>' +
+    '<div class="legend"><span><i style="background:#2F7E98"></i>Visits with a doctor</span><span><i style="background:#B9D7E2"></i>All office visits, any provider</span></div>' +
+    '<p class="tool-src">Recommended: the American Academy of Pediatrics Bright Futures schedule (updated February 2025), counting the 12-month checkup in the second year. Actual: CDC\'s National Health Interview Survey, 2025, as reported by parents. Teens report fewer checkups than their parents do. Visits per child: AHRQ\'s Medical Expenditure Panel Survey, 2024, as reported by families, and for babies CDC\'s 2019 survey of doctors\' offices. These count every office visit, sick or well, not only checkups, and families tend to report fewer visits than offices record.</p>';
   var sel = $('#vc-age', body);
   function info(){
     var a = VC_AGES.filter(function(x){ return x.id === sel.value; })[0];
@@ -1089,9 +1099,11 @@ T['visit-compare'] = function(el){
       a.rec + (a.rec === 1 ? ' checkup' : ' checkups') + ' this year</div><div class="result-sub">' + esc(a.recNote) + '</div></div>';
     if (g) html += '<p style="margin:0 0 4px">Nationally, <strong>' + g.well + '%</strong> of children ' + esc(g.label.toLowerCase().replace('ages', 'aged')) +
       ' had a well-child checkup in the past year, and ' + g.any + '% saw a doctor for any reason.</p>';
-    if (a.id === 'u1') html += '<p style="margin:0 0 4px">Babies average about <strong>8 doctor\'s office visits</strong> a year, sick visits included.</p>';
-    else if (g) html += '<p style="margin:0 0 4px">Children 1 to 17 average about <strong>1.5 doctor\'s office visits</strong> a year, sick visits included.</p>';
-    else html += '<p style="margin:0 0 4px">The national survey covers children under 18, so there\'s no figure for this age.</p>';
+    var v = VC_AVG.filter(function(x){ return x.id === VC_AVGMAP[a.id]; })[0];
+    if (v && v.all === null) html += '<p style="margin:0 0 4px">On average, babies have about <strong>' + v.doc + ' doctor\'s office visits</strong> a year, checkups and sick visits together (2019).</p>';
+    else if (v) html += '<p style="margin:0 0 4px">On average, children ' + esc(v.label.replace(' years', '').replace('Under', 'under')) + ' have <strong>' + v.doc + ' visits with a doctor</strong> a year, or ' + v.all +
+      ' counting every office visit, such as with a nurse practitioner, therapist or counselor (2024). Both include sick visits, not only checkups.</p>';
+    else html += '<p style="margin:0 0 4px">The national surveys cover children under 18, so there\'s no figure for this age.</p>';
     $('#vc-out', body).innerHTML = html;
     return a;
   }
@@ -1130,10 +1142,32 @@ T['visit-compare'] = function(el){
     s += '<text x="' + x0 + '" y="' + (top + VC_GROUPS.length * grpH + 8) + '" font-size="11" fill="#5B6960">Axis starts at 80%.</text>';
     return svg(W, top + VC_GROUPS.length * grpH + 14, s, 'Share of children with a well-child checkup in the past year in 2025: 97.8% ages 0 to 4, 91.6% ages 5 to 11, 91.4% ages 12 to 17');
   }
+  function avgChart(W, on){
+    var x0 = 132, x1 = W - 40, top = 24, grpH = 66, max = 10;
+    function X(v){ return x0 + (x1 - x0) * v / max; }
+    var s = '', hiId = VC_AVGMAP[on.id];
+    for (var v = 0; v <= max; v += 2){
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_AVG.length * grpH) + '" stroke="#E4E8DE"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + '</text>';
+    }
+    VC_AVG.forEach(function(r, i){
+      var y = top + i * grpH + 6, hi = r.id === hiId;
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 15) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#223028' : '#55635A') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(r.label) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 31) + '" font-size="10.5" text-anchor="end" fill="#5B6960">' + esc(r.year) + '</text>';
+      s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(r.doc) - x0) + '" height="20" rx="6" fill="' + (hi ? '#2F7E98' : '#7FB3C6') + '"/>';
+      s += '<text x="' + (X(r.doc) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + r.doc + '</text>';
+      if (r.all !== null){
+        s += '<rect x="' + x0 + '" y="' + (y + 24) + '" width="' + (X(r.all) - x0) + '" height="14" rx="5" fill="#B9D7E2"/>';
+        s += '<text x="' + (X(r.all) + 6) + '" y="' + (y + 35) + '" font-size="11.5" fill="#3F6672">' + r.all + '</text>';
+      }
+    });
+    return svg(W, top + VC_AVG.length * grpH + 4, s, 'Average office visits per child a year: about 8.2 doctor visits under age 1 (2019); under 5, 2.6 with a doctor and 4.4 with any provider; ages 5 to 17, 1.7 with a doctor and 4.8 with any provider (2024)');
+  }
   function draw(){
     var a = info();
     chartInto($('#vc-rec', body), 340, function(W){ return recChart(W, a); });
     chartInto($('#vc-act', body), 340, function(W){ return actChart(W, a); });
+    chartInto($('#vc-avg', body), 340, function(W){ return avgChart(W, a); });
   }
   sel.addEventListener('change', draw);
   draw();
