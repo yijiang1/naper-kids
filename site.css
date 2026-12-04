@@ -112,6 +112,27 @@ a:hover{color:var(--link-hover);}
   .search-input{font-size:16px;min-height:44px;}   /* 16px stops iOS zooming on focus */
 }
 
+/* A small segmented switch, same pill look as the nav (the map page's "Show" switch). */
+.seg{
+  display:inline-flex;gap:2px;padding:3px;margin-top:12px;max-width:100%;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
+}
+.seg[hidden]{display:none;}
+.seg-item{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:34px;padding:0 16px;border:0;border-radius:var(--r-pill);
+  background:transparent;color:var(--ink-soft);
+  font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
+  white-space:nowrap;cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+.seg-item:hover{color:var(--ink);background:var(--bg);}
+.seg-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
+@media (max-width: 800px){
+  .seg{display:flex;}
+  .seg-item{flex:1 1 0;min-height:40px;padding:0 6px;font-size:13.5px;}
+}
+
 /* ---- Page intro: the title and one-line description under the header. ---- */
 .page-intro{background:linear-gradient(180deg, var(--panel), var(--bg));}
 .page-intro .site-wrap{padding-top:30px;padding-bottom:16px;}

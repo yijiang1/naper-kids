@@ -34,13 +34,13 @@ file.
   care results never become candidates.
 - **`site.css` + `site_shell.py`** — the one shared design for every page
   (Dec 2026): color/radius/font tokens, base type, the header (N logo +
-  "Naper Kids", the Places to go / Kids' care / Parenting guide pill nav, a
+  "Naper Kids", the Map / Parenting guide pill nav, a
   search slot), the page intro (`.page-intro` title + lede), `.chip`,
   `.search-input` and the footer band. `site_shell.site_header()` writes the
   header markup for both builds, so the nav can't drift between pages. Change
-  the look here, not per page. On the map page Places/Kids' care are buttons
-  (`.mode-tab`, `setMode()` marks `aria-pressed`; Kids' care starts `hidden`
-  until the data has a care list); on guide pages all three are links.
+  the look here, not per page. Both nav items are plain links on every page.
+  `.seg`/`.seg-item` is the small segmented switch (the map page's "Show"
+  switch) in the same pill look.
 - **`index_template.html`** — the real source of the page: markup, CSS, and
   all JS logic (filtering, sorting, the map, favorites, voting). Placeholders:
   `/*__SITE_CSS__*/` (site.css is inlined there, so `index.html` stays one
@@ -108,8 +108,8 @@ file.
 
 A second kind of content, separate from the map: a sourced knowledge base on
 raising kids, from planning a pregnancy to the teen years. It is a set of
-static pages, linked from the main page's "Parenting guide" pill (next to the
-Places / Kids' care tabs).
+static pages, linked from the "Parenting guide" pill in the header (next to
+"Map").
 
 - **Sources live in `guide/src/`.** `site.json` lists the 7 life stages
   (pregnancy, newborn, baby, toddler, preschool, school, teen; each with a
@@ -322,18 +322,26 @@ and run `node --check` on it. (The first commit shipped with a missing
   maps — without an icon it falls back to a plain dot. Glyphs were checked at
   the real 14px size, where fine outlines turn to mush (a stroked pine tree
   read as a triangle, so it's filled).
-- **Kids' care is a second mode of the same page, not a second page.**
+- **Places and Kids' care share one map (Dec 2026, Yi's request).**
   `venues.json` has a `care` array (10 entries as of Oct 2026: 4 hospital
-  ERs, 2 urgent care, 4 pediatric dentists); the "Places to go" / "Kids' care"
-  tabs under the title call `setMode()`, which swaps `allVenues` between
-  `placesData` and `careData`, clears the filters and search, re-renders the
-  chips, list and map, and writes `#care` into the URL (`hashchange` is
-  honored too). The tabs hide themselves if there's no `care` list (e.g. an
-  older hosted `venues.json`). The list/map/filter code is shared; what
-  differs: `.places-only` controls (free toggle, indoor, out-of-season, age
-  chips, rain hint, the places footer) are hidden in care mode via
-  `body.mode-care`, `.care-only` ones (911 banner, care footer) show only
-  there; tags use `CARE_TAG_LABELS` instead of `TAG_LABELS` (`tagLabels()`);
+  ERs, 2 urgent care, 4 pediatric dentists). The "Show" switch under the
+  title (`#modeSwitch`: Everything / Things to do / Kids' care) calls
+  `setMode('all'|'places'|'care')`; `mode` starts as `'all'`, where
+  `allVenues = placesData.concat(careData)` (care entries sort after the
+  places in the default order, and their categories come last in the chips).
+  It clears the filters and search, re-renders chips, list and map, and writes
+  the hash: none for Everything, `#places`, `#care` (`modeFromHash()`; old
+  `#care` links from the former Kids' care tab still open care alone, and
+  `hashchange` is honored). The switch hides itself if there's no `care` list
+  (e.g. an older hosted `venues.json`). On load each care entry gets
+  `_care = true`, and every per-card choice goes by `isCare(v)`, not the mode,
+  because Everything mixes both kinds. What differs by mode: `.places-only`
+  controls (free toggle, indoor, out-of-season, age chips, rain hint, the
+  places footer) hide in care mode (`body.mode-care`); `.care-only` ones (the
+  care footer) hide in places mode (`body.mode-places`); in Everything both
+  show, and care entries simply don't match Free/Indoor/Quiet. The 911 banner
+  shows in care mode only. Tag chips use `tagLabels()`/`tagOrder()` (care,
+  places, or both merged); a card's own tag pills use its kind's labels;
   cards get a Call button (`telHref()`), an "Insurance" fold-out
   (`insuranceHtml()`, see below) and a "Checked <date>" line, a star rating with the review count that links to the place's Google
   page when it has a `place_id` (`ratingHtml()`; the count is shown for care

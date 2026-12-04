@@ -126,6 +126,27 @@ a:hover{color:var(--link-hover);}
   .search-input{font-size:16px;min-height:44px;}   /* 16px stops iOS zooming on focus */
 }
 
+/* A small segmented switch, same pill look as the nav (the map page's "Show" switch). */
+.seg{
+  display:inline-flex;gap:2px;padding:3px;margin-top:12px;max-width:100%;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
+}
+.seg[hidden]{display:none;}
+.seg-item{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:34px;padding:0 16px;border:0;border-radius:var(--r-pill);
+  background:transparent;color:var(--ink-soft);
+  font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
+  white-space:nowrap;cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+.seg-item:hover{color:var(--ink);background:var(--bg);}
+.seg-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
+@media (max-width: 800px){
+  .seg{display:flex;}
+  .seg-item{flex:1 1 0;min-height:40px;padding:0 6px;font-size:13.5px;}
+}
+
 /* ---- Page intro: the title and one-line description under the header. ---- */
 .page-intro{background:linear-gradient(180deg, var(--panel), var(--bg));}
 .page-intro .site-wrap{padding-top:30px;padding-bottom:16px;}
@@ -195,8 +216,11 @@ a:hover{color:var(--link-hover);}
   .appbar .search-wrap{margin-left:0;max-width:none;}
 
   /* Kids' care mode drops the controls that only make sense for fun outings. */
+  /* The "Show" switch picks what the one map holds: everything, only things to do,
+     or only kids' care. Each mode hides the controls that don't apply to it. */
   body.mode-care .places-only{display:none !important;}
-  body:not(.mode-care) .care-only{display:none !important;}
+  body.mode-places .care-only{display:none !important;}
+  body:not(.mode-care) .care-banner{display:none;}
   .care-banner{max-width:var(--page-w);margin:10px auto 0;padding:0 20px;}
   .care-banner p{
     margin:0;
@@ -1187,8 +1211,7 @@ a:hover{color:var(--link-hover);}
   <div class="site-wrap site-header-row">
     <a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">N</span>Naper Kids</a>
     <nav class="site-nav" id="siteNav" aria-label="Site">
-      <button class="nav-item mode-tab" type="button" data-mode="places" aria-pressed="true">Places to go</button>
-      <button class="nav-item mode-tab" type="button" data-mode="care" aria-pressed="false" hidden>Kids' care</button>
+      <a class="nav-item" href="index.html" aria-current="page">Map</a>
       <a class="nav-item" href="guide/index.html">Parenting guide</a>
     </nav>
     <div class="search-wrap"><input type="search" id="search" class="search-input" placeholder="Search by name or vibe…" aria-label="Search places" enterkeyhint="search" autocomplete="off"></div>
@@ -1197,12 +1220,17 @@ a:hover{color:var(--link-hover);}
 
 <section class="page-intro compact">
   <div class="site-wrap">
-    <h1 class="page-title" id="pageTitle">Places to go</h1>
-    <p class="page-lede" id="headerBlurb">Places to take the kids around Naperville and the greater Chicago area — parks, splash pads, museums, restaurants with kids' menus, and more.</p>
+    <h1 class="page-title" id="pageTitle">Places and kids' care</h1>
+    <p class="page-lede" id="headerBlurb">Places to take the kids around Naperville and the greater Chicago area, plus children's ERs, urgent care and kids' dentists, all on one map.</p>
+    <div class="seg mode-switch" id="modeSwitch" role="group" aria-label="Show on the map">
+      <button class="seg-item" type="button" data-mode="all" aria-pressed="true">Everything</button>
+      <button class="seg-item" type="button" data-mode="places" aria-pressed="false">Things to do</button>
+      <button class="seg-item" type="button" data-mode="care" aria-pressed="false">Kids' care</button>
+    </div>
   </div>
 </section>
 
-<div class="care-banner care-only">
+<div class="care-banner">
   <p>Emergency? Call 911. Reference list only, not medical advice — call ahead to confirm hours, insurance and new patients.</p>
 </div>
 
@@ -5502,7 +5530,7 @@ const BASE_TITLE = document.title;
 let allVenues = [];        // whatever the current mode is browsing
 let placesData = [];       // venues.json "venues"
 let careData = [];         // venues.json "care" (hospitals, urgent care, kids' dentists)
-let mode = 'places';       // 'places' or 'care'
+let mode = 'all';          // 'all' (both lists on one map), 'places' or 'care'
 let dataMeta = {};
 let activeCategories = new Set();
 let activeAgeBands = new Set();
@@ -5531,8 +5559,12 @@ const mqMobile = window.matchMedia('(max-width: 860px)');
 function isMobile(){ return mqMobile.matches; }
 
 function inCare(){ return mode === 'care'; }
-function tagLabels(){ return inCare() ? CARE_TAG_LABELS : TAG_LABELS; }
-function tagOrder(){ return inCare() ? CARE_TAG_ORDER : TAG_ORDER; }
+// Whether one listing is a kids' care provider, whatever the mode: in "Everything"
+// the list mixes both kinds, so each card decides its own details from this.
+function isCare(v){ return v._care === true; }
+const ALL_TAG_LABELS = Object.assign({}, TAG_LABELS, CARE_TAG_LABELS);
+function tagLabels(){ return mode === 'care' ? CARE_TAG_LABELS : mode === 'places' ? TAG_LABELS : ALL_TAG_LABELS; }
+function tagOrder(){ return mode === 'care' ? CARE_TAG_ORDER : mode === 'places' ? TAG_ORDER : TAG_ORDER.concat(CARE_TAG_ORDER); }
 function noun(n){ return inCare() ? (n === 1 ? 'provider' : 'providers') : (n === 1 ? 'place' : 'places'); }
 
 const ICON_MAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
@@ -5613,7 +5645,9 @@ function placeSearch(){
   // The bar is narrow on phones, so the longer hint would be clipped there.
   document.getElementById('search').placeholder = inCare()
     ? (isMobile() ? 'Search care…' : 'Name, insurance, service…')
-    : (isMobile() ? 'Search places…' : 'Search by name or vibe…');
+    : mode === 'places'
+      ? (isMobile() ? 'Search places…' : 'Search by name or vibe…')
+      : (isMobile() ? 'Search…' : 'Name, vibe, insurance…');
   if(isMobile()){
     const bar = document.getElementById('appbar');
     if(wrap.parentNode !== bar) bar.insertBefore(wrap, document.getElementById('btnFilters'));
@@ -6077,7 +6111,7 @@ function starString(rating){
 // Care cards also show how many Google reviews the rating is based on (4.9 from
 // 12 people isn't 4.5 from 2,000), linking to the place's Google page.
 function ratingHtml(v){
-  if(!inCare()) return esc(starString(v.rating));
+  if(!isCare(v)) return esc(starString(v.rating));
   if(!v.rating) return '';
   const n = Number.isInteger(v.rating_count) && v.rating_count > 0 ? ` (${v.rating_count.toLocaleString()})` : '';
   const text = esc(starString(v.rating) + n);
@@ -6139,7 +6173,8 @@ function sensoryHtml(v){
 
 function tagsHtml(v){
   if(!v.tags || !v.tags.length) return '';
-  const pills = v.tags.map(t => `<span class="tag-pill">${esc(tagLabels()[t] || t)}</span>`).join('');
+  const labels = isCare(v) ? CARE_TAG_LABELS : TAG_LABELS;
+  const pills = v.tags.map(t => `<span class="tag-pill">${esc(labels[t] || t)}</span>`).join('');
   return `<div class="card-tags">${pills}</div>`;
 }
 
@@ -6156,7 +6191,7 @@ function menuItems(v){
 
 function baseSearchText(v){
   // Care entries are also searchable by insurance ("delta") and service ("sedation").
-  const extra = inCare() ? [insuranceSearchText(v), costsSearchText(v), (v.tags || []).map(t => CARE_TAG_LABELS[t] || t).join(' ')] : [];
+  const extra = isCare(v) ? [insuranceSearchText(v), costsSearchText(v), (v.tags || []).map(t => CARE_TAG_LABELS[t] || t).join(' ')] : [];
   if(v.sensory_support && v.sensory_support.note) extra.push(v.sensory_support.note);
   return [v.name, v.note, v.category, v.address].concat(extra).join(' ').toLowerCase();
 }
@@ -6372,16 +6407,16 @@ function buildCard(v, inPopup){
     ${tagsHtml(v)}
     ${sensoryHtml(v)}
     ${v.note ? `<p class="card-note">${esc(v.note)}</p>` : ''}
-    ${inCare() ? insuranceHtml(v) : ''}
-    ${inCare() ? costsHtml(v) : ''}
+    ${isCare(v) ? insuranceHtml(v) : ''}
+    ${isCare(v) ? costsHtml(v) : ''}
     <div class="card-meta">
       ${dist ? `<span class="card-dist">${dist}</span>` : ''}
       <span>${esc(v.address)}</span>
       ${v.hours ? `<span>${esc(v.hours)}</span>` : ''}
       ${v.cost && !isFree(v) ? `<span>${esc(costDetail(v))}</span>` : ''}
       ${ageDetail(v) ? `<span>${esc(ageDetail(v))}</span>` : ''}
-      ${inCare() && v.phone ? `<span>${esc(v.phone)}</span>` : ''}
-      ${inCare() && formatCheckedDate(v.checked) ? `<span>Checked ${esc(formatCheckedDate(v.checked))}</span>` : ''}
+      ${isCare(v) && v.phone ? `<span>${esc(v.phone)}</span>` : ''}
+      ${isCare(v) && formatCheckedDate(v.checked) ? `<span>Checked ${esc(formatCheckedDate(v.checked))}</span>` : ''}
     </div>
     <div class="card-actions">
       ${telHref(v) ? `<a class="act" href="${telHref(v)}">Call</a>` : ''}
@@ -6390,8 +6425,8 @@ function buildCard(v, inPopup){
       ${inPopup ? '' : '<button class="act act-map" type="button">On map</button>'}
     </div>
     ${menuHtml(v, forceMenu)}
-    ${inCare() ? '' : voteRowHtml(v)}
-    ${inCare() ? '' : soundRowHtml(v)}
+    ${isCare(v) ? '' : voteRowHtml(v)}
+    ${isCare(v) ? '' : soundRowHtml(v)}
   `;
   if(!inPopup){
     // On a phone the map replaces the list, so tapping the card body only
@@ -6773,22 +6808,37 @@ function showRainHint(chance){
   row.hidden = false;
 }
 
-// Swap between the fun-places list and the kids' care list. Both share the same
-// list, map and filter machinery; only the data and a few controls differ.
+// What the one map shows: 'all' puts the fun places and the kids' care providers
+// on it together, 'places' and 'care' show one list each. All three share the
+// same list, map and filter machinery; only the data and a few controls differ.
+const MODE_TEXT = {
+  all: {
+    title: "Places and kids' care",
+    blurb: "Places to take the kids around Naperville and the greater Chicago area, plus children's ERs, urgent care and kids' dentists, all on one map.",
+    search: 'Search places and kids\' care', cats: 'Price & category', doc: BASE_TITLE, hash: ''},
+  places: {
+    title: 'Places to go',
+    blurb: "Places to take the kids around Naperville and the greater Chicago area — parks, splash pads, museums, restaurants with kids' menus, and more.",
+    search: 'Search places', cats: 'Price & category', doc: 'Naper Kids — Places to go', hash: '#places'},
+  care: {
+    title: "Kids' care",
+    blurb: "Children's ERs, urgent care and pediatric dentists in and around Naperville — hours, phone numbers, insurance and what each offers for kids.",
+    search: 'Search kids\' care', cats: 'Category', doc: "Naper Kids — Kids' care", hash: '#care'},
+};
 function setMode(next, quiet){
-  if(next === 'care' && careData.length === 0) next = 'places';
+  if(!MODE_TEXT[next]) next = 'all';
+  if(next !== 'places' && careData.length === 0) next = 'places';
   const changed = next !== mode;
   mode = next;
-  allVenues = inCare() ? careData : placesData;
-  document.body.classList.toggle('mode-care', inCare());
-  document.querySelectorAll('.mode-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  document.getElementById('pageTitle').textContent = inCare() ? "Kids' care" : 'Places to go';
-  document.getElementById('headerBlurb').textContent = inCare()
-    ? "Children's ERs, urgent care and pediatric dentists in and around Naperville — hours, phone numbers, insurance and what each offers for kids."
-    : "Places to take the kids around Naperville and the greater Chicago area — parks, splash pads, museums, restaurants with kids' menus, and more.";
-  document.getElementById('search').setAttribute('aria-label', inCare() ? 'Search kids\' care' : 'Search places');
-  document.getElementById('categoryToolbar').dataset.label = inCare() ? 'Category' : 'Price & category';
-  document.title = inCare() ? "Naper Kids — Kids' care" : BASE_TITLE;
+  allVenues = mode === 'care' ? careData : mode === 'places' ? placesData : placesData.concat(careData);
+  ['all', 'places', 'care'].forEach(m => document.body.classList.toggle('mode-' + m, m === mode));
+  document.querySelectorAll('#modeSwitch [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  const t = MODE_TEXT[mode];
+  document.getElementById('pageTitle').textContent = t.title;
+  document.getElementById('headerBlurb').textContent = t.blurb;
+  document.getElementById('search').setAttribute('aria-label', t.search);
+  document.getElementById('categoryToolbar').dataset.label = t.cats;
+  document.title = t.doc;
   if(changed){
     resetFilterState();
     document.getElementById('search').value = '';
@@ -6796,7 +6846,7 @@ function setMode(next, quiet){
     closeFilters();
     closeMapCard();
     if(!quiet){
-      try { history.replaceState(null, '', inCare() ? '#care' : location.pathname + location.search); } catch(e){ /* file:// or sandboxed — the hash is just a convenience */ }
+      try { history.replaceState(null, '', t.hash || location.pathname + location.search); } catch(e){ /* file:// or sandboxed — the hash is just a convenience */ }
     }
   }
   renderChips();
@@ -6804,11 +6854,13 @@ function setMode(next, quiet){
   placeSearch();
   if(changed){
     refresh();
-    if(isMobile()){ showView('list'); window.scrollTo(0, 0); }
+    if(isMobile()){ showView('list'); }
   }
 }
 
-function modeFromHash(){ return location.hash === '#care' ? 'care' : 'places'; }
+// Old links still land in the right place: #care (the former "Kids' care" page)
+// opens just the care list, #places just the fun places; no hash shows both.
+function modeFromHash(){ return location.hash === '#care' ? 'care' : location.hash === '#places' ? 'places' : 'all'; }
 
 function showDataDate(){
   if(!dataMeta.generated_at) return;
@@ -6961,7 +7013,7 @@ function onBreakpointChange(){
 }
 if(mqMobile.addEventListener) mqMobile.addEventListener('change', onBreakpointChange);
 else mqMobile.addListener(onBreakpointChange);   // older Safari
-document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('#modeSwitch [data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 window.addEventListener('hashchange', () => setMode(modeFromHash(), true));
 document.getElementById('sort').addEventListener('change', (e) => { sortMode = e.target.value; applyFilters(); });
 document.getElementById('btnNearMe').addEventListener('click', locateMe);
@@ -6974,15 +7026,17 @@ document.getElementById('seasonChip').addEventListener('click', () => { showOutO
   dataMeta = await loadData();
   placesData = dataMeta.venues;
   careData = Array.isArray(dataMeta.care) ? dataMeta.care : [];
+  careData.forEach(v => { v._care = true; });
   allVenues = placesData;
-  document.querySelector('.mode-tab[data-mode="care"]').hidden = careData.length === 0;
+  document.getElementById('modeSwitch').hidden = careData.length === 0;
   if(!navigator.geolocation) document.getElementById('btnNearMe').hidden = true;
   document.getElementById('soundNote').hidden = !SOUND_API;
   showDataDate();
   initMap();
   renderAreaChips();
   renderAgeChips();
-  setMode(modeFromHash(), true);   // renders the chips and the first list
+  mode = modeFromHash();
+  setMode(mode, true);   // renders the chips and the first list
   refresh();
   showView('list');   // sets the switch label; on phones also hides the map until asked for
   checkRain();

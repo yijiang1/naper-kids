@@ -6,9 +6,9 @@ trails, and restaurants with kids' menus. On a computer the page is one big
 edge-to-edge map — click a pin and the place's card opens right next to it; on
 a phone it's a list view + map view, and tapping a pin slides its card up over
 the bottom of the map. Filterable by
-category, age, and cost, searchable by name, note, or address. A second tab,
-**Kids' care**, lists nearby children's ERs, urgent care, and pediatric
-dentists. A third section, the **Parenting guide** (`guide/`), is a
+category, age, and cost, searchable by name, note, or address. The same map
+also holds **Kids' care**: nearby children's ERs, urgent care, and pediatric
+dentists; a "Show" switch picks Everything, Things to do or Kids' care. A second section, the **Parenting guide** (`guide/`), is a
 knowledge base from planning a pregnancy to the teen years, with every claim
 cited to a primary source and our own charts and interactive tools. Edit its
 articles in `guide/src/` and run `python3 build_guide.py` (see `CLAUDE.md`).
@@ -43,12 +43,14 @@ Things you can do on the page:
   card to see what's on it (items, prices, and a link to the restaurant's own
   menu). Search also looks inside the menus, so "mac and cheese" or
   "pancake" finds the places that serve it.
-- **Kids' care** — the tab under the title switches to hospitals/ERs, urgent
+- **Kids' care** — on the same map as the places (the "Show" switch under the
+  title picks Everything, Things to do or Kids' care): hospitals/ERs, urgent
   care, and pediatric dentists, each with hours, phone, insurance notes, a
   one-tap **Call** button, the Google star rating with review count, and the
   date the details were checked. Filter by
   "Pediatric ER", "Walk-ins", "Sedation", "Special needs" and so on, or search
-  an insurance name. `…/index.html#care` opens it directly.
+  an insurance name. `…/index.html#care` opens Kids' care alone and
+  `…/index.html#places` the places alone; no hash shows both.
 - **Where** — narrow the list to *Naperville only*, *Naperville + neighbors*
   (Aurora, Bolingbrook, Wheaton, Lisle and the other towns within about 15
   miles), or the *Greater Chicago area* (everything, the default). The map

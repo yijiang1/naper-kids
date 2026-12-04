@@ -54,7 +54,7 @@ def main():
     search = ('<div class="search-wrap">'
               '<input type="search" id="search" class="search-input" placeholder="Search by name or vibe\u2026" '
               'aria-label="Search places" enterkeyhint="search" autocomplete="off"></div>')
-    header = site_header("places", app=True, search=search)
+    header = site_header("map", app=True, search=search)
     output = (template.replace("/*__SITE_CSS__*/", site_css())
                       .replace("__SITE_HEADER__", header)
                       .replace("__VENUES_JSON__", venues_json_text))
