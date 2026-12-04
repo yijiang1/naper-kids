@@ -1473,7 +1473,7 @@ T['plan-compare'] = function(el){
     chartInto($('#pc-kidchart', body), 320, function(W){ return pcKidChart(W, r); });
   }
   function pcBars(W, bars){
-    var x0 = W < 480 ? 104 : 140, x1 = W - 70, top = 22, rowH = 40;
+    var x0 = W < 480 ? 104 : 140, x1 = W - 110, top = 22, rowH = 40;
     var max = Math.max.apply(null, bars.map(function(b){ return Math.max(b.v, b.gross || 0); }).concat([1000]));
     var step = max > 40000 ? 10000 : max > 16000 ? 5000 : max > 6000 ? 2000 : 1000;
     max = Math.ceil(max / step) * step;
@@ -1490,7 +1490,7 @@ T['plan-compare'] = function(el){
       s += '<text x="' + (x0 - 10) + '" y="' + (y + 26) + '" font-size="10.5" text-anchor="end" fill="#5B6960">' + esc(b.sub) + '</text>';
       if (b.gross && b.gross > b.v + 1) s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(b.gross) - x0) + '" height="20" rx="6" fill="none" stroke="' + b.color + '" stroke-dasharray="4 3"/>';
       s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(2, X(b.v) - x0) + '" height="20" rx="6" fill="' + b.color + '"/>';
-      s += '<text x="' + (Math.max(X(b.v), b.gross ? X(b.gross) : 0) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#223028">' + money(b.v) + '</text>';
+      s += '<text x="' + (Math.max(X(b.v), b.gross ? X(b.gross) : 0) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#223028">' + money(b.v) + (b.gross && b.gross > b.v + 1 ? ' after credit' : '') + '</text>';
     });
     var hasCredit = bars.some(function(b){ return b.gross && b.gross > b.v + 1; });
     if (hasCredit) s += '<text x="' + x0 + '" y="' + (top + bars.length * rowH + 10) + '" font-size="11" fill="#5B6960">Dashed outline: the price before the tax credit.</text>';
