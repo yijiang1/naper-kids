@@ -270,6 +270,11 @@
   .ins-chip.more{padding:2px 8px;color:var(--ink-soft);background:transparent;border-color:var(--line);}
   .ins-list{display:flex;flex-wrap:wrap;gap:4px 5px;margin:3px 0 6px;}
   .ins-foot a{color:#2F5C8A;font-weight:600;}
+  .cost-body a{color:#2F5C8A;font-weight:600;}
+  .cost-prices{width:100%;border-collapse:collapse;margin:4px 0 6px;font-size:12.5px;}
+  .cost-prices td{padding:3px 0;border-bottom:1px dotted var(--line);vertical-align:top;}
+  .cost-prices td.amt{text-align:right;font-weight:600;white-space:nowrap;padding-left:10px;}
+  .cost-prices .basis{display:block;font-weight:400;color:var(--ink-soft);font-size:11.5px;}
   .vote-wrap summary .you{color:#2F5C8A;font-weight:600;}
 
   /* Kids menu: the restaurant's own menu, as sections of "name … price" rows. */
@@ -1248,6 +1253,7 @@ let currentView = 'list';  // phones only: 'list' or 'map'
 let listScrollY = 0;       // where the list was scrolled to when we left it for the map
 const openVotes = new Set(); // venue ids whose "Best age?" row is expanded (survives re-renders)
 const openMenus = new Set(); // venue ids whose kids menu is expanded (same idea)
+const openCosts = new Set(); // care ids whose cost details are expanded
 const openIns = new Set();   // care ids whose insurance details are expanded (same idea)
 const FOCUS_ZOOM = 14;     // how far the map zooms in on a venue picked from the list
 
@@ -1881,7 +1887,7 @@ function menuItems(v){
 
 function baseSearchText(v){
   // Care entries are also searchable by insurance ("delta") and service ("sedation").
-  const extra = inCare() ? [insuranceSearchText(v), (v.tags || []).map(t => CARE_TAG_LABELS[t] || t).join(' ')] : [];
+  const extra = inCare() ? [insuranceSearchText(v), costsSearchText(v), (v.tags || []).map(t => CARE_TAG_LABELS[t] || t).join(' ')] : [];
   if(v.sensory_support && v.sensory_support.note) extra.push(v.sensory_support.note);
   return [v.name, v.note, v.category, v.address].concat(extra).join(' ').toLowerCase();
 }
@@ -1977,6 +1983,40 @@ function insuranceHtml(v){
     </details>`;
 }
 
+// Costs (Kids' care only): what the provider itself publishes about prices.
+// Dollar figures only appear in "prices", copied from the provider's own tool.
+function costsSearchText(v){
+  const c = v.costs;
+  if(!c || typeof c !== 'object') return '';
+  return ['cost price estimate', c.summary].concat((c.prices || []).map(p => p.service)).join(' ');
+}
+function costsHtml(v){
+  const c = v.costs;
+  if(!c || typeof c !== 'object' || !c.summary) return '';
+  const link = (url, label) => /^https?:\/\//i.test(url || '')
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label);
+  const digits = String(c.phone || '').replace(/[^\d]/g, '');
+  const phone = digits.length >= 10 ? `<a href="tel:+1${digits.slice(-10)}">${esc(c.phone)}</a>` : '';
+  const prices = Array.isArray(c.prices) && c.prices.length
+    ? `<table class="cost-prices"><tbody>${c.prices.map(p => `<tr><td>${esc(p.service)}<span class="basis">${esc(p.basis)}</span></td><td class="amt">${esc(p.price)}</td></tr>`).join('')}</tbody></table>` : '';
+  const est = c.estimator
+    ? `<p><b>Get an estimate:</b> ${link(c.estimator, c.estimator_label || 'online estimate tool')}${phone ? `, or call ${c.phone_label ? esc(c.phone_label) + ' at ' : ''}${phone}` : ''}.</p>`
+    : (phone ? `<p><b>Ask for an estimate:</b> call ${c.phone_label ? esc(c.phone_label) + ' at ' : ''}${phone}.</p>` : '');
+  const when = formatCheckedDate(c.checked);
+  const open = openCosts.has(v.id);
+  return `<details class="ins-wrap cost-wrap"${open ? ' open' : ''}>
+      <summary><b>Cost:</b> <span class="sum">${esc(c.summary)}</span></summary>
+      <div class="ins-body cost-body">
+        ${prices}
+        ${est}
+        ${c.self_pay ? `<p><b>Without insurance:</b> ${esc(c.self_pay)}</p>` : ''}
+        ${c.charges_file ? `<p><b>Full price list:</b> ${link(c.charges_file, c.charges_label || 'standard charges file')}, a large data file meant for software rather than reading.</p>` : ''}
+        ${c.note ? `<p>${esc(c.note)}${c.note_source ? ` (${link(c.note_source, 'CMS')})` : ''}</p>` : ''}
+        <p class="ins-foot">From ${link(c.source, c.source_label || 'source')}${when ? `, checked ${esc(when)}` : ''}. What you pay depends on your insurance plan and the care your child actually gets, so use the estimate tool or call before a planned visit.</p>
+      </div>
+    </details>`;
+}
+
 function menuHtml(v, forceOpen){
   const items = menuItems(v);
   if(!items.length) return '';
@@ -2064,6 +2104,7 @@ function buildCard(v, inPopup){
     ${sensoryHtml(v)}
     ${v.note ? `<p class="card-note">${esc(v.note)}</p>` : ''}
     ${inCare() ? insuranceHtml(v) : ''}
+    ${inCare() ? costsHtml(v) : ''}
     <div class="card-meta">
       ${dist ? `<span class="card-dist">${dist}</span>` : ''}
       <span>${esc(v.address)}</span>
@@ -2118,7 +2159,15 @@ function buildCard(v, inPopup){
       if(inPopup && was !== menuWrap.open) keepPopupInView();
     });
   }
-  const insWrap = card.querySelector('.ins-wrap');
+  const costWrap = card.querySelector('.cost-wrap');
+  if(costWrap){
+    costWrap.addEventListener('toggle', () => {
+      const was = openCosts.has(v.id);
+      if(costWrap.open) openCosts.add(v.id); else openCosts.delete(v.id);
+      if(inPopup && was !== costWrap.open) keepPopupInView();
+    });
+  }
+  const insWrap = card.querySelector('.ins-wrap:not(.cost-wrap)');
   if(insWrap){
     insWrap.addEventListener('toggle', () => {
       const was = openIns.has(v.id);

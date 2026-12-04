@@ -3636,6 +3636,19 @@
         "source_label": "Endeavor Health's insurance page",
         "checked": "2026-12-04"
       },
+      "costs": {
+        "summary": "Free online estimate, no account needed",
+        "estimator": "https://my.endeavorhealth.org/MyChart/GuestEstimates",
+        "estimator_label": "MyEndeavor guest estimates",
+        "phone": "(847) 982-3924",
+        "self_pay": "Free care at or below 200% of the federal poverty level; above that, Endeavor says financial-assistance or self-pay discounts may apply (no percentage published).",
+        "charges_file": "https://www.endeavorhealth.org/363297173_1427069632_edward-hospital_standardcharges.json",
+        "charges_label": "Edward Hospital standard charges (machine-readable, effective Apr 1, 2026)",
+        "note": "Endeavor says its estimates are not a guarantee and leave out fees from doctors it doesn't employ.",
+        "source": "https://www.endeavorhealth.org/patients-visitors/billing-insurance/estimate-cost",
+        "source_label": "Endeavor Health's cost estimate page",
+        "checked": "2026-12-04"
+      },
       "note": "Naperville's own hospital. Approved by the state for pediatric emergencies (EDAP), with child-sized equipment, and one of only 11 Pediatric Critical Care Centers in Illinois. Also has an inpatient pediatric unit and a NICU.",
       "tags": [
         "open-24-7",
@@ -3682,6 +3695,20 @@
         "note": "Aetna Better Health, Meridian and YouthCare aren't on its HealthChoice Illinois list. MultiPlan/PHCS and Beechstreet go out of network on Jan 1, 2027. Some UnitedHealthcare HMO plans need a referral.",
         "source": "https://www.nm.org/patients-and-visitors/billing-and-insurance/insurance-information/accepted-insurance-plans/central-dupage-hospital",
         "source_label": "Northwestern Medicine's Central DuPage plan list",
+        "checked": "2026-12-04"
+      },
+      "costs": {
+        "summary": "Free online estimate, no MyNM account needed",
+        "estimator": "https://mynm.nm.org/MyChart/GuestEstimates/AcceptDisclaimer?svcArea=WP-24JemrDz24o2ftQXF5o9LeBA-3D-3D-2457My7-2BwCT244YX5X9hS47iAw3KiNsGzqaQzROqzYJcM-3D&isMultiSA=false",
+        "estimator_label": "Northwestern Medicine guest price estimator",
+        "phone": "(800) 423-0523",
+        "phone_label": "Financial Counseling",
+        "self_pay": "Free or discounted care through financial assistance for uninsured or underinsured patients who qualify (no percentage published).",
+        "charges_file": "https://www.nm.org/site_data/362513909_northwestern-medicine-central-dupage-hospital_standardcharges.json",
+        "charges_label": "Central DuPage Hospital standard charges (machine-readable)",
+        "note": "Northwestern says its standard charges are an estimate only and are updated each September 1.",
+        "source": "https://www.nm.org/patients-and-visitors/billing-and-insurance/price-transparency",
+        "source_label": "Northwestern Medicine's price transparency page",
         "checked": "2026-12-04"
       },
       "note": "A separate children's ER staffed by board-certified pediatric emergency physicians from Lurie Children's, with child life specialists, child-sized equipment and a state pediatric-emergency designation. Level II trauma center. When the pediatric ER is closed, kids are seen in the main ER.",
@@ -3739,6 +3766,19 @@
         "source_label": "Advocate's insurance-accepted page",
         "checked": "2026-12-04"
       },
+      "costs": {
+        "summary": "Online estimate; uninsured patients get 50% off charges",
+        "estimator": "https://livewell.aah.org/chart/guestestimates",
+        "estimator_label": "Advocate's estimate tool",
+        "phone": "(847) 795-2300",
+        "self_pay": "Uninsured patients get 50% off gross charges on medically necessary services, applied automatically. Free care below set incomes (for a family of 4, under $99,000).",
+        "charges_file": "https://sthpiprd.blob.core.windows.net/machine-readable-files/11265/362169147_advocate-good-samaritan-hospital_standardcharges.csv",
+        "charges_label": "Good Samaritan standard charges (machine-readable CSV)",
+        "note": "Advocate says its charge information is not a quote or guarantee.",
+        "source": "https://www.advocatehealth.com/about-us/financial-assistance-for-patients",
+        "source_label": "Advocate's financial assistance page",
+        "checked": "2026-12-04"
+      },
       "note": "Approved by the state of Illinois to treat pediatric injuries and illnesses (EDAP). The phone number is Advocate's 800-3-ADVOCATE line; in an emergency call 911.",
       "tags": [
         "open-24-7",
@@ -3791,6 +3831,19 @@
         "note": "Several HMO plans need a referral from your child's primary doctor. Lurie also says it keeps serving every child on Medicaid.",
         "source": "https://luriechildrens.org/en/patients-visitors/billing-financial-assistance/insurance/commercial-plans-we-accept",
         "source_label": "Lurie Children's insurance pages",
+        "checked": "2026-12-04"
+      },
+      "costs": {
+        "summary": "Free online estimate for common procedures",
+        "estimator": "https://mychart.luriechildrens.org/mychart/guestestimates",
+        "estimator_label": "Lurie Children's cost estimate tool",
+        "phone": "(312) 227-1222",
+        "self_pay": "Lurie offers a discount to uninsured patients who meet certain criteria, plus financial assistance (call (877) 924-8200); no percentage on its page.",
+        "charges_file": "https://www.luriechildrens.org/globalassets/media/pages/patients--visitors/billing--financial-assistance/36-2170833_ann_and_robert_h_lurie_childrens_hospital_of_chicago_standardcharges.csv",
+        "charges_label": "Lurie Children's standard charges (machine-readable CSV)",
+        "note": "Lurie says its hospital charges leave out fees from physicians, surgeons, anesthesiologists and radiologists, and most people pay much less than standard charges.",
+        "source": "https://www.luriechildrens.org/en/patients-visitors/billing-financial-assistance/understanding-hospital-charges/",
+        "source_label": "Lurie Children's hospital charges page",
         "checked": "2026-12-04"
       },
       "note": "Chicago's dedicated children's hospital: a state-designated Level 1 pediatric trauma center, staffed around the clock by board-certified pediatric emergency specialists. A long drive from Naperville.",
@@ -3850,6 +3903,15 @@
         "source_label": "PM Pediatric Care's urgent care insurance page (Illinois)",
         "checked": "2026-12-04"
       },
+      "costs": {
+        "summary": "No self-pay prices published",
+        "self_pay": "For plans it's out of network with, PM says it offers \"simple, reasonable fees with no surprises\" and flexible payment, but lists no amounts. Billing questions: (516) 869-0650 ext. 305.",
+        "note": "If you pay without insurance you can ask for a good faith estimate, a federal right (not given during emergency care); you may be able to dispute a bill $400 or more above it.",
+        "note_source": "https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/know-your-rights/without-insurance",
+        "source": "https://pmpediatriccare.com/find-care/insurance-information/",
+        "source_label": "PM Pediatric Care's insurance page",
+        "checked": "2026-12-04"
+      },
       "note": "Walk-ins welcome, no appointment needed; online check-in holds your place in line but not a set time. On-site X-rays, stitches, splinting, strep/flu tests, nebulizer treatments and concussion checks, with anxiety-reducing techniques for procedures. In the Naperville Crossings shopping center.",
       "tags": [
         "walk-in",
@@ -3885,6 +3947,15 @@
         "note": "The page names no Medicaid or HealthChoice Illinois plans and says to call for up-to-date information.",
         "source": "https://www.afcurgentcare.com/naperville/patient-services/accepted-insurance/",
         "source_label": "AFC Naperville's accepted-insurance page",
+        "checked": "2026-12-04"
+      },
+      "costs": {
+        "summary": "Self-pay option, but no prices published",
+        "self_pay": "AFC Naperville says it has a self-pay option for people without insurance and to call for up-to-date information; no prices are posted.",
+        "note": "If you pay without insurance you can ask for a good faith estimate, a federal right (not given during emergency care); you may be able to dispute a bill $400 or more above it.",
+        "note_source": "https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/know-your-rights/without-insurance",
+        "source": "https://www.afcurgentcare.com/naperville/patient-services/accepted-insurance/",
+        "source_label": "AFC Naperville's insurance page",
         "checked": "2026-12-04"
       },
       "note": "General urgent care that sees children of all ages; walk-ins welcome. Its page says infants under 2 months with a fever should go to an ER. The page doesn't say the staff are pediatric specialists.",

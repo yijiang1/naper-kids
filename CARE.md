@@ -71,6 +71,29 @@ exact plan, so the card always says to call.
 | Small Smiles | smallsmiles.org financial-information | "Most major" plans, no names. |
 | G+G | Endeavor provider profile | No list; no practice website found. |
 
+## Costs (checked 2026-12-04)
+
+Each hospital and urgent care has a `costs` object. Pages were read with a
+fetch tool; the sandbox's direct downloads of the hospitals' machine-readable
+files were refused by its network proxy, and none of the pages prints dollar
+figures, so no `prices` are filled in yet.
+
+| Entry | Source | Notes |
+|---|---|---|
+| Edward Hospital | Endeavor estimate-cost + price-transparency + financial-assistance pages | Guest estimator (Epic MyChart). Free care at or below 200% FPL; self-pay discount policy has no number on the page. MRF effective Apr 1, 2026. |
+| NM Central DuPage | nm.org price-transparency + financial-assistance pages | Guest estimator link copied as published (long svcArea). No uninsured percentage. Page says pricing effective each Sep 1. |
+| Advocate Good Samaritan | advocatehealth.com hospital-pricing-information + financial-assistance-for-patients | 50% uninsured discount off gross charges, automatic. Free care table (family of 4: under $99,000). Estimator at livewell.aah.org (guest page not opened). |
+| Lurie Children's | understanding-hospital-charges + financial-assistance pages | Discount for uninsured who meet criteria; terms in a policy PDF not opened. Charges exclude professional fees. |
+| PM Pediatric | pmpediatriccare.com insurance page | No urgent care self-pay prices; only "simple, reasonable fees". (Its mental-health page has fees, not used.) |
+| AFC Naperville | AFC Naperville accepted-insurance page | Self-pay option, no prices. |
+| Dentists | not done | Not part of the ask. |
+
+Next step for real figures: the estimators open with an "Accept and continue"
+disclaimer that is the site owner's terms, so someone has to accept it by hand
+before figures can be read. Duly Health and Care (two Naperville immediate
+care centers: 4003 IL Route 59 and 808 Rickert Dr) has a guest estimator at
+mychart.duly.com but isn't a Kids' care entry yet.
+
 ## Reviews
 
 Star ratings and review counts come from Google Places, filled in by

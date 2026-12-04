@@ -139,7 +139,9 @@ change.
   `CARE_TAG_VOCAB` in `check_data.py`), and `insurance`: an object with a
   `summary`, a `medicaid` flag, optional plan lists, the `source` page and
   its own `checked` date (see `check_insurance()` in `check_data.py` and the
-  examples in `venues.json`). Copy facts from the provider's own
+  examples in `venues.json`), and `costs`: the provider's estimate tool,
+  estimate phone line, self-pay discount and published prices (see
+  `check_costs()`). Copy facts from the provider's own
   site, not a directory — see `CARE.md` for what went wrong when we didn't.
 - **Change what gets searched:** edit the `CATEGORIES` dict near the top of
   `update_venues.py` (each entry is a category name → a search phrase).

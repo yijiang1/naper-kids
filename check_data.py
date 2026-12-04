@@ -40,7 +40,7 @@ MAX_DISTANCE_KM = 90.0  # matches update_venues.py's MAX_CANDIDATE_DISTANCE_M
 TAG_VOCAB = {"restrooms", "fenced", "shade", "stroller", "food", "water-play", "picnic", "parking", "sensory"}
 SEASON_VOCAB = {"year-round", "summer", "winter"}
 CARE_REQUIRED_FIELDS = ("name", "category", "lat", "lng", "address", "phone", "website", "note", "checked")
-CARE_OPTIONAL_FIELDS = ("id", "place_id", "rating", "rating_count", "hours", "age", "insurance", "tags")
+CARE_OPTIONAL_FIELDS = ("id", "place_id", "rating", "rating_count", "hours", "age", "insurance", "costs", "tags")
 CARE_CATEGORIES = {"Hospitals & ER", "Urgent Care", "Pediatric Dentists"}
 # Keep in sync with CARE_TAG_LABELS in index_template.html.
 CARE_TAG_VOCAB = {"open-24-7", "peds-er", "walk-in", "evenings-weekends", "online-booking",
@@ -59,6 +59,14 @@ INSURANCE_REQUIRED = ("summary", "medicaid", "source", "source_label", "checked"
 INSURANCE_LISTS = ("plans", "medicaid_plans", "not_accepted")
 INSURANCE_KEYS = set(INSURANCE_REQUIRED) | set(INSURANCE_LISTS) | {"note"}
 INSURANCE_MEDICAID = {"listed", "none-listed", "not-accepted", "unknown"}
+# A care entry's "costs": what the provider itself publishes about prices
+# (estimator, estimate phone line, self-pay discount, standard-charges file).
+# Prices only go in "prices" when they were read off the provider's own tool.
+COSTS_REQUIRED = ("summary", "source", "source_label", "checked")
+COSTS_TEXT = ("estimator_label", "phone_label", "self_pay", "charges_label", "note")
+COSTS_URLS = ("estimator", "charges_file", "note_source")
+COSTS_KEYS = set(COSTS_REQUIRED) | set(COSTS_TEXT) | set(COSTS_URLS) | {"phone", "prices"}
+COSTS_PRICE_KEYS = {"service", "price", "basis"}
 
 
 def describe(v):
@@ -219,6 +227,38 @@ def check_id_and_coords(v, center, seen_ids, errors):
                 describe(v), dist_km, MAX_DISTANCE_KM))
 
 
+def check_costs(who, c, errors):
+    """The "costs" object on a care entry: source link, date, optional prices."""
+    if not isinstance(c, dict):
+        errors.append("{}: costs must be an object (summary, source, ...), got {!r}".format(who, c))
+        return
+    for key in COSTS_REQUIRED + COSTS_TEXT:
+        if (key in COSTS_REQUIRED or key in c) and not (isinstance(c.get(key), str) and c[key].strip()):
+            errors.append("{}: costs.{} must be non-empty text".format(who, key))
+    for key in sorted(set(c) - COSTS_KEYS):
+        errors.append("{}: costs has unknown key {!r}".format(who, key))
+    for key in ("source",) + COSTS_URLS:
+        if (key == "source" or key in c) and not (isinstance(c.get(key), str) and URL_RE.match(c[key])):
+            errors.append("{}: costs.{} must be an http(s) link, got {!r}".format(who, key, c.get(key)))
+    if c.get("checked") and not (isinstance(c["checked"], str) and DATE_RE.match(c["checked"])):
+        errors.append("{}: costs.checked must be a YYYY-MM-DD date, got {!r}".format(who, c["checked"]))
+    if "phone" in c and not (isinstance(c["phone"], str) and PHONE_RE.match(c["phone"])):
+        errors.append("{}: costs.phone {!r} should look like (630) 555-1234".format(who, c["phone"]))
+    if "estimator_label" in c and "estimator" not in c:
+        errors.append("{}: costs.estimator_label without costs.estimator".format(who))
+    if "charges_label" in c and "charges_file" not in c:
+        errors.append("{}: costs.charges_label without costs.charges_file".format(who))
+    if "prices" in c:
+        prices = c["prices"]
+        if not (isinstance(prices, list) and prices):
+            errors.append("{}: costs.prices must be a non-empty list if present".format(who))
+            prices = []
+        for i, pr in enumerate(prices):
+            if not isinstance(pr, dict) or set(pr) - COSTS_PRICE_KEYS or not all(
+                    isinstance(pr.get(k), str) and pr[k].strip() for k in COSTS_PRICE_KEYS):
+                errors.append("{}: costs.prices[{}] needs service, price and basis text only".format(who, i))
+
+
 def check_insurance(who, ins, errors):
     """The "insurance" object on a care entry: source link, date, Medicaid flag."""
     if not isinstance(ins, dict):
@@ -269,6 +309,8 @@ def check_care(v, center, seen_ids, errors):
             errors.append("{}: {} must be non-empty text if present".format(who, key))
     if "insurance" in v:
         check_insurance(who, v["insurance"], errors)
+    if "costs" in v:
+        check_costs(who, v["costs"], errors)
     tags = v.get("tags")
     if tags is not None:
         if not isinstance(tags, list):

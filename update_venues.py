@@ -119,7 +119,7 @@ CARE_MATCH_NAME_SCORE = 0.5
 # Preferred key order when writing a care entry back out (purely cosmetic).
 CARE_KEY_ORDER = ("id", "place_id", "name", "category", "lat", "lng", "address",
                   "phone", "website", "rating", "rating_count", "hours", "age",
-                  "insurance", "note", "tags", "checked")
+                  "insurance", "costs", "note", "tags", "checked")
 
 # Preferred key order when writing a venue back out (purely cosmetic).
 KEY_ORDER = ("id", "place_id", "name", "category", "lat", "lng", "address",

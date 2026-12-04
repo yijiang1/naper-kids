@@ -358,6 +358,18 @@ and run `node --check` on it. (The first commit shipped with a missing
   own `checked` date. A provider that publishes no list still gets an object
   that says so (`medicaid: "unknown"`). It's hand-curated: the updater never
   touches it, and `test_update_venues.py` asserts that.
+  **Costs** (`costs`, Dec 2026) is a second fold-out under Insurance
+  (`costsHtml()`, `check_costs()`): `summary`, `source`, `source_label`,
+  `checked`, plus optional `estimator` (+`estimator_label`), `phone`
+  (+`phone_label`), `self_pay` (uninsured discount as the provider states it),
+  `charges_file` (+`charges_label`, the hospital's federally required
+  standard-charges file), `note` (+`note_source`) and `prices` (a list of
+  `{service, price, basis}`). Only put dollar figures in `prices` when they were
+  read off the provider's own estimator or file, with `basis` saying exactly
+  what the figure is (self-pay estimate, gross charge, range...). Urgent cares
+  aren't covered by the hospital price rule; where one publishes no prices the
+  card says so and points to the good faith estimate right (CMS page). Same
+  hand-curated rules as insurance; the updater test asserts it's untouched.
   Directories were wrong on first contact (Small Smiles' address, Tic Tac
   Tooth's phone), so use them only to find leads. The page carries a "call
   911" banner and a not-medical-advice footer in care mode; keep both.
