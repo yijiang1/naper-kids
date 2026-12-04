@@ -1,0 +1,935 @@
+/* Interactive tools for the parenting guide. Each tool registers itself on
+   NaperGuide.TOOLS[id] and is drawn into any <div data-tool="id"> in an
+   article. Every number here comes from a source cited in the article that
+   hosts the tool (named next to each data block); update both together. */
+(function(){
+'use strict';
+var G = window.NaperGuide;
+if (!G) return;
+var T = G.TOOLS, esc = G.esc, $ = G.$, $$ = G.$$;
+var SVGNS = 'http://www.w3.org/2000/svg';
+var DAY = 86400000;
+
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function isoDate(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseIso(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function niceDate(d){ return d.toLocaleDateString(undefined, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }); }
+function shortDate(d){ return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+function today(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function daysBetween(a, b){ return Math.round((b - a) / DAY); }
+function svg(w, hgt, inner, label){
+  return '<svg viewBox="0 0 ' + w + ' ' + hgt + '" role="img" aria-label="' + esc(label || '') + '" xmlns="' + SVGNS + '">' + inner + '</svg>';
+}
+function seg(name, options, current){
+  return '<div class="seg" role="group" aria-label="' + esc(name) + '">' + options.map(function(o){
+    return '<button type="button" data-v="' + esc(o[0]) + '" aria-pressed="' + (o[0] === current) + '">' + esc(o[1]) + '</button>';
+  }).join('') + '</div>';
+}
+function bindSeg(root, fn){
+  $$('.seg button', root).forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('button', b.parentNode).forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      fn(b.dataset.v, b);
+    });
+  });
+}
+
+/* ================================================= due date calculator
+   ACOG: due date = first day of last menstrual period + 280 days; adjusted
+   for longer/shorter cycles; first-trimester ultrasound refines it.
+   Trimesters and term categories are ACOG's (see pregnancy-week-by-week). */
+// MedlinePlus "Fetal development" and womenshealth.gov "Stages of pregnancy".
+var LANDMARKS = [
+  { w: 6.5, short: 'heartbeat on ultrasound' },
+  { w: 10, short: 'now called a fetus' },
+  { w: 20, short: 'first kicks felt (19-21 w)' },
+  { w: 26, short: 'eyes developed' },
+  { w: 32, short: 'bones formed, still soft' },
+  { w: 39, short: 'full term' }
+];
+T['due-date'] = function(el){
+  var body = G.toolShell(el, 'due-date', 'Due date calculator', 'Estimate');
+  var saved = G.store('naperguide_lmp') || {};
+  body.innerHTML =
+    '<div class="field-row">' +
+      '<label class="field">First day of your last period<input type="date" id="dd-lmp" value="' + esc(saved.lmp || '') + '"></label>' +
+      '<label class="field">Usual cycle length<span class="hint">days, most often 28</span><input type="number" id="dd-cycle" min="20" max="45" value="' + esc(saved.cycle || 28) + '"></label>' +
+    '</div>' +
+    '<div id="dd-out" aria-live="polite"></div>' +
+    '<div class="chart" id="dd-chart"></div>' +
+    '<p class="tool-src">This is the standard date-based estimate. A first-trimester ultrasound is more accurate, and if your clinician sets a different due date, use theirs. Your dates stay in this browser.</p>';
+  var lmpIn = $('#dd-lmp', body), cycIn = $('#dd-cycle', body);
+  function draw(){
+    var lmp = parseIso(lmpIn.value);
+    var cyc = Math.min(45, Math.max(20, parseInt(cycIn.value, 10) || 28));
+    G.store('naperguide_lmp', { lmp: lmpIn.value, cycle: cyc });
+    var out = $('#dd-out', body);
+    if (!lmp){
+      out.innerHTML = '<div class="result"><div class="result-sub">Pick a date to see your estimated due date and how far along you are.</div></div>';
+      $('#dd-chart', body).innerHTML = chart(null);
+      return;
+    }
+    var start = addDays(lmp, cyc - 28);        // "adjusted" start of pregnancy dating
+    var due = addDays(start, 280);
+    var ga = daysBetween(start, today());
+    var w = Math.floor(ga / 7), d = ga % 7;
+    var where;
+    if (ga < 0) where = 'That date is in the future.';
+    else if (ga > 44 * 7) where = 'That date is more than 44 weeks ago, so the due date has passed.';
+    else {
+      var tri = w < 14 ? 'first trimester' : w < 28 ? 'second trimester' : 'third trimester';
+      where = 'Today you are about <strong>' + w + ' weeks ' + d + (d === 1 ? ' day' : ' days') + '</strong>, in the ' + tri +
+        '. ' + (ga <= 280 ? daysBetween(today(), due) + ' days to go.' : 'You are past the estimated due date.');
+    }
+    out.innerHTML = '<div class="result"><div class="result-sub">Estimated due date</div><div class="result-big">' + niceDate(due) +
+      '</div><div class="result-sub">' + where + '</div></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Stretch</th><th>Weeks</th><th>Your dates</th></tr></thead><tbody>' +
+      row('First trimester', 'about 0 to 13 w', start, 0, 13 * 7 + 6) +
+      row('Second trimester', 'about 14 to 27 w', start, 14 * 7, 27 * 7 + 6) +
+      row('Third trimester', 'about 28 w to birth', start, 28 * 7, 280) +
+      row('Early term', '37w 0d to 38w 6d', start, 37 * 7, 38 * 7 + 6) +
+      row('Full term', '39w 0d to 40w 6d', start, 39 * 7, 40 * 7 + 6) +
+      row('Late term', '41w 0d to 41w 6d', start, 41 * 7, 41 * 7 + 6) +
+      '</tbody></table></div>';
+    $('#dd-chart', body).innerHTML = chart(ga);
+  }
+  function row(name, weeks, start, a, b){
+    return '<tr><td>' + name + '</td><td>' + weeks + '</td><td>' + shortDate(addDays(start, a)) + ' to ' + shortDate(addDays(start, b)) + '</td></tr>';
+  }
+  function chart(ga){
+    var W = 760, H = 150, x0 = 20, x1 = 740;
+    function X(week){ return x0 + (x1 - x0) * week / 42; }
+    var s = '';
+    s += '<rect x="' + X(0) + '" y="40" width="' + (X(14) - X(0)) + '" height="26" fill="#F3D6E3"/>';
+    s += '<rect x="' + X(14) + '" y="40" width="' + (X(28) - X(14)) + '" height="26" fill="#E6BCD0"/>';
+    s += '<rect x="' + X(28) + '" y="40" width="' + (X(42) - X(28)) + '" height="26" fill="#D49AB6"/>';
+    s += '<rect x="' + X(37) + '" y="70" width="' + (X(42) - X(37)) + '" height="8" rx="4" fill="#3F6B4F"/>';
+    s += '<text x="' + X(39.5) + '" y="92" font-size="12" text-anchor="middle" fill="#3F6B4F">term (37-42 w)</text>';
+    s += '<text x="' + X(7) + '" y="58" font-size="13" text-anchor="middle" fill="#5A1F3B" font-weight="600">1st trimester</text>';
+    s += '<text x="' + X(21) + '" y="58" font-size="13" text-anchor="middle" fill="#5A1F3B" font-weight="600">2nd trimester</text>';
+    s += '<text x="' + X(35) + '" y="58" font-size="13" text-anchor="middle" fill="#fff" font-weight="600">3rd trimester</text>';
+    for (var wk = 0; wk <= 42; wk += 2){
+      s += '<line x1="' + X(wk) + '" x2="' + X(wk) + '" y1="66" y2="' + (wk % 10 === 0 ? 76 : 71) + '" stroke="#8a7a82"/>';
+      if (wk % 4 === 0) s += '<text x="' + X(wk) + '" y="110" font-size="11" text-anchor="middle" fill="#5B6960">' + wk + 'w</text>';
+    }
+    LANDMARKS.forEach(function(l, i){
+      var y = i % 2 ? 132 : 146;
+      s += '<line x1="' + X(l.w) + '" x2="' + X(l.w) + '" y1="114" y2="' + (y - 10) + '" stroke="#c9b5bf"/>';
+      s += '<text x="' + X(l.w) + '" y="' + y + '" font-size="10.5" text-anchor="middle" fill="#5B6960">' + esc(l.short) + '</text>';
+    });
+    if (ga != null && ga >= 0 && ga <= 42 * 7){
+      var xx = X(ga / 7);
+      s += '<line x1="' + xx + '" x2="' + xx + '" y1="22" y2="80" stroke="#223028" stroke-width="2"/>';
+      s += '<circle cx="' + xx + '" cy="22" r="5" fill="#223028"/>';
+      s += '<text x="' + Math.min(Math.max(xx, 60), 700) + '" y="13" font-size="12.5" text-anchor="middle" fill="#223028" font-weight="600">You are here</text>';
+    }
+    return svg(W, H + 8, s, 'Timeline of pregnancy weeks 0 to 42 with trimesters and the term window');
+  }
+  lmpIn.addEventListener('input', draw);
+  cycIn.addEventListener('input', draw);
+  draw();
+};
+
+/* ================================================= weight gain range
+   IOM 2009 recommendations for total weight gain, as published by ACOG/CDC
+   (see prenatal-care). BMI categories are the standard adult ones. */
+var GAIN = {
+  single: [
+    { name: 'Underweight', max: 18.5, lo: 28, hi: 40 },
+    { name: 'Healthy weight', max: 25, lo: 25, hi: 35 },
+    { name: 'Overweight', max: 30, lo: 15, hi: 25 },
+    { name: 'Obesity', max: 999, lo: 11, hi: 20 }
+  ],
+  twins: [
+    { name: 'Underweight', max: 18.5, lo: null, hi: null },
+    { name: 'Healthy weight', max: 25, lo: 37, hi: 54 },
+    { name: 'Overweight', max: 30, lo: 31, hi: 50 },
+    { name: 'Obesity', max: 999, lo: 25, hi: 42 }
+  ]
+};
+T['weight-gain'] = function(el){
+  var body = G.toolShell(el, 'weight-gain', 'Pregnancy weight gain range', 'Calculator');
+  var unit = 'us', kind = 'single';
+  body.innerHTML =
+    '<div class="field-row">' + seg('Units', [['us', 'ft / lb'], ['metric', 'cm / kg']], unit) +
+      seg('Babies', [['single', 'One baby'], ['twins', 'Twins']], kind) + '</div>' +
+    '<div class="field-row" id="wg-fields"></div>' +
+    '<div id="wg-out" aria-live="polite"></div><div class="chart" id="wg-chart"></div>' +
+    '<p class="tool-src">Ranges are the Institute of Medicine (2009) guidelines that ACOG and the CDC use, for weight before pregnancy. Your clinician may suggest a different goal. Nothing you type leaves this page.</p>';
+  function fields(){
+    $('#wg-fields', body).innerHTML = unit === 'us'
+      ? '<label class="field">Height<span class="hint">feet</span><input type="number" id="wg-ft" min="4" max="7" value="5"></label>' +
+        '<label class="field">&nbsp;<span class="hint">inches</span><input type="number" id="wg-in" min="0" max="11" value="5"></label>' +
+        '<label class="field">Weight before pregnancy<span class="hint">pounds</span><input type="number" id="wg-w" min="70" max="500" placeholder="e.g. 140"></label>'
+      : '<label class="field">Height<span class="hint">cm</span><input type="number" id="wg-cm" min="120" max="220" value="165"></label>' +
+        '<label class="field">Weight before pregnancy<span class="hint">kg</span><input type="number" id="wg-kg" min="30" max="230" placeholder="e.g. 63"></label>';
+    $$('#wg-fields input', body).forEach(function(i){ i.addEventListener('input', draw); });
+    draw();
+  }
+  function draw(){
+    var m, kg;
+    if (unit === 'us'){
+      m = ((+($('#wg-ft', body).value) || 0) * 12 + (+($('#wg-in', body).value) || 0)) * 0.0254;
+      kg = (+($('#wg-w', body).value) || 0) * 0.45359237;
+    } else {
+      m = (+($('#wg-cm', body).value) || 0) / 100;
+      kg = +($('#wg-kg', body).value) || 0;
+    }
+    var out = $('#wg-out', body);
+    var bmi = m > 1 && kg > 25 ? kg / (m * m) : null;
+    var cat = bmi ? GAIN[kind].filter(function(c){ return bmi < c.max; })[0] : null;
+    if (!bmi){ out.innerHTML = '<div class="result"><div class="result-sub">Enter your height and your weight before pregnancy.</div></div>'; }
+    else if (cat.lo == null){
+      out.innerHTML = '<div class="result"><div class="result-sub">BMI ' + bmi.toFixed(1) + ' (' + cat.name + ')</div><div class="result-big">No set range</div>' +
+        '<div class="result-sub">The guidelines don\'t give a twin range for this group. Ask your clinician for a goal.</div></div>';
+    } else {
+      var lb = cat.lo + ' to ' + cat.hi + ' lb', kgs = Math.round(cat.lo * 0.4536) + ' to ' + Math.round(cat.hi * 0.4536) + ' kg';
+      out.innerHTML = '<div class="result"><div class="result-sub">BMI ' + bmi.toFixed(1) + ' (' + cat.name + ')' +
+        (kind === 'twins' ? ', twins' : '') + '</div><div class="result-big">Gain about ' + (unit === 'us' ? lb : kgs) +
+        '</div><div class="result-sub">over the whole pregnancy (' + (unit === 'us' ? kgs : lb) + '). Most of it comes in the second and third trimesters.</div></div>';
+    }
+    $('#wg-chart', body).innerHTML = bars(cat);
+  }
+  function bars(cat){
+    var rows = GAIN[kind], W = 760, rowH = 40, top = 26, x0 = 170, x1 = 730, max = 60;
+    function X(v){ return x0 + (x1 - x0) * v / max; }
+    var s = '';
+    for (var v = 0; v <= max; v += 10){
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + rows.length * rowH) + '" stroke="#E4E8DE"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + ' lb</text>';
+    }
+    rows.forEach(function(r, i){
+      var y = top + i * rowH + 8, on = cat && r.name === cat.name;
+      s += '<text x="' + (x0 - 12) + '" y="' + (y + 17) + '" font-size="13.5" text-anchor="end" fill="#223028"' + (on ? ' font-weight="700"' : '') + '>' + r.name + '</text>';
+      if (r.lo == null){
+        s += '<text x="' + X(1) + '" y="' + (y + 17) + '" font-size="12.5" fill="#5B6960">no range given</text>';
+      } else {
+        s += '<rect x="' + X(r.lo) + '" y="' + y + '" width="' + (X(r.hi) - X(r.lo)) + '" height="24" rx="12" fill="' + (on ? '#B4467A' : '#E6BCD0') + '"/>';
+        s += '<text x="' + ((X(r.lo) + X(r.hi)) / 2) + '" y="' + (y + 16.5) + '" font-size="12.5" text-anchor="middle" fill="' + (on ? '#fff' : '#5A1F3B') + '" font-weight="600">' + r.lo + '-' + r.hi + '</text>';
+      }
+    });
+    return svg(W, top + rows.length * rowH + 8, s, 'Recommended total pregnancy weight gain by BMI before pregnancy');
+  }
+  bindSeg(body, function(v){ if (v === 'us' || v === 'metric') { unit = v; fields(); } else { kind = v; draw(); } });
+  fields();
+};
+
+/* ================================================= sleep needs by age
+   CDC table (from the American Academy of Sleep Medicine consensus):
+   hours per 24 hours including naps. Newborns: no AASM range (see article). */
+var SLEEP = [
+  { id: 'inf', label: 'Babies 4-12 months', lo: 12, hi: 16, from: 4, to: 12 },
+  { id: 'tod', label: 'Toddlers 1-2 years', lo: 11, hi: 14, from: 12, to: 36 },
+  { id: 'pre', label: 'Preschool 3-5 years', lo: 10, hi: 13, from: 36, to: 72 },
+  { id: 'sch', label: 'School age 6-12', lo: 9, hi: 12, from: 72, to: 156 },
+  { id: 'teen', label: 'Teens 13-17', lo: 8, hi: 10, from: 156, to: 216 }
+];
+T['sleep-needs'] = function(el){
+  var body = G.toolShell(el, 'sleep-needs', 'Sleep needs by age', 'Chart');
+  body.innerHTML = '<div class="field-row"><label class="field">Your child\'s age<select id="sl-age">' +
+    '<option value="">Show all ages</option><option value="2">Under 4 months</option>' +
+    SLEEP.map(function(r){ return '<option value="' + r.id + '">' + r.label + '</option>'; }).join('') +
+    '</select></label><label class="field">Usual bedtime<input type="time" id="sl-bed" value="20:00"></label></div>' +
+    '<div id="sl-out" aria-live="polite"></div><div class="chart" id="sl-chart"></div>' +
+    '<p class="tool-src">Hours in 24 hours, naps included, from the American Academy of Sleep Medicine consensus that the AAP endorses. Babies under 4 months sleep in irregular stretches and have no official range.</p>';
+  var sel = $('#sl-age', body), bed = $('#sl-bed', body);
+  function draw(){
+    var r = SLEEP.filter(function(x){ return x.id === sel.value; })[0];
+    var out = $('#sl-out', body);
+    if (sel.value === '2'){
+      out.innerHTML = '<div class="result"><div class="result-big">No set range under 4 months</div><div class="result-sub">Newborns sleep on and off around the clock and wake to eat. Follow safe sleep rules for every sleep.</div></div>';
+    } else if (r){
+      var t = (bed.value || '20:00').split(':'), mins = (+t[0]) * 60 + (+t[1]);
+      var wake = '';
+      if (r.id === 'sch' || r.id === 'teen' || r.id === 'pre'){
+        var a = (mins + r.lo * 60) % 1440, b = (mins + r.hi * 60) % 1440;
+        wake = ' With no naps, a ' + fmtTime(mins) + ' bedtime means waking between <strong>' + fmtTime(a) + '</strong> and <strong>' + fmtTime(b) + '</strong>.';
+      }
+      out.innerHTML = '<div class="result"><div class="result-sub">' + r.label + '</div><div class="result-big">' + r.lo + ' to ' + r.hi +
+        ' hours</div><div class="result-sub">per 24 hours' + (r.id === 'inf' || r.id === 'tod' || r.id === 'pre' ? ', including naps.' : '.') + wake + '</div></div>';
+    } else out.innerHTML = '';
+    $('#sl-chart', body).innerHTML = chart(r);
+  }
+  function fmtTime(m){ var hh = Math.floor(m / 60), mm = m % 60; var ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12; return hh + ':' + pad(mm) + ' ' + ap; }
+  function chart(on){
+    var W = 760, top = 30, rowH = 42, x0 = 180, x1 = 740, min = 6, max = 18;
+    function X(v){ return x0 + (x1 - x0) * (v - min) / (max - min); }
+    var s = '';
+    for (var v = min; v <= max; v += 2){
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + SLEEP.length * rowH) + '" stroke="#E4E8DE"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 12) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + ' h</text>';
+    }
+    SLEEP.forEach(function(r, i){
+      var y = top + i * rowH + 8, hi = on && on.id === r.id, dim = on && !hi;
+      s += '<text x="' + (x0 - 12) + '" y="' + (y + 17) + '" font-size="13.5" text-anchor="end" fill="' + (dim ? '#8b968e' : '#223028') + '"' + (hi ? ' font-weight="700"' : '') + '>' + r.label + '</text>';
+      s += '<rect x="' + X(r.lo) + '" y="' + y + '" width="' + (X(r.hi) - X(r.lo)) + '" height="24" rx="12" fill="' + (hi ? '#2E5D8A' : dim ? '#DCE4EC' : '#9FB8CF') + '"/>';
+      s += '<text x="' + ((X(r.lo) + X(r.hi)) / 2) + '" y="' + (y + 16.5) + '" font-size="12.5" text-anchor="middle" fill="' + (hi ? '#fff' : '#1D3954') + '" font-weight="600">' + r.lo + '-' + r.hi + ' h</text>';
+    });
+    return svg(W, top + SLEEP.length * rowH + 6, s, 'Recommended hours of sleep per 24 hours by age group');
+  }
+  sel.addEventListener('change', draw); bed.addEventListener('input', draw);
+  draw();
+};
+
+/* ================================================= car seat stage finder
+   NHTSA's four stages and the AAP's advice (rear-facing as long as the seat
+   allows; booster until the belt fits, usually 4'9" and 8-12 years; back seat
+   until 13), plus the Illinois Child Passenger Protection Act (625 ILCS 25).
+   See car-seats for the citations. */
+var SEAT_ART = {
+  rear: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M34 66 Q22 40 34 22 L44 18 Q54 40 66 56 L86 58 Q90 66 82 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="44" cy="30" r="7" fill="#F2C9A5"/><path d="M48 36 Q56 48 72 54" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" fill="none"/></svg>',
+  forward: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M40 68 L36 18 Q36 12 44 12 L50 12 Q54 40 56 52 L84 52 Q88 66 80 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="52" cy="22" r="7" fill="#F2C9A5"/><path d="M52 30 L54 48 L76 50" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M47 31 L58 44" stroke="#2E5D8A" stroke-width="2"/></svg>',
+  booster: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M28 68 L26 14 L38 14 L40 54 L90 54 L92 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><path d="M38 56 L86 56 L86 64 L40 64 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="46" cy="20" r="7" fill="#F2C9A5"/><path d="M46 28 L48 50 L80 52" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 30 L56 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>',
+  belt: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M28 68 L26 12 L38 12 L40 54 L92 54 L94 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><circle cx="46" cy="18" r="7.5" fill="#F2C9A5"/><path d="M46 27 L48 50 L84 52" stroke="#E08A3C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 28 L56 50 M42 50 L64 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>'
+};
+var SEAT_STAGES = [
+  { id: 'rear', name: 'Rear-facing seat', when: 'Birth until the seat\'s rear-facing height or weight limit' },
+  { id: 'forward', name: 'Forward-facing with harness', when: 'After outgrowing rear-facing, until the harness limit' },
+  { id: 'booster', name: 'Booster seat', when: 'After outgrowing the harness, until the belt fits' },
+  { id: 'belt', name: 'Seat belt', when: 'When the belt fits: usually 4 ft 9 in, age 8-12' }
+];
+T['car-seat'] = function(el){
+  var body = G.toolShell(el, 'car-seat', 'Car seat stage finder', 'Guide');
+  body.innerHTML =
+    '<div class="field-row">' +
+      '<label class="field">Age<span class="hint">years</span><input type="number" id="cs-y" min="0" max="17" value="1"></label>' +
+      '<label class="field">&nbsp;<span class="hint">months</span><input type="number" id="cs-m" min="0" max="11" value="0"></label>' +
+      '<label class="field">Weight<span class="hint">pounds</span><input type="number" id="cs-w" min="3" max="250" placeholder="optional"></label>' +
+      '<label class="field">Height<span class="hint">inches</span><input type="number" id="cs-h" min="15" max="80" placeholder="optional"></label>' +
+    '</div>' +
+    '<div class="field-row"><label class="field">Has your child outgrown the current seat\'s limits (see its label)?' +
+      '<select id="cs-out"><option value="no">No, still within the limits</option><option value="rear">Outgrown rear-facing limits</option><option value="harness">Outgrown the harness limits</option></select></label></div>' +
+    '<div class="stage-cards" id="cs-cards"></div><div id="cs-out-box" aria-live="polite"></div>' +
+    '<p class="tool-src">Based on NHTSA and American Academy of Pediatrics advice and the Illinois Child Passenger Protection Act. Always follow your seat\'s manual and labels. A certified technician can check your install for free.</p>';
+  var ins = ['#cs-y', '#cs-m', '#cs-w', '#cs-h', '#cs-out'].map(function(s){ return $(s, body); });
+  function draw(){
+    var age = (+ins[0].value || 0) + (+ins[1].value || 0) / 12;
+    var w = +ins[2].value || null, ht = +ins[3].value || null, outgrown = ins[4].value;
+    var stage, why;
+    if (outgrown === 'no'){
+      if (age < 2) { stage = 'rear'; why = 'Keep your child rear-facing. Pediatricians advise staying rear-facing as long as the seat allows, and most convertible seats go well past age 2.'; }
+      else if (age < 4) { stage = 'rear'; why = 'If the seat still fits rear-facing, keep it that way: it is the safest position. Switch to forward-facing with a harness only once your child outgrows the rear-facing limits.'; }
+      else if (ht && ht >= 57 && age >= 8) { stage = 'belt'; why = 'At 4 ft 9 in and older than 8, your child may be ready for the seat belt alone if the seat belt passes the fit check in this article.'; }
+      else { stage = 'forward'; why = 'Keep using the harness until your child reaches the seat\'s top harness height or weight limit.'; }
+    } else if (outgrown === 'rear'){
+      stage = 'forward'; why = 'Move to a forward-facing seat with a 5-point harness and keep using the top tether.';
+    } else {
+      if (ht && ht >= 57 && age >= 8) { stage = 'belt'; why = 'Your child may be ready for the belt alone. Check the seat belt fit (see the article); if any part fails, stay in the booster.'; }
+      else { stage = 'booster'; why = 'Use a belt-positioning booster with the lap and shoulder belt until the belt fits on its own, usually at 4 ft 9 in and between 8 and 12 years old.'; }
+    }
+    var order = SEAT_STAGES.map(function(s){ return s.id; });
+    $('#cs-cards', body).innerHTML = SEAT_STAGES.map(function(s){
+      return '<div class="stage-card' + (s.id === stage ? ' on' : '') + '" style="--stage:#2E5D8A">' + SEAT_ART[s.id] +
+        '<strong>' + (order.indexOf(s.id) + 1) + '. ' + s.name + '</strong>' + s.when + '</div>';
+    }).join('');
+    var law = [];
+    if (age < 8) law.push(['ok', 'Illinois law: children under 8 must ride in a car seat or booster that fits them.']);
+    if (age < 2){
+      var exempt = (w && w >= 40) || (ht && ht >= 40);
+      law.push([exempt ? 'ok' : 'no', exempt
+        ? 'Illinois law allows forward-facing before 2 only for children 40 lb or more, or 40 in or taller. Pediatricians still advise rear-facing as long as the seat allows.'
+        : 'Illinois law: children under 2 must ride rear-facing (unless they weigh 40 lb or more, or are 40 in or taller).']);
+      if (stage !== 'rear' && !exempt) law.push(['no', 'Forward-facing would not meet Illinois law at this age and size.']);
+    }
+    if (age < 13) law.push(['ok', 'Ride in the back seat until age 13. Never put a rear-facing seat in front of an active airbag.']);
+    $('#cs-out-box', body).innerHTML = '<div class="result"><div class="result-sub">Suggested stage</div><div class="result-big">' +
+      SEAT_STAGES[order.indexOf(stage)].name + '</div><div class="result-sub">' + why + '</div></div>' +
+      '<ul class="checklist">' + law.map(function(l){ return '<li><span class="' + l[0] + '" aria-hidden="true">' + (l[0] === 'ok' ? '&#10003;' : '!') + '</span><span>' + l[1] + '</span></li>'; }).join('') + '</ul>';
+  }
+  ins.forEach(function(i){ i.addEventListener('input', draw); i.addEventListener('change', draw); });
+  draw();
+};
+
+/* ================================================= milestone checklist
+   CDC "Learn the Signs. Act Early." checklists (2022 revision): things most
+   children (75%) do by each age. Paraphrased; see milestones article. */
+var MS_DOMAINS = [
+  { id: 'social', label: 'Social & emotional', color: '#B4467A' },
+  { id: 'language', label: 'Language & communication', color: '#2F7E98' },
+  { id: 'cognitive', label: 'Learning, thinking, problem-solving', color: '#B26B12' },
+  { id: 'movement', label: 'Movement & physical', color: '#3F6B4F' }
+];
+var MILESTONES = [
+{
+"id": "2m",
+"label": "2 months",
+"months": 2,
+"social": [
+"Calms down when spoken to or picked up",
+"Looks at your face",
+"Seems happy to see you when you walk up",
+"Smiles when you talk to or smile at them"
+],
+"language": [
+"Makes sounds other than crying",
+"Reacts to loud sounds"
+],
+"cognitive": [
+"Watches you as you move",
+"Looks at a toy for several seconds"
+],
+"movement": [
+"Holds head up when on tummy",
+"Moves both arms and both legs",
+"Opens hands briefly"
+]
+},
+{
+"id": "4m",
+"label": "4 months",
+"months": 4,
+"social": [
+"Smiles on their own to get your attention",
+"Chuckles (not yet a full laugh) when you try to make them laugh",
+"Looks at you, moves or makes sounds to get or keep your attention"
+],
+"language": [
+"Makes cooing sounds like \"oooo\" or \"aahh\"",
+"Makes sounds back when you talk",
+"Turns head toward the sound of your voice"
+],
+"cognitive": [
+"Opens mouth when hungry and sees the breast or bottle",
+"Looks at their own hands with interest"
+],
+"movement": [
+"Holds head steady without support when held",
+"Holds a toy when you put it in their hand",
+"Swings an arm at toys",
+"Brings hands to mouth",
+"Pushes up onto elbows or forearms on tummy"
+]
+},
+{
+"id": "6m",
+"label": "6 months",
+"months": 6,
+"social": [
+"Knows familiar people",
+"Likes to look at themselves in a mirror",
+"Laughs"
+],
+"language": [
+"Takes turns making sounds with you",
+"Blows \"raspberries\" (sticks tongue out and blows)",
+"Makes squealing noises"
+],
+"cognitive": [
+"Puts things in mouth to explore them",
+"Reaches to grab a toy they want",
+"Closes lips to show they don't want more food"
+],
+"movement": [
+"Rolls from tummy to back",
+"Pushes up with straight arms on tummy",
+"Leans on hands to support themselves when sitting"
+]
+},
+{
+"id": "9m",
+"label": "9 months",
+"months": 9,
+"social": [
+"Is shy, clingy or fearful around strangers",
+"Shows several facial expressions (happy, sad, angry, surprised)",
+"Looks when you call their name",
+"Reacts when you leave (looks, reaches for you or cries)",
+"Smiles or laughs at peek-a-boo"
+],
+"language": [
+"Makes lots of different sounds like \"mamamama\" and \"babababa\"",
+"Lifts arms up to be picked up"
+],
+"cognitive": [
+"Looks for objects when dropped out of sight",
+"Bangs two things together"
+],
+"movement": [
+"Gets to a sitting position by themselves",
+"Moves things from one hand to the other",
+"Uses fingers to \"rake\" food toward themselves",
+"Sits without support"
+]
+},
+{
+"id": "12m",
+"label": "1 year",
+"months": 12,
+"social": [
+"Plays games with you, like pat-a-cake"
+],
+"language": [
+"Waves \"bye-bye\"",
+"Calls a parent \"mama\", \"dada\" or another special name",
+"Understands \"no\" (pauses briefly or stops)"
+],
+"cognitive": [
+"Puts something in a container, like a block in a cup",
+"Looks for things they see you hide, like a toy under a blanket"
+],
+"movement": [
+"Pulls up to stand",
+"Walks holding on to furniture",
+"Drinks from a cup without a lid, as you hold it",
+"Picks things up between thumb and pointer finger"
+]
+},
+{
+"id": "15m",
+"label": "15 months",
+"months": 15,
+"social": [
+"Copies other children while playing",
+"Shows you an object they like",
+"Claps when excited",
+"Hugs a stuffed doll or other toy",
+"Shows you affection (hugs, cuddles or kisses)"
+],
+"language": [
+"Tries to say one or two words besides \"mama\" or \"dada\", like \"ba\" for ball",
+"Looks at a familiar object when you name it",
+"Follows directions given with a gesture and words",
+"Points to ask for something or to get help"
+],
+"cognitive": [
+"Tries to use things the right way, like a phone, cup or book",
+"Stacks at least two small objects, like blocks"
+],
+"movement": [
+"Takes a few steps on their own",
+"Uses fingers to feed themselves some food"
+]
+},
+{
+"id": "18m",
+"label": "18 months",
+"months": 18,
+"social": [
+"Moves away from you but looks to make sure you are close by",
+"Points to show you something interesting",
+"Puts hands out for you to wash them",
+"Looks at a few pages in a book with you",
+"Helps you dress them (pushes arm through a sleeve or lifts a foot)"
+],
+"language": [
+"Tries to say three or more words besides \"mama\" or \"dada\"",
+"Follows one-step directions without gestures, like \"Give it to me\""
+],
+"cognitive": [
+"Copies you doing chores, like sweeping",
+"Plays with toys in a simple way, like pushing a toy car"
+],
+"movement": [
+"Walks without holding on",
+"Scribbles",
+"Drinks from a cup without a lid, may spill sometimes",
+"Feeds themselves with their fingers",
+"Tries to use a spoon",
+"Climbs on and off a couch or chair without help"
+]
+},
+{
+"id": "24m",
+"label": "2 years",
+"months": 24,
+"social": [
+"Notices when others are hurt or upset",
+"Looks at your face to see how to react in a new situation"
+],
+"language": [
+"Points to things in a book when you ask, like \"Where is the bear?\"",
+"Says at least two words together, like \"More milk\"",
+"Points to at least two body parts when asked",
+"Uses more gestures than waving and pointing, like blowing a kiss or nodding yes"
+],
+"cognitive": [
+"Holds something in one hand while using the other, like holding a container and taking the lid off",
+"Tries to use switches, knobs or buttons on a toy",
+"Plays with more than one toy at once, like toy food on a toy plate"
+],
+"movement": [
+"Kicks a ball",
+"Runs",
+"Walks (not climbs) up a few stairs, with or without help",
+"Eats with a spoon"
+]
+},
+{
+"id": "30m",
+"label": "30 months",
+"months": 30,
+"social": [
+"Plays next to other children and sometimes plays with them",
+"Shows you what they can do (\"Look at me!\")",
+"Follows simple routines when told, like helping pick up toys at clean-up time"
+],
+"language": [
+"Says about 50 words",
+"Says two or more words together with an action word, like \"Doggie run\"",
+"Names things in a book when you point and ask",
+"Says words like \"I\", \"me\" or \"we\""
+],
+"cognitive": [
+"Uses things to pretend, like feeding a block to a doll as if it were food",
+"Shows simple problem-solving, like standing on a stool to reach something",
+"Follows two-step instructions, like \"Put the toy down and close the door\"",
+"Knows at least one color, like pointing to a red crayon when asked"
+],
+"movement": [
+"Uses hands to twist things, like turning doorknobs or unscrewing lids",
+"Takes off some clothes, like loose pants or an open jacket",
+"Jumps off the ground with both feet",
+"Turns book pages one at a time when you read together"
+]
+},
+{
+"id": "36m",
+"label": "3 years",
+"months": 36,
+"social": [
+"Calms down within 10 minutes after you leave, like at child care drop-off",
+"Notices other children and joins them to play"
+],
+"language": [
+"Talks with you in a conversation using at least two back-and-forth exchanges",
+"Asks \"who\", \"what\", \"where\" or \"why\" questions",
+"Says what action is happening in a picture or book when asked, like \"running\" or \"eating\"",
+"Says their first name when asked",
+"Talks well enough for others to understand most of the time"
+],
+"cognitive": [
+"Draws a circle when you show them how",
+"Avoids touching hot things, like a stove, when you warn them"
+],
+"movement": [
+"Strings items together, like large beads or macaroni",
+"Puts on some clothes by themselves, like loose pants or a jacket",
+"Uses a fork"
+]
+},
+{
+"id": "48m",
+"label": "4 years",
+"months": 48,
+"social": [
+"Pretends to be something else during play (teacher, superhero, dog)",
+"Asks to go play with children if none are around",
+"Comforts others who are hurt or sad",
+"Avoids danger, like not jumping from tall heights at the playground",
+"Likes to be a \"helper\"",
+"Changes behavior based on where they are (library, playground, place of worship)"
+],
+"language": [
+"Says sentences with four or more words",
+"Says some words from a song, story or nursery rhyme",
+"Talks about at least one thing that happened during the day",
+"Answers simple questions, like \"What is a coat for?\""
+],
+"cognitive": [
+"Names a few colors of items",
+"Tells what comes next in a well-known story",
+"Draws a person with three or more body parts"
+],
+"movement": [
+"Catches a large ball most of the time",
+"Serves themselves food or pours water, with adult supervision",
+"Unbuttons some buttons",
+"Holds a crayon or pencil between fingers and thumb (not a fist)"
+]
+},
+{
+"id": "60m",
+"label": "5 years",
+"months": 60,
+"social": [
+"Follows rules or takes turns when playing games with other children",
+"Sings, dances or acts for you",
+"Does simple chores at home, like matching socks or clearing the table"
+],
+"language": [
+"Tells a story they heard or made up with at least two events",
+"Answers simple questions about a book or story after you read or tell it",
+"Keeps a conversation going with more than three back-and-forth exchanges",
+"Uses or recognizes simple rhymes (bat-cat, ball-tall)"
+],
+"cognitive": [
+"Counts to 10",
+"Names some numbers between 1 and 5 when you point to them",
+"Uses words about time, like \"yesterday\", \"tomorrow\", \"morning\" or \"night\"",
+"Pays attention for 5 to 10 minutes during activities like story time or crafts (screen time doesn't count)",
+"Writes some letters in their name",
+"Names some letters when you point to them"
+],
+"movement": [
+"Buttons some buttons",
+"Hops on one foot"
+]
+}
+];
+T['milestones'] = function(el){
+  var body = G.toolShell(el, 'milestones', 'Milestone checklist', 'Checklist');
+  var saved = G.store('naperguide_ms') || {};
+  var cur = saved.age || MILESTONES[0].id;
+  var checks = saved.checks || {};
+  body.innerHTML = '<p style="margin:0 0 8px">Pick an age, then tick what your child does. Born early? Use the age they would be from their due date until about age 2.</p>' +
+    '<div class="age-scroller" role="group" aria-label="Age">' + MILESTONES.map(function(m){
+      return '<button type="button" data-age="' + m.id + '" aria-pressed="' + (m.id === cur) + '">' + m.label + '</button>';
+    }).join('') + '</div><div id="ms-list"></div><div id="ms-sum" aria-live="polite"></div>' +
+    '<p class="tool-src">Milestones paraphrased from the CDC\'s checklists, which list what at least 3 in 4 children do by each age. Ticks are saved only in this browser. This is not a screening test: your pediatrician does formal screening at checkups.</p>';
+  function draw(){
+    var m = MILESTONES.filter(function(x){ return x.id === cur; })[0];
+    var html = '';
+    MS_DOMAINS.forEach(function(d){
+      if (!m[d.id] || !m[d.id].length) return;
+      html += '<div class="ms-domain"><h4><i style="background:' + d.color + '"></i>' + d.label + '</h4><ul class="ms-list">' +
+        m[d.id].map(function(text, i){
+          var key = m.id + ':' + d.id + ':' + i;
+          return '<li><label><input type="checkbox" data-k="' + key + '"' + (checks[key] ? ' checked' : '') + '><span>' + esc(text) + '</span></label></li>';
+        }).join('') + '</ul></div>';
+    });
+    $('#ms-list', body).innerHTML = html;
+    $$('#ms-list input', body).forEach(function(i){ i.addEventListener('change', function(){ checks[i.dataset.k] = i.checked; save(); sum(); }); });
+    sum();
+  }
+  function sum(){
+    var all = $$('#ms-list input', body), done = all.filter(function(i){ return i.checked; }).length;
+    var pct = all.length ? Math.round(100 * done / all.length) : 0;
+    $('#ms-sum', body).innerHTML = '<div class="result"><div class="result-sub">' + done + ' of ' + all.length + ' ticked</div>' +
+      '<div class="ms-progress"><span style="width:' + pct + '%"></span></div><div class="result-sub">' +
+      (done === all.length ? 'Lovely. Keep checking at the next age.' :
+        'If your child isn\'t doing one or more of these, or has lost skills they once had, talk with your pediatrician now rather than waiting. In Illinois you can also ask for a free Early Intervention evaluation (birth to 3) or a school district screening (3 and up).') + '</div></div>';
+  }
+  function save(){ G.store('naperguide_ms', { age: cur, checks: checks }); }
+  $$('.age-scroller button', body).forEach(function(b){
+    b.addEventListener('click', function(){
+      cur = b.dataset.age; save();
+      $$('.age-scroller button', body).forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      draw();
+    });
+  });
+  draw();
+};
+
+/* ================================================= timeline helper
+   A horizontal track with labeled segments (bands) and point/range markers,
+   used by the prenatal, checkup and teen-driving timelines. */
+function trackSvg(opts){
+  var W = 760, x0 = opts.x0 || 24, x1 = W - 24, min = opts.min, max = opts.max;
+  function X(v){ return x0 + (x1 - x0) * (v - min) / (max - min); }
+  var s = '', y = 36;
+  (opts.bands || []).forEach(function(b){
+    s += '<rect x="' + X(b.from) + '" y="' + y + '" width="' + (X(b.to) - X(b.from)) + '" height="30" fill="' + b.color + '"/>';
+    s += '<text x="' + ((X(b.from) + X(b.to)) / 2) + '" y="' + (y + 19) + '" font-size="12" text-anchor="middle" fill="' + (b.ink || '#223028') + '" font-weight="600">' + esc(b.label) + '</text>';
+  });
+  (opts.ticks || []).forEach(function(t){
+    s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 30) + '" y2="' + (y + 36) + '" stroke="#8b968e"/>';
+    s += '<text x="' + X(t.v) + '" y="' + (y + 48) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + esc(t.label) + '</text>';
+  });
+  var rowY = y + 64, lanes = [];
+  (opts.items || []).forEach(function(it){
+    var a = X(it.from), b = X(it.to != null ? it.to : it.from);
+    var labelW = it.label.length * 6.3 + 10;
+    var tx = it.to != null ? a : a + 8, anchor = 'start';
+    if (tx + labelW > W - 4) { tx = Math.max(b, a + 8); anchor = 'end'; tx = Math.min(tx, W - 4); }
+    var left = anchor === 'end' ? tx - labelW : (it.to != null ? a : a - 5);
+    var right = anchor === 'end' ? Math.max(b, tx) : Math.max(b, left + labelW);
+    var lane = 0;
+    while (lanes[lane] != null && lanes[lane] > left - 6) lane++;
+    lanes[lane] = right;
+    var yy = rowY + lane * 26, col = it.color || '#3F6B4F';
+    if (it.to != null) s += '<rect x="' + a + '" y="' + (yy - 6) + '" width="' + Math.max(4, b - a) + '" height="8" rx="4" fill="' + col + '"/>';
+    else s += '<circle cx="' + a + '" cy="' + (yy - 2) + '" r="5" fill="' + col + '"/>';
+    s += '<line x1="' + a + '" x2="' + a + '" y1="' + (y + 30) + '" y2="' + (yy - 6) + '" stroke="' + col + '" stroke-opacity=".25"/>';
+    s += '<text x="' + tx + '" y="' + (yy + 13) + '" font-size="11.5" text-anchor="' + anchor + '" fill="#223028">' + esc(it.label) + '</text>';
+  });
+  var H = rowY + lanes.length * 26 + 10;
+  return svg(W, H, s, opts.label);
+}
+
+/* ================================================= prenatal timeline
+   ACOG visit schedule and test/vaccine timing; see prenatal-care. */
+var PRENATAL = {
+  bands: [
+    { from: 4, to: 28, label: 'visits about every 4 weeks', color: '#F3D6E3' },
+    { from: 28, to: 36, label: 'every 2 weeks', color: '#E6BCD0' },
+    { from: 36, to: 41, label: 'weekly', color: '#D49AB6' }
+  ],
+  items: [
+    { from: 8, label: 'first visit: blood and urine tests', color: '#B4467A' },
+    { from: 6, to: 13.9, label: 'dating ultrasound (1st trimester)', color: '#3F6B4F' },
+    { from: 10, to: 14, label: 'optional: cell-free DNA (from 10 w), first-trimester screen (11-14 w)', color: '#B4467A' },
+    { from: 15, to: 20, label: 'optional: quad screen', color: '#B4467A' },
+    { from: 18, to: 22, label: 'anatomy ultrasound', color: '#3F6B4F' },
+    { from: 24, to: 28, label: 'glucose test (gestational diabetes)', color: '#B4467A' },
+    { from: 27, to: 36, label: 'Tdap (whooping cough) vaccine', color: '#2F7E98' },
+    { from: 28, label: 'Rh shot if Rh-negative', color: '#B4467A' },
+    { from: 32, to: 36.9, label: 'RSV vaccine (in season)', color: '#2F7E98' },
+    { from: 36, to: 37.9, label: 'group B strep swab', color: '#B4467A' }
+  ]
+};
+T['prenatal-timeline'] = function(el){
+  var body = G.toolShell(el, 'prenatal-timeline', 'Prenatal visit and test timeline', 'Timeline');
+  var ticks = []; for (var w = 0; w <= 42; w += 4) ticks.push({ v: w, label: w + 'w' });
+  body.innerHTML = '<div class="chart">' + trackSvg({ min: 0, max: 42, bands: PRENATAL.bands, ticks: ticks, items: PRENATAL.items,
+    label: 'Typical prenatal visits, tests and vaccines by week of pregnancy' }) + '</div>' +
+    '<div class="legend"><span><i style="background:#B4467A"></i>Tests and screening</span><span><i style="background:#2F7E98"></i>Vaccines</span><span><i style="background:#3F6B4F"></i>Ultrasound</span></div>' +
+    '<p class="tool-src">Typical timing for an uncomplicated pregnancy. Your clinician may add visits or tests.</p>';
+};
+
+/* ================================================= vaccine timeline
+   AAP 2026 schedule (endorsed by IDPH) vs the schedule CDC currently posts
+   (2025, addendum July 2, 2025). Cited in the vaccines article. Columns are
+   checkpoints, not a linear scale. Segments: [fromCol, toCol, kind, label]. */
+var VX_COLS = ['Birth', '1 mo', '2 mo', '4 mo', '6 mo', '12 mo', '15 mo', '18 mo', '19-23 mo', '2-3 yr', '4-6 yr', '9-10 yr', '11-12 yr', '13-15 yr', '16 yr', '17-18 yr'];
+var VX_KINDS = { routine: 'Recommended for all children', season: 'Every year', shared: 'Shared decision with your clinician', risk: 'Some children (risk-based or optional)', catch: 'Catch-up if missed' };
+function vxRows(sched){
+  var aap = sched === 'aap';
+  return [
+    ['Hepatitis B', [[0, 0, 'routine', '1'], [1, 2, 'routine', '2'], [4, 7, 'routine', '3']]],
+    ['RSV antibody', [[0, 4, 'routine', '1 dose, if not protected by mom\'s vaccine'], [5, 7, 'risk', 'high risk']]],
+    ['Rotavirus (by mouth)', [[2, 2, 'routine', '1'], [3, 3, 'routine', '2'], [4, 4, 'routine', '3*']]],
+    ['DTaP (diphtheria, tetanus, whooping cough)', [[2, 2, 'routine', '1'], [3, 3, 'routine', '2'], [4, 4, 'routine', '3'], [6, 7, 'routine', '4'], [10, 10, 'routine', '5']]],
+    ['Hib', [[2, 2, 'routine', '1'], [3, 3, 'routine', '2'], [4, 4, 'routine', '3*'], [5, 6, 'routine', '4']]],
+    ['Pneumococcal (PCV)', [[2, 2, 'routine', '1'], [3, 3, 'routine', '2'], [4, 4, 'routine', '3'], [5, 6, 'routine', '4']]],
+    ['Polio (IPV)', [[2, 2, 'routine', '1'], [3, 3, 'routine', '2'], [4, 7, 'routine', '3'], [10, 10, 'routine', '4']]],
+    ['Flu', [[4, 15, 'season', 'every year from 6 months (2 doses the first time, under age 9)']]],
+    ['COVID-19', aap ? [[4, 8, 'routine', '6-23 mo'], [9, 15, 'risk', 'if high risk, or if you want it']]
+                     : [[4, 15, 'shared', 'shared decision, 6 months to 17 years (recommended if immunocompromised)']]],
+    ['MMR (measles, mumps, rubella)', [[5, 6, 'routine', '1'], [10, 10, 'routine', '2']]],
+    ['Chickenpox (varicella)', [[5, 6, 'routine', '1'], [10, 10, 'routine', '2']]],
+    ['Hepatitis A', [[5, 8, 'routine', '2 doses, 6+ months apart'], [9, 15, 'catch', 'catch-up']]],
+    ['Tdap booster', [[12, 12, 'routine', '1']]],
+    ['HPV', aap ? [[11, 12, 'routine', 'start at 9-12: 2 doses'], [13, 15, 'catch', 'catch-up']]
+                : [[11, 11, 'risk', 'may start'], [12, 12, 'routine', '2 doses'], [13, 15, 'catch', 'catch-up']]],
+    ['Meningococcal ACWY', [[12, 12, 'routine', '1'], [14, 14, 'routine', '2']]],
+    ['Meningococcal B', [[14, 15, 'shared', 'shared decision']]]
+  ];
+}
+T['vaccine-timeline'] = function(el){
+  var body = G.toolShell(el, 'vaccine-timeline', 'Vaccine timeline', 'Chart');
+  var cur = 'aap';
+  body.innerHTML = '<div class="field-row"><div class="field">Schedule' + seg('Schedule', [['aap', 'AAP 2026 (Illinois follows this)'], ['cdc', 'CDC as currently posted']], cur) + '</div></div>' +
+    '<div class="vx-wrap" tabindex="0" role="region" aria-label="Vaccine schedule table, scrolls sideways"><div id="vx-table"></div></div>' +
+    '<div class="legend">' + Object.keys(VX_KINDS).map(function(k){ return '<span><i class="dose ' + k + '" style="min-width:12px;padding:0"></i>' + VX_KINDS[k] + '</span>'; }).join('') + '</div>' +
+    '<p class="tool-src">Numbers are dose numbers; a wide bar is the age window for that dose. * Depends on the brand used. Not shown: vaccines only for specific conditions or travel. Your pediatrician can tell you what your child is due for.</p>';
+  function draw(){
+    var html = '<table class="vx"><thead><tr><th class="vx-name" scope="col">Vaccine</th>' + VX_COLS.map(function(c){ return '<th scope="col">' + c + '</th>'; }).join('') + '</tr></thead><tbody>';
+    vxRows(cur).forEach(function(r){
+      html += '<tr><th class="vx-name" scope="row">' + esc(r[0]) + '</th>';
+      var col = 0;
+      r[1].forEach(function(sgm){
+        while (col < sgm[0]) { html += '<td></td>'; col++; }
+        var span = sgm[1] - sgm[0] + 1;
+        var tip = esc(r[0] + ': ' + sgm[3] + ' (' + VX_COLS[sgm[0]] + (span > 1 ? ' to ' + VX_COLS[sgm[1]] : '') + ') - ' + VX_KINDS[sgm[2]]);
+        html += '<td' + (span > 1 ? ' colspan="' + span + '"' : '') + ' title="' + tip + '">' +
+          (span > 1 ? '<span class="bar ' + sgm[2] + '">' + esc(sgm[3]) + '</span>' : '<span class="dose ' + sgm[2] + '">' + esc(sgm[3]) + '</span>') + '</td>';
+        col = sgm[1] + 1;
+      });
+      while (col < VX_COLS.length) { html += '<td></td>'; col++; }
+      html += '</tr>';
+    });
+    $('#vx-table', body).innerHTML = html + '</tbody></table>';
+  }
+  bindSeg(body, function(v){ cur = v; draw(); });
+  draw();
+};
+
+/* ================================================= checkup (well-child) timeline
+   AAP Bright Futures periodicity schedule; see well-child-visits. */
+var VISITS = [
+  { at: '3 to 5 days', m: 0.15 }, { at: '1 mo', m: 1 }, { at: '2 mo', m: 2 }, { at: '4 mo', m: 4 }, { at: '6 mo', m: 6 },
+  { at: '9 mo', m: 9, flag: 1 }, { at: '12 mo', m: 12 }, { at: '15 mo', m: 15 }, { at: '18 mo', m: 18, flag: 1 },
+  { at: '24 mo', m: 24, flag: 1 }, { at: '30 mo', m: 30, flag: 1 },
+  { at: 'Ages 3 to 5', m: 36, what: 'Yearly visits. Eye chart vision checks at 4 and 5 (and at 3 if your child can do it). Fluoride varnish continues.' },
+  { at: 'Ages 6 to 10', m: 72, what: 'Yearly visits: growth, school, sleep, activity, safety. One cholesterol test between 9 and 11.' },
+  { at: 'Ages 11 to 14', m: 132, what: 'Yearly visits. Depression and suicide-risk screening every year from 12. Tdap, HPV and meningococcal shots at 11 to 12.' },
+  { at: 'Ages 15 to 21', m: 180, what: 'Yearly visits, including time alone with the doctor. One HIV test between 15 and 21, and a second cholesterol test between 17 and 21.' }
+];
+T['well-visits'] = function(el){
+  var body = G.toolShell(el, 'well-visits', 'Checkup timeline', 'Timeline');
+  var first = VISITS.filter(function(v){ return v.m <= 36; });
+  var dots = first.map(function(v){ return { from: v.m, label: v.at, color: v.flag ? '#B4467A' : '#2F7E98' }; });
+  // place labels on alternating rows by giving each its own lane via the helper
+  body.innerHTML = '<p style="margin:0 0 6px"><strong>Birth to 3 years</strong>: most of the visits happen here.</p><div class="chart">' +
+    trackSvg({ min: 0, max: 36, ticks: [0, 6, 12, 18, 24, 30, 36].map(function(m){ return { v: m, label: m === 0 ? 'birth' : m + ' mo' }; }),
+      bands: [{ from: 0, to: 12, label: 'first year: 8 visits', color: '#D7E9F0' }, { from: 12, to: 36, label: 'toddler years', color: '#E6DDF2' }],
+      items: dots, label: 'Recommended checkups from birth to 3 years' }) + '</div>' +
+    '<div class="legend"><span><i style="background:#2F7E98"></i>Checkup</span><span><i style="background:#B4467A"></i>Checkup with developmental or autism screening</span></div>' +
+    '<p style="margin:14px 0 6px"><strong>Age 3 to 21</strong>: one checkup every year.</p>' +
+    '<ul class="timeline-list" style="--stage:#2F7E98">' + VISITS.filter(function(v){ return v.what; }).map(function(v){
+      return '<li><strong>' + esc(v.at) + '</strong>' + esc(v.what) + '</li>';
+    }).join('') + '</ul>' +
+    '<p class="tool-src">From the American Academy of Pediatrics Bright Futures schedule. Your pediatrician may add visits.</p>';
+};
+
+/* ================================================= formula amounts
+   HealthyChildren.org (AAP) amounts; see feeding-your-baby. */
+var FORMULA = [
+  { label: 'First week', lo: 1, hi: 2, note: 'about 1 to 2 oz, 8 to 12 feeds a day' },
+  { label: 'End of month 1', lo: 3, hi: 4, note: '3 to 4 oz about every 3 to 4 hours' },
+  { label: 'About 6 months', lo: 6, hi: 8, note: '6 to 8 oz, 4 to 5 times a day' }
+];
+T['formula-amounts'] = function(el){
+  var body = G.toolShell(el, 'formula-amounts', 'Feeding amounts by age', 'Chart');
+  var W = 760, top = 20, rowH = 40, x0 = 170, x1 = 730, max = 9;
+  function X(v){ return x0 + (x1 - x0) * v / max; }
+  var s = '';
+  for (var v = 0; v <= max; v++){
+    s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top) + '" y2="' + (top + FORMULA.length * rowH) + '" stroke="#E4E8DE"/>';
+    s += '<text x="' + X(v) + '" y="' + (top + FORMULA.length * rowH + 16) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + ' oz</text>';
+  }
+  FORMULA.forEach(function(r, i){
+    var y = top + i * rowH + 7;
+    s += '<text x="' + (x0 - 12) + '" y="' + (y + 17) + '" font-size="13.5" text-anchor="end" fill="#223028">' + esc(r.label) + '</text>';
+    s += '<rect x="' + X(r.lo) + '" y="' + y + '" width="' + Math.max(8, X(r.hi) - X(r.lo)) + '" height="24" rx="12" fill="#2F7E98"/>';
+    s += '<text x="' + (X(r.hi) + 8) + '" y="' + (y + 16.5) + '" font-size="12.5" fill="#1D3954">' + esc(r.note) + '</text>';
+  });
+  body.innerHTML = '<div class="chart">' + svg(W, top + FORMULA.length * rowH + 24, s, 'Typical formula amount per feeding by age') + '</div>' +
+    '<p class="tool-src">Typical amounts per feeding for formula-fed babies. Babies vary: follow your baby\'s hunger and fullness cues and their growth at checkups, not the chart.</p>';
+};
+
+/* ================================================= screen time by age
+   AAP media guidance; see screen-time. */
+var SCREENS = [
+  { ages: 'Under 18 months', title: 'Video chats only', color: '#2F7E98', text: 'Avoid screens other than video calls with family and friends.' },
+  { ages: '18 to 24 months', title: 'Together, if at all', color: '#B26B12', text: 'If you add media, pick high-quality shows and watch with your child.' },
+  { ages: '2 to 5 years', title: 'About 1 hour a day', color: '#3F6B4F', text: 'Limit to about an hour of quality programs, watched together when you can.' },
+  { ages: '6 and up', title: 'A family plan', color: '#A8552A', text: 'Set consistent limits so screens do not crowd out sleep, activity and time together.' },
+  { ages: 'Teens', title: 'Features, not just hours', color: '#2E5D8A', text: 'Talk about how apps make them feel, turn off notifications, keep phones out of bedrooms at night.' }
+];
+T['screen-plan'] = function(el){
+  var body = G.toolShell(el, 'screen-plan', 'Screen time by age', 'At a glance');
+  body.innerHTML = '<div class="stage-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">' + SCREENS.map(function(r){
+    return '<div class="stage-card on" style="--stage:' + r.color + ';text-align:left;opacity:1"><strong style="color:' + r.color + '">' + esc(r.ages) + '</strong>' +
+      '<span style="display:block;font-weight:600;margin:2px 0 4px">' + esc(r.title) + '</span>' + esc(r.text) + '</div>';
+  }).join('') + '</div><p class="tool-src">Summarized from American Academy of Pediatrics guidance. The AAP\'s Family Media Plan helps you set your own house rules.</p>';
+};
+
+/* ================================================= Illinois teen driving path
+   Illinois Secretary of State graduated licensing rules; see teen-driving. */
+var GDL = [
+  { age: 'from age 15', title: '1. Instruction permit', rules: [
+    'Parent or guardian consent; enrolled in an approved driver education course; pass vision and written tests.',
+    'Hold the permit at least 9 months, with no traffic convictions.',
+    '50 hours of supervised driving, including 10 at night, with a parent or licensed adult 21 or older.',
+    'Night limits: off the road 10 p.m. to 6 a.m. Sunday to Thursday, 11 p.m. to 6 a.m. Friday and Saturday.'] },
+  { age: 'ages 16 to 17', title: '2. Initial license', rules: [
+    'Minimum age 16, driver education passed, parent certifies the 50 hours.',
+    'First 12 months (or until 18): only one passenger under 20, unless they are siblings or the driver\'s children.',
+    'Under 18: one front-seat passenger, and no more riders than seat belts. Same night limits.',
+    'A conviction in the first year extends the limits until 6 months pass without one.'] },
+  { age: 'ages 18 to 20', title: '3. Full license', rules: [
+    'Age-based limits end.',
+    'Under 19: no phone use while driving, even hands-free, except emergencies.',
+    'New drivers 18 to 20 who skipped high school driver ed must take a 6-hour adult course first.'] }
+];
+T['teen-driving'] = function(el){
+  var body = G.toolShell(el, 'teen-driving', 'Illinois teen driver path', 'Timeline');
+  body.innerHTML = '<ol class="timeline-list" style="--stage:#2E5D8A">' + GDL.map(function(p){
+    return '<li><strong>' + esc(p.title) + ' <span style="font-weight:400;color:#55635A">' + esc(p.age) + '</span></strong><ul>' +
+      p.rules.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></li>';
+  }).join('') + '</ol><p class="tool-src">From the Illinois Secretary of State\'s Graduated Driver Licensing rules. Check the current rules before a test.</p>';
+};
+
+})();

@@ -8,7 +8,10 @@ a phone it's a list view + map view, and tapping a pin slides its card up over
 the bottom of the map. Filterable by
 category, age, and cost, searchable by name, note, or address. A second tab,
 **Kids' care**, lists nearby children's ERs, urgent care, and pediatric
-dentists.
+dentists. A third section, the **Parenting guide** (`guide/`), is a
+knowledge base from planning a pregnancy to the teen years, with every claim
+cited to a primary source and our own charts and interactive tools. Edit its
+articles in `guide/src/` and run `python3 build_guide.py` (see `CLAUDE.md`).
 
 > **Project status:** development has stopped. A similar site, naperkids.com,
 > already exists, so this repo is shared as-is for anyone who finds it useful.

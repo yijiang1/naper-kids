@@ -92,6 +92,50 @@ file.
   `index.html`, always `git pull` before local work; if `index.html` ever
   conflicts, don't merge it by hand — run `build.py` and take that.
 
+## Parenting guide (`guide/`)
+
+A second kind of content, separate from the map: a sourced knowledge base on
+raising kids, from planning a pregnancy to the teen years. It is a set of
+static pages, linked from the main page's "Parenting guide" pill (next to the
+Places / Kids' care tabs).
+
+- **Sources live in `guide/src/`.** `site.json` lists the 7 life stages
+  (pregnancy, newborn, baby, toddler, preschool, school, teen; each with a
+  color and a white-stroke SVG icon), the 8 topics and the interactive tools.
+  Each article is `guide/src/articles/<slug>.html`: a JSON header in a
+  `<!--meta {...} -->` comment (`title`, `summary`, `stages`, `topics`,
+  `reviewed`, `sources`, optional `keywords`, `order`, `medical`), then body
+  HTML. The first stage is the article's home: on the hub's "All ages" view
+  it shows only there; picking a stage shows every article tagged with it.
+- **Citations are `[[key]]` or `[[a,b]]`** in the body, where each key is in
+  `sources` (`org`, `title`, `url` (https), `accessed` date, optional `date`
+  and `note`). `build_guide.py` numbers them in order of first use and writes
+  the Sources list. It fails on an unknown key, an uncited source, an unknown
+  stage/topic/tool, or a bad date, so a typo can't ship.
+- **`python3 build_guide.py`** writes `guide/index.html` (hub: search box,
+  age strip, topic chips, cards, tools list), `guide/<slug>.html` and
+  `guide/search-index.js`, and deletes pages whose source is gone. Those are
+  generated: edit `guide/src` and rerun. `--check` validates without writing.
+  `guide/guide.css`, `guide/guide.js` (hub filters/search, table of contents)
+  and `guide/tools.js` (the tools) are hand-written.
+- **Tools** are `<div data-tool="id"></div>` in an article body; `tools.js`
+  draws them (SVG built in JS, no libraries, no network) and every number they
+  use is cited in the article that hosts them, named in a comment above each
+  data block. Change the article and the tool together. Anything a visitor
+  types (dates, weights, milestone ticks) stays in `localStorage`.
+- **Content rules.** Primary sources first (AAP/HealthyChildren, ACOG, CDC,
+  NIH, NHTSA, CPSC, FDA, USDA, HHS, Illinois statutes and agencies, the two
+  Naperville districts); every factual claim cited; own words, no copied
+  passages; every diagram drawn for this site (inline SVG in the article or
+  generated in `tools.js`), never copied from a source. Each page shows
+  "Last reviewed" and a not-medical-advice note (set `"medical": false` to
+  drop the note on non-health pages). When bodies disagree (the 2025-26
+  federal vs AAP vaccine schedules), show both and say so, without taking
+  sides. Re-review pages when their sources change and bump `reviewed`.
+- No image renderer is available in the cloud sessions (no rsvg, cairo or
+  browser), so SVG layouts were checked by coordinates, not by eye; worth a
+  look in a real browser after large diagram changes.
+
 ## Workflow
 
 ```bash
@@ -103,6 +147,9 @@ python3 build.py
 
 # then check it locally:
 python3 -m http.server 8000   # visit http://localhost:8000
+
+# after editing guide/src (articles, site.json):
+python3 build_guide.py
 
 # after editing update_venues.py:
 python3 test_update_venues.py

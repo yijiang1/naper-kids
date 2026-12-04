@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""
+Builds the parenting guide (guide/*.html) from guide/src/.
+
+    python3 build_guide.py          # build
+    python3 build_guide.py --check  # validate only, write nothing
+
+Sources:
+  guide/src/site.json         stages, topics and tools (order = display order)
+  guide/src/articles/*.html   one article each: a JSON header in an
+                              <!--meta ... --> comment, then the body HTML
+
+Citations in a body are written [[key]] or [[key1,key2]], where each key is in
+the article's "sources". They become numbered superscripts that link to the
+References list, numbered in order of first use. Every source must be cited at
+least once and every citation must resolve, or the build fails.
+
+The output is plain static HTML that also works when opened from disk:
+guide/index.html (the hub), guide/<slug>.html (articles) and
+guide/search-index.js (what the search box searches). Like index.html, these
+are generated: edit guide/src, then run this script. guide/guide.css and
+guide/guide.js are hand-written and not generated.
+
+Python 3.6 compatible (see CLAUDE.md), stdlib only.
+"""
+
+import datetime
+import html
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).parent
+GUIDE = ROOT / "guide"
+SRC = GUIDE / "src"
+ARTICLES = SRC / "articles"
+
+SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+CITE_RE = re.compile(r"\[\[([a-z0-9,\- ]+)\]\]")
+META_RE = re.compile(r"^\s*<!--meta\s*(\{.*?\})\s*-->", re.S)
+H2_RE = re.compile(r"<h2(?P<attrs>[^>]*)>(?P<text>.*?)</h2>", re.S)
+TOOL_RE = re.compile(r'data-tool="([a-z0-9-]+)"')
+TAG_RE = re.compile(r"<[^>]+>")
+
+REQUIRED = ("title", "summary", "stages", "topics", "reviewed", "sources")
+OPTIONAL = ("keywords", "order", "illinois", "medical")
+SOURCE_KEYS = ("org", "title", "url", "accessed")
+SOURCE_OPTIONAL = ("note", "date")
+
+
+class GuideError(Exception):
+    pass
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def slugify(text):
+    text = TAG_RE.sub("", text).lower()
+    text = re.sub(r"&[a-z]+;", "", text)
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text or "section"
+
+
+def plain(text):
+    text = TAG_RE.sub(" ", text)
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def fmt_date(iso):
+    d = datetime.datetime.strptime(iso, "%Y-%m-%d").date()
+    return "%s %d, %d" % (d.strftime("%B"), d.day, d.year)
+
+
+def load_site():
+    site = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
+    for key in ("stages", "topics", "tools"):
+        if key not in site:
+            raise GuideError("site.json is missing %r" % key)
+    return site
+
+
+def load_article(path, site, errors):
+    raw = path.read_text(encoding="utf-8")
+    m = META_RE.match(raw)
+    slug = path.stem
+    where = "articles/%s" % path.name
+    if not SLUG_RE.match(slug):
+        errors.append("%s: file name must be a lowercase slug" % where)
+    if not m:
+        errors.append("%s: missing <!--meta {...} --> header" % where)
+        return None
+    try:
+        meta = json.loads(m.group(1))
+    except ValueError as e:
+        errors.append("%s: meta is not valid JSON (%s)" % (where, e))
+        return None
+    body = raw[m.end():].strip()
+
+    for k in REQUIRED:
+        if k not in meta:
+            errors.append("%s: meta is missing %r" % (where, k))
+    for k in meta:
+        if k not in REQUIRED and k not in OPTIONAL:
+            errors.append("%s: unknown meta key %r" % (where, k))
+    stage_ids = [s["id"] for s in site["stages"]]
+    topic_ids = [t["id"] for t in site["topics"]]
+    for s in meta.get("stages", []):
+        if s not in stage_ids:
+            errors.append("%s: unknown stage %r" % (where, s))
+    for t in meta.get("topics", []):
+        if t not in topic_ids:
+            errors.append("%s: unknown topic %r" % (where, t))
+    if not meta.get("stages") or not meta.get("topics"):
+        errors.append("%s: needs at least one stage and one topic" % where)
+    if not DATE_RE.match(str(meta.get("reviewed", ""))):
+        errors.append("%s: reviewed must be YYYY-MM-DD" % where)
+
+    sources = meta.get("sources", {})
+    for key, src in sources.items():
+        for k in SOURCE_KEYS:
+            if not src.get(k):
+                errors.append("%s: source %r is missing %r" % (where, key, k))
+        for k in src:
+            if k not in SOURCE_KEYS and k not in SOURCE_OPTIONAL:
+                errors.append("%s: source %r has unknown key %r" % (where, key, k))
+        if not str(src.get("url", "")).startswith("https://"):
+            errors.append("%s: source %r url must be https" % (where, key))
+        if not DATE_RE.match(str(src.get("accessed", ""))):
+            errors.append("%s: source %r accessed must be YYYY-MM-DD" % (where, key))
+
+    # Number citations in order of first use.
+    order = []
+
+    def number(match):
+        keys = [k.strip() for k in match.group(1).split(",") if k.strip()]
+        links = []
+        for k in keys:
+            if k not in sources:
+                errors.append("%s: citation [[%s]] has no matching source" % (where, k))
+                continue
+            if k not in order:
+                order.append(k)
+            n = order.index(k) + 1
+            links.append('<a href="#ref-%d" aria-label="Source %d">%d</a>' % (n, n, n))
+        return '<sup class="ref">%s</sup>' % ",".join(links) if links else ""
+
+    body = CITE_RE.sub(number, body)
+    if "[[" in body:
+        errors.append("%s: malformed citation near %r" % (where, body[body.index("[["):][:40]))
+    for key in sources:
+        if key not in order:
+            errors.append("%s: source %r is never cited" % (where, key))
+
+    # Give every h2 an id and collect the table of contents.
+    toc = []
+    seen = set()
+
+    def add_id(match):
+        attrs, text = match.group("attrs"), match.group("text")
+        idm = re.search(r'id="([^"]+)"', attrs)
+        hid = idm.group(1) if idm else slugify(text)
+        base, i = hid, 2
+        while hid in seen:
+            hid = "%s-%d" % (base, i)
+            i += 1
+        seen.add(hid)
+        toc.append((hid, plain(text)))
+        if idm:
+            return match.group(0)
+        return '<h2 id="%s"%s>%s</h2>' % (hid, attrs, text)
+
+    body = H2_RE.sub(add_id, body)
+
+    tools = TOOL_RE.findall(body)
+    tool_ids = [t["id"] for t in site["tools"]]
+    for t in tools:
+        if t not in tool_ids:
+            errors.append("%s: unknown tool %r (add it to site.json)" % (where, t))
+
+    return {
+        "slug": slug,
+        "meta": meta,
+        "body": body,
+        "toc": toc,
+        "refs": [(k, sources[k]) for k in order if k in sources],
+        "tools": tools,
+        "text": plain(body),
+    }
+
+
+# ---------------------------------------------------------------- templates
+
+HEAD = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#3F6B4F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body class="{body_class}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="g-header">
+  <div class="g-wrap g-header-row">
+    <a class="g-brand" href="../index.html"><span class="g-logo" aria-hidden="true">N</span><span class="display">Naper Kids</span></a>
+    <nav class="g-nav" aria-label="Site">
+      <a href="../index.html">Places to go</a>
+      <a href="../index.html#care">Kids' care</a>
+      <a href="index.html" aria-current="{guide_current}">Parenting guide</a>
+    </nav>
+    <form class="g-search" action="index.html" role="search">
+      <input type="search" name="q" placeholder="Search the guide" aria-label="Search the parenting guide" autocomplete="off">
+    </form>
+  </div>
+</header>
+"""
+
+FOOT = """<footer class="g-footer">
+  <div class="g-wrap">
+    <p><strong>Not medical advice.</strong> This guide is general information for families, written from the public sources cited on each page. It isn't a substitute for your own doctor, nurse, midwife or your child's pediatrician, who know your situation. In an emergency call 911. For a possible poisoning call Poison Help at 1-800-222-1222. In a mental health crisis call or text 988.</p>
+    <p>Every article lists its sources and the date it was last reviewed. Diagrams and tools are our own, drawn from those sources; no images were copied. Guidance changes, so check the linked source if a page is getting old. Spot something wrong or out of date? Open an issue on <a href="https://github.com/yijiang1/naper-kids/issues">GitHub</a>.</p>
+  </div>
+</footer>
+<script src="search-index.js"></script>
+<script src="guide.js"></script>
+<script src="tools.js"></script>
+</body>
+</html>
+"""
+
+
+def stage_map(site):
+    return dict((s["id"], s) for s in site["stages"])
+
+
+def topic_map(site):
+    return dict((t["id"], t) for t in site["topics"])
+
+
+def pill(kind, item):
+    href = "index.html#%s=%s" % (kind, item["id"])
+    return '<a class="pill pill-%s" data-%s="%s" href="%s">%s</a>' % (
+        kind, kind, item["id"], href, esc(item["label"]))
+
+
+def render_article(a, site, articles):
+    meta = a["meta"]
+    stages = stage_map(site)
+    topics = topic_map(site)
+    first_stage = stages[meta["stages"][0]]
+    words = len(a["text"].split())
+    minutes = max(1, int(round(words / 220.0)))
+
+    out = [HEAD.format(title=esc(meta["title"] + " | Naper Kids parenting guide"),
+                       desc=esc(meta["summary"]), body_class="g-article-page",
+                       guide_current="page")]
+    out.append('<main id="main" class="g-wrap g-article-layout">')
+    out.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a>'
+               ' <span aria-hidden="true">/</span> <a href="index.html#stage=%s">%s</a></nav>'
+               % (first_stage["id"], esc(first_stage["label"])))
+    out.append('<article class="g-article" style="--stage:%s">' % first_stage["color"])
+    out.append('<header class="a-head">')
+    out.append('<h1 class="display">%s</h1>' % esc(meta["title"]))
+    out.append('<p class="a-summary">%s</p>' % esc(meta["summary"]))
+    out.append('<div class="a-meta">')
+    out.append("".join(pill("stage", stages[s]) for s in meta["stages"]))
+    out.append("".join(pill("topic", topics[t]) for t in meta["topics"]))
+    out.append('</div>')
+    out.append('<p class="a-dates">Last reviewed <time datetime="%s">%s</time> &middot; %d min read &middot; %d sources</p>'
+               % (meta["reviewed"], fmt_date(meta["reviewed"]), minutes, len(a["refs"])))
+    out.append('</header>')
+    if meta.get("medical", True):
+        out.append('<aside class="note-box note-medical" role="note"><strong>General information, not medical advice.</strong> '
+                   'Ask your own doctor or your child\'s pediatrician about your situation. Emergency? Call 911.</aside>')
+    out.append('<div class="a-body">')
+    out.append(a["body"])
+    out.append('</div>')
+
+    # References
+    out.append('<section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">Sources</h2>')
+    out.append('<p class="refs-intro">Numbers in the text point to these. Each was read on the date shown; follow the link for the full, current guidance.</p><ol>')
+    for i, (key, src) in enumerate(a["refs"], 1):
+        extra = ""
+        if src.get("date"):
+            extra += " (%s)" % esc(src["date"])
+        note = ' <span class="ref-note">%s</span>' % esc(src["note"]) if src.get("note") else ""
+        out.append('<li id="ref-%d"><span class="ref-org">%s.</span> <a href="%s" rel="noopener">%s</a>%s. '
+                   'Accessed %s.%s</li>'
+                   % (i, esc(src["org"]), esc(src["url"]), esc(src["title"]), extra,
+                      fmt_date(src["accessed"]), note))
+    out.append('</ol></section>')
+
+    # Related: same topic, other articles; then same stage.
+    related = []
+    for b in articles:
+        if b is a:
+            continue
+        score = len(set(b["meta"]["topics"]) & set(meta["topics"])) * 2 + \
+            len(set(b["meta"]["stages"]) & set(meta["stages"]))
+        if score:
+            related.append((-score, b["meta"].get("order", 50), b["slug"], b))
+    related.sort(key=lambda r: r[:3])
+    if related:
+        out.append('<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">')
+        for r in related[:4]:
+            out.append(card(r[3], site))
+        out.append('</ul></section>')
+    out.append('</article>')
+
+    # Sidebar: table of contents.
+    out.append('<aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>')
+    for hid, text in a["toc"]:
+        out.append('<li><a href="#%s">%s</a></li>' % (hid, esc(text)))
+    out.append('<li><a href="#refs-h">Sources</a></li></ol></div></aside>')
+    out.append('</main>')
+    out.append(FOOT)
+    return "\n".join(out)
+
+
+def card(a, site, group=None):
+    meta = a["meta"]
+    stages = stage_map(site)
+    topics = topic_map(site)
+    st = stages[meta["stages"][0]]
+    tool_badge = ""
+    if a["tools"]:
+        tool_badge = '<span class="badge-tool">Interactive</span>'
+    stage_labels = ", ".join(stages[s]["short"] for s in meta["stages"])
+    topic_labels = " &middot; ".join(esc(topics[t]["label"]) for t in meta["topics"])
+    primary = "" if group is None or group == meta["stages"][0] else ' data-secondary="1"'
+    return ('<li class="card" style="--stage:%s" data-slug="%s" data-topics="%s"%s><a href="%s.html">'
+            '<span class="card-kicker">%s</span>'
+            '<span class="card-title">%s</span>'
+            '<span class="card-sum">%s</span>'
+            '<span class="card-foot">%s%s</span></a></li>'
+            % (st["color"], a["slug"], " ".join(meta["topics"]), primary, a["slug"], esc(stage_labels), esc(meta["title"]),
+               esc(meta["summary"]), topic_labels, tool_badge))
+
+
+def render_hub(site, articles):
+    out = [HEAD.format(title="Parenting guide | Naper Kids",
+                       desc="A sourced, plain-language guide to raising kids, from planning a pregnancy to the teen years, with interactive tools.",
+                       body_class="g-hub-page", guide_current="page")]
+    newest = max(a["meta"]["reviewed"] for a in articles)
+    out.append('<main id="main">')
+    out.append('<section class="hub-hero"><div class="g-wrap">')
+    out.append('<h1 class="display">Parenting guide</h1>')
+    out.append('<p class="hub-lede">From planning a pregnancy to the teen years: plain-language answers, each one sourced '
+               'from pediatric and public health experts, with tools we built to make the numbers easier to see.</p>')
+    out.append('<div class="hub-search"><label class="sr-only" for="hubSearch">Search the guide</label>'
+               '<input type="search" id="hubSearch" placeholder="Try &quot;fever&quot;, &quot;car seat&quot;, &quot;solids&quot;, &quot;kindergarten&quot;" autocomplete="off">'
+               '<p class="hub-count" id="hubCount" aria-live="polite"></p></div>')
+    out.append('</div></section>')
+
+    # Stage timeline
+    out.append('<section class="g-wrap stage-strip" aria-label="Browse by age">')
+    out.append('<p class="strip-h">Browse by age</p><ol class="stages" id="stageList">')
+    out.append('<li><button type="button" class="stage-btn" data-stage="" aria-pressed="true">'
+               '<span class="stage-dot all" aria-hidden="true"></span><span class="stage-name">All ages</span>'
+               '<span class="stage-age">%d articles</span></button></li>' % len(articles))
+    for s in site["stages"]:
+        n = sum(1 for a in articles if s["id"] in a["meta"]["stages"])
+        out.append('<li><button type="button" class="stage-btn" data-stage="%s" aria-pressed="false" style="--stage:%s">'
+                   '<span class="stage-dot" aria-hidden="true">%s</span><span class="stage-name">%s</span>'
+                   '<span class="stage-age">%s &middot; %d</span></button></li>'
+                   % (s["id"], s["color"], s["icon"], esc(s["label"]), esc(s["ages"]), n))
+    out.append('</ol>')
+    out.append('<p class="strip-h">Topic</p><div class="topics" id="topicList" role="group" aria-label="Filter by topic">')
+    out.append('<button type="button" class="topic-btn" data-topic="" aria-pressed="true">All topics</button>')
+    for t in site["topics"]:
+        out.append('<button type="button" class="topic-btn" data-topic="%s" aria-pressed="false">%s</button>'
+                   % (t["id"], esc(t["label"])))
+    out.append('</div></section>')
+
+    # Results, grouped by stage. JS filters them; without JS everything shows.
+    out.append('<section class="g-wrap results" id="results" aria-label="Articles">')
+    for s in site["stages"]:
+        group = [a for a in articles if s["id"] in a["meta"]["stages"]]
+        group.sort(key=lambda a: (a["meta"]["stages"][0] != s["id"], a["meta"].get("order", 50), a["meta"]["title"]))
+        if not group:
+            continue
+        out.append('<div class="stage-group" data-group="%s" style="--stage:%s">' % (s["id"], s["color"]))
+        out.append('<h2 class="group-h"><span class="stage-dot" aria-hidden="true">%s</span>%s <span class="group-age">%s</span></h2>'
+                   % (s["icon"], esc(s["label"]), esc(s["ages"])))
+        out.append('<p class="group-sum">%s</p>' % esc(s["blurb"]))
+        out.append('<ul class="card-grid">')
+        for a in group:
+            out.append(card(a, site, s["id"]))
+        out.append('</ul></div>')
+    out.append('<div class="search-results" id="searchResults" hidden><ul class="card-grid" id="searchList"></ul></div>')
+    out.append('<p class="no-results" id="noResults" hidden>Nothing matches yet. Try a simpler word, or browse by age above.</p>')
+    out.append('</section>')
+
+    # Tools
+    out.append('<section class="g-wrap tools-strip" aria-labelledby="tools-h"><h2 id="tools-h" class="display">Interactive tools</h2><ul class="tool-grid">')
+    by_tool = {}
+    for a in articles:
+        for t in a["tools"]:
+            by_tool.setdefault(t, a)
+    for t in site["tools"]:
+        a = by_tool.get(t["id"])
+        if not a:
+            continue
+        out.append('<li><a href="%s.html#tool-%s"><span class="tool-icon" aria-hidden="true">%s</span>'
+                   '<span class="tool-name">%s</span><span class="tool-desc">%s</span></a></li>'
+                   % (a["slug"], t["id"], t["icon"], esc(t["label"]), esc(t["desc"])))
+    out.append('</ul></section>')
+
+    out.append('<section class="g-wrap about-sources" aria-labelledby="about-h"><h2 id="about-h" class="display">How this guide is made</h2>'
+               '<ul>'
+               '<li><strong>Primary sources first.</strong> Facts come from professional medical bodies (such as the American Academy of Pediatrics and the American College of Obstetricians and Gynecologists), government health and safety agencies (such as the CDC, NIH and NHTSA), and Illinois state agencies and laws for anything local.</li>'
+               '<li><strong>Every claim is numbered.</strong> Each article lists its sources with links and the date we read them, and shows when the page was last reviewed.</li>'
+               '<li><strong>Our own words and pictures.</strong> Text is written in plain language, and every diagram, chart and tool was made for this site from the cited numbers.</li>'
+               '<li><strong>Where experts disagree, we say so.</strong> For example, federal and pediatric vaccine schedules diverged in 2025 and 2026, and the guide shows both.</li>'
+               '</ul><p class="hub-updated">Newest review: %s. %d articles.</p></section>' % (fmt_date(newest), len(articles)))
+    out.append('</main>')
+    out.append(FOOT)
+    return "\n".join(out)
+
+
+def search_index(site, articles):
+    stages = stage_map(site)
+    topics = topic_map(site)
+    rows = []
+    for a in articles:
+        m = a["meta"]
+        rows.append({
+            "s": a["slug"],
+            "t": m["title"],
+            "d": m["summary"],
+            "k": " ".join(m.get("keywords", [])),
+            "h": " ".join(t for _, t in a["toc"]),
+            "x": a["text"][:6000],
+            "st": m["stages"],
+            "tp": m["topics"],
+            "sl": ", ".join(stages[s]["short"] for s in m["stages"]),
+            "tl": " · ".join(topics[t]["label"] for t in m["topics"]),
+            "c": stages[m["stages"][0]]["color"],
+            "i": bool(a["tools"]),
+        })
+    return ("// Generated by build_guide.py from guide/src. Don't edit by hand.\n"
+            "window.GUIDE_INDEX = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n"
+            "window.GUIDE_TOOLS = " + json.dumps(dict((t["id"], {"label": t["label"], "icon": t["icon"]}) for t in site["tools"]),
+                                                 ensure_ascii=False, separators=(",", ":")) + ";\n")
+
+
+def main():
+    check_only = "--check" in sys.argv
+    site = load_site()
+    errors = []
+    articles = []
+    for path in sorted(ARTICLES.glob("*.html")):
+        a = load_article(path, site, errors)
+        if a:
+            articles.append(a)
+    if not articles:
+        errors.append("no articles found in %s" % ARTICLES)
+    if errors:
+        for e in errors:
+            print("ERROR: " + e)
+        raise SystemExit(1)
+    articles.sort(key=lambda a: ([s["id"] for s in site["stages"]].index(a["meta"]["stages"][0]),
+                                 a["meta"].get("order", 50), a["meta"]["title"]))
+    if check_only:
+        print("guide OK: %d articles, %d sources" % (len(articles), sum(len(a["refs"]) for a in articles)))
+        return
+    written = 0
+    for a in articles:
+        (GUIDE / (a["slug"] + ".html")).write_text(render_article(a, site, articles), encoding="utf-8")
+        written += 1
+    (GUIDE / "index.html").write_text(render_hub(site, articles), encoding="utf-8")
+    (GUIDE / "search-index.js").write_text(search_index(site, articles), encoding="utf-8")
+    # Drop pages whose source article was removed or renamed.
+    keep = set(a["slug"] + ".html" for a in articles) | {"index.html"}
+    for old in GUIDE.glob("*.html"):
+        if old.name not in keep:
+            old.unlink()
+            print("Removed stale %s" % old.name)
+    print("Wrote guide: %d articles + index.html + search-index.js" % written)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except GuideError as e:
+        raise SystemExit("ERROR: %s" % e)
