@@ -1049,6 +1049,96 @@ T['well-visits'] = function(el){
   });
 };
 
+/* ================================================= checkups: recommended vs actual
+   Recommended: AAP Bright Futures periodicity schedule (updated Feb 2025).
+   Actual: NCHS National Health Interview Survey, 2025, share of children
+   with a well-child checkup / any doctor visit in the past 12 months
+   (Interactive Summary Health Statistics for Children); and NCHS NHSR 184,
+   office-based physician visits per 100 persons, 2019 (NAMCS).
+   See well-child-visits for the citations. */
+var VC_AGES = [
+  { id: 'u1', label: 'Under 1 year', rec: 7, recNote: 'newborn, 3 to 5 days, and 1, 2, 4, 6 and 9 months', grp: 'g0' },
+  { id: 'a1', label: '1 year', rec: 3, recNote: '12, 15 and 18 months', grp: 'g0' },
+  { id: 'a2', label: '2 years', rec: 2, recNote: '24 and 30 months', grp: 'g0' },
+  { id: 'a34', label: '3 to 4 years', rec: 1, recNote: 'once a year', grp: 'g0' },
+  { id: 'a511', label: '5 to 11 years', rec: 1, recNote: 'once a year', grp: 'g1' },
+  { id: 'a1217', label: '12 to 17 years', rec: 1, recNote: 'once a year', grp: 'g2' },
+  { id: 'a1821', label: '18 to 21 years', rec: 1, recNote: 'once a year', grp: '' }
+];
+var VC_GROUPS = [
+  { id: 'g0', label: 'Ages 0 to 4', well: 97.8, any: 98.7 },
+  { id: 'g1', label: 'Ages 5 to 11', well: 91.6, any: 93.5 },
+  { id: 'g2', label: 'Ages 12 to 17', well: 91.4, any: 93.2 }
+];
+var VC_STAGE = { newborn: 'u1', baby: 'u1', toddler: 'a1', preschool: 'a34', school: 'a511', teen: 'a1217' };
+T['visit-compare'] = function(el){
+  var body = G.toolShell(el, 'visit-compare', 'Checkups: recommended vs. what really happens', 'Compare');
+  var cur = VC_STAGE[URL_STAGE] || 'u1';
+  body.innerHTML = '<div class="field-row"><label class="field">Your child\'s age<select id="vc-age">' +
+    VC_AGES.map(function(a){ return '<option value="' + a.id + '"' + (a.id === cur ? ' selected' : '') + '>' + a.label + '</option>'; }).join('') +
+    '</select></label></div><div id="vc-out" aria-live="polite"></div>' +
+    '<p style="margin:14px 0 6px"><strong>Recommended checkups each year</strong></p><div class="chart" id="vc-rec"></div>' +
+    '<p style="margin:14px 0 6px"><strong>Children who had a visit in the past 12 months, 2025</strong></p><div class="chart" id="vc-act"></div>' +
+    '<div class="legend"><span><i style="background:#2F7E98"></i>Well-child checkup</span><span><i style="background:#B9D7E2"></i>Doctor visit for any reason</span></div>' +
+    '<p class="tool-src">Recommended: the American Academy of Pediatrics Bright Futures schedule (updated February 2025), counting the 12-month checkup in the second year. Actual: CDC\'s National Health Interview Survey, 2025, as reported by parents. Teens report fewer checkups than their parents do. Office-visit counts are from CDC\'s 2019 survey of doctors\' offices and include sick visits.</p>';
+  var sel = $('#vc-age', body);
+  function info(){
+    var a = VC_AGES.filter(function(x){ return x.id === sel.value; })[0];
+    var g = VC_GROUPS.filter(function(x){ return x.id === a.grp; })[0];
+    var html = '<div class="result"><div class="result-sub">' + esc(a.label) + ': recommended</div><div class="result-big">' +
+      a.rec + (a.rec === 1 ? ' checkup' : ' checkups') + ' this year</div><div class="result-sub">' + esc(a.recNote) + '</div></div>';
+    if (g) html += '<p style="margin:0 0 4px">Nationally, <strong>' + g.well + '%</strong> of children ' + esc(g.label.toLowerCase().replace('ages', 'aged')) +
+      ' had a well-child checkup in the past year, and ' + g.any + '% saw a doctor for any reason.</p>';
+    if (a.id === 'u1') html += '<p style="margin:0 0 4px">Babies average about <strong>8 doctor\'s office visits</strong> a year, sick visits included.</p>';
+    else if (g) html += '<p style="margin:0 0 4px">Children 1 to 17 average about <strong>1.5 doctor\'s office visits</strong> a year, sick visits included.</p>';
+    else html += '<p style="margin:0 0 4px">The national survey covers children under 18, so there\'s no figure for this age.</p>';
+    $('#vc-out', body).innerHTML = html;
+    return a;
+  }
+  function recChart(W, on){
+    var x0 = 132, x1 = W - 56, top = 24, rowH = 34, max = 8;
+    function X(v){ return x0 + (x1 - x0) * v / max; }
+    var s = '';
+    for (var v = 0; v <= max; v += 2){
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_AGES.length * rowH) + '" stroke="#E4E8DE"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + '</text>';
+    }
+    VC_AGES.forEach(function(a, i){
+      var y = top + i * rowH + 6, hi = a.id === on.id;
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 15) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#223028' : '#55635A') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(a.label) + '</text>';
+      s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(a.rec) - x0) + '" height="20" rx="6" fill="' + (hi ? '#2F7E98' : '#9CC6D5') + '"/>';
+      s += '<text x="' + (X(a.rec) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + a.rec + '</text>';
+    });
+    return svg(W, top + VC_AGES.length * rowH + 6, s, 'Recommended checkups per year by age: 7 under 1 year, 3 at age 1, 2 at age 2, then 1 a year');
+  }
+  function actChart(W, on){
+    var x0 = 112, x1 = W - 56, top = 24, grpH = 62, min = 80, max = 100;
+    function X(v){ return x0 + (x1 - x0) * (v - min) / (max - min); }
+    var s = '';
+    for (var v = min; v <= max; v += 5){
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_GROUPS.length * grpH) + '" stroke="#E4E8DE"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + '%</text>';
+    }
+    VC_GROUPS.forEach(function(g, i){
+      var y = top + i * grpH + 6, hi = g.id === on.grp;
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 22) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#223028' : '#55635A') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(g.label) + '</text>';
+      s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(g.well) - x0) + '" height="20" rx="6" fill="' + (hi ? '#2F7E98' : '#7FB3C6') + '"/>';
+      s += '<text x="' + (X(g.well) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + g.well + '%</text>';
+      s += '<rect x="' + x0 + '" y="' + (y + 24) + '" width="' + (X(g.any) - x0) + '" height="14" rx="5" fill="#B9D7E2"/>';
+      s += '<text x="' + (X(g.any) + 6) + '" y="' + (y + 35) + '" font-size="11.5" fill="#3F6672">' + g.any + '%</text>';
+    });
+    s += '<text x="' + x0 + '" y="' + (top + VC_GROUPS.length * grpH + 8) + '" font-size="11" fill="#5B6960">Axis starts at 80%.</text>';
+    return svg(W, top + VC_GROUPS.length * grpH + 14, s, 'Share of children with a well-child checkup in the past year in 2025: 97.8% ages 0 to 4, 91.6% ages 5 to 11, 91.4% ages 12 to 17');
+  }
+  function draw(){
+    var a = info();
+    chartInto($('#vc-rec', body), 340, function(W){ return recChart(W, a); });
+    chartInto($('#vc-act', body), 340, function(W){ return actChart(W, a); });
+  }
+  sel.addEventListener('change', draw);
+  draw();
+};
+
 /* ================================================= formula amounts
    HealthyChildren.org (AAP) amounts; see feeding-your-baby. */
 var FORMULA = [
