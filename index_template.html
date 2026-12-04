@@ -234,8 +234,41 @@
   .ins-mcd.yes{background:#E4F2EA;color:#25603F;border-color:#BFDCCB;}
   .ins-body{padding:2px 0 4px;font-size:12.5px;line-height:1.45;color:var(--ink);}
   .ins-body p{margin:4px 0;}
-  .ins-body .lbl{font-weight:600;}
+  .ins-body .lbl{font-weight:600;margin:6px 0 0;}
   .ins-foot{color:var(--ink-soft);}
+  /* One look per insurer: our own color + two-letter mark, not the insurer's logo.
+     Families come from insurerFamily(); Medicaid plans sit on a green chip so they
+     stay easy to spot whatever the insurer. */
+  .ins-chips{display:flex;flex-wrap:wrap;gap:4px 5px;margin:4px 0 2px;flex-basis:100%;order:1;}  /* order: chevron stays beside the badge */
+  .ins-chip{
+    --c:#5E6E64; --t:#EEF1EC;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:2px 8px 2px 2px;
+    border-radius:999px;
+    background:var(--t);
+    border:1px solid color-mix(in srgb, var(--c) 28%, transparent);
+    color:#223028;
+    font-size:12px;line-height:1.3;
+  }
+  .ins-chip .mk{
+    flex:none;display:inline-grid;place-items:center;
+    width:20px;height:20px;border-radius:50%;
+    background:var(--c);color:#fff;
+    font-size:9.5px;font-weight:700;letter-spacing:.02em;
+  }
+  .ins-chip.f-aetna{--c:#6B4FA0;--t:#F1ECF8;}
+  .ins-chip.f-bcbs{--c:#2C5A87;--t:#E7EEF6;}
+  .ins-chip.f-cigna{--c:#1D7471;--t:#E3F2F1;}
+  .ins-chip.f-uhc{--c:#A8406A;--t:#F8E9F0;}
+  .ins-chip.f-humana{--c:#9A5B16;--t:#F7EFE4;}
+  .ins-chip.f-delta{--c:#BF4B2C;--t:#FBEBE5;}
+  .ins-chip.f-gov{--c:#46525E;--t:#ECEFF2;}
+  .ins-chip.mcd{background:#E4F2EA;border-color:#BFDCCB;color:#1F4F34;}
+  .ins-chip.no{background:transparent;border-style:dashed;border-color:var(--line-strong, #C9D2C2);color:var(--ink-soft);}
+  .ins-chip.no .nm{text-decoration:line-through;}
+  .ins-chip.no .mk{background:#9AA59D;}
+  .ins-chip.more{padding:2px 8px;color:var(--ink-soft);background:transparent;border-color:var(--line);}
+  .ins-list{display:flex;flex-wrap:wrap;gap:4px 5px;margin:3px 0 6px;}
   .ins-foot a{color:#2F5C8A;font-weight:600;}
   .vote-wrap summary .you{color:#2F5C8A;font-weight:600;}
 
@@ -1872,6 +1905,49 @@ const MEDICAID_LABELS = {
   'not-accepted': 'No Medicaid',
   unknown: 'Medicaid not stated',
 };
+// Big carriers get a fixed color and mark; everything else gets a neutral chip
+// with its own initials. Order matters: "Medicare Advantage plans from Aetna…"
+// is Medicare first.
+const INSURER_FAMILIES = [
+  {key:'gov',    name:'Medicare',          mark:'MC', re:/^medicare\b/i},
+  {key:'gov',    name:'TRICARE',           mark:'TR', re:/tricare|champus/i},
+  {key:'gov',    name:'ChampVA',           mark:'VA', re:/champva|\bva\b/i},
+  {key:'gov',    name:'Medicaid',          mark:'MD', re:/^medicaid$/i},
+  {key:'delta',  name:'Delta Dental',      mark:'DD', re:/delta dental/i},
+  {key:'aetna',  name:'Aetna',             mark:'AE', re:/aetna/i},
+  {key:'bcbs',   name:'Blue Cross',        mark:'BC', re:/blue cross|bcbs|blue shield|anthem/i},
+  {key:'cigna',  name:'Cigna',             mark:'CI', re:/cigna/i},
+  {key:'uhc',    name:'UnitedHealthcare',  mark:'UH', re:/united ?health|oxford/i},
+  {key:'humana', name:'Humana',            mark:'HU', re:/humana/i},
+];
+function insurerFamily(name){
+  const f = INSURER_FAMILIES.find(f => f.re.test(name));
+  if(f) return f;
+  const words = String(name).replace(/^the\s+/i, '').split(/[\s/(),-]+/).filter(Boolean);
+  const mark = (words.length > 1 ? words[0][0] + words[1][0] : String(words[0] || '?').slice(0, 2)).toUpperCase();
+  return {key:'other', name, mark};
+}
+function insChip(name, kind){
+  const f = insurerFamily(name);
+  const cls = 'ins-chip f-' + f.key + (kind ? ' ' + kind : '');
+  return `<span class="${cls}"><span class="mk" aria-hidden="true">${kind === 'no' ? '✕' : esc(f.mark)}</span><span class="nm">${esc(name)}</span></span>`;
+}
+// The collapsed card shows one chip per big carrier it takes (at most 6).
+function insuranceGlance(ins){
+  const plans = ins.plans || [];
+  const seen = [], chips = [];
+  plans.forEach(p => {
+    const f = insurerFamily(p);
+    if(f.key === 'other' || seen.includes(f.name)) return;
+    seen.push(f.name);
+    chips.push(insChip(f.name));
+  });
+  const shown = chips.slice(0, 6), shownNames = seen.slice(0, 6);
+  const extra = plans.filter(p => !shownNames.includes(insurerFamily(p).name)).length;
+  if(extra) shown.push(`<span class="ins-chip more">+${extra} more</span>`);
+  return shown.length ? `<span class="ins-chips">${shown.join('')}</span>` : '';
+}
+
 function insuranceSearchText(v){
   const ins = v.insurance;
   if(!ins || typeof ins !== 'object') return '';
@@ -1883,18 +1959,18 @@ function insuranceHtml(v){
   const ins = v.insurance;
   if(!ins || typeof ins !== 'object' || !ins.summary) return '';
   const mcd = MEDICAID_LABELS[ins.medicaid] || '';
-  const list = (label, arr) => (Array.isArray(arr) && arr.length)
-    ? `<p><span class="lbl">${label}:</span> ${arr.map(esc).join(', ')}</p>` : '';
+  const list = (label, arr, kind) => (Array.isArray(arr) && arr.length)
+    ? `<p class="lbl">${label}</p><div class="ins-list">${arr.map(n => insChip(n, kind)).join('')}</div>` : '';
   const when = formatCheckedDate(ins.checked);
   const src = /^https?:\/\//i.test(ins.source || '')
     ? `<a href="${esc(ins.source)}" target="_blank" rel="noopener">${esc(ins.source_label || 'source')}</a>` : esc(ins.source_label || '');
   const open = openIns.has(v.id);
   return `<details class="ins-wrap"${open ? ' open' : ''}>
-      <summary><b>Insurance:</b> <span class="sum">${esc(ins.summary)}</span>${mcd ? ` <span class="ins-mcd${ins.medicaid === 'listed' ? ' yes' : ''}">${esc(mcd)}</span>` : ''}</summary>
+      <summary><b>Insurance:</b> <span class="sum">${esc(ins.summary)}</span>${mcd ? ` <span class="ins-mcd${ins.medicaid === 'listed' ? ' yes' : ''}">${esc(mcd)}</span>` : ''}${insuranceGlance(ins)}</summary>
       <div class="ins-body">
         ${list('Says it accepts', ins.plans)}
-        ${list('Illinois Medicaid plans listed', ins.medicaid_plans)}
-        ${list('Says it does not accept', ins.not_accepted)}
+        ${list('Illinois Medicaid plans listed', ins.medicaid_plans, 'mcd')}
+        ${list('Says it does not accept', ins.not_accepted, 'no')}
         ${ins.note ? `<p>${esc(ins.note)}</p>` : ''}
         <p class="ins-foot">From ${src}${when ? `, checked ${esc(when)}` : ''}. Coverage depends on your exact plan, so call the office and your insurer to confirm before you go.</p>
       </div>
