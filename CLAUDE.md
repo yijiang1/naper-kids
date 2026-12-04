@@ -334,11 +334,11 @@ and run `node --check` on it. (The first commit shipped with a missing
   chips, rain hint, the places footer) are hidden in care mode via
   `body.mode-care`, `.care-only` ones (911 banner, care footer) show only
   there; tags use `CARE_TAG_LABELS` instead of `TAG_LABELS` (`tagLabels()`);
-  cards get a Call button (`telHref()`), insurance and "Checked <date>"
-  lines, a star rating with the review count that links to the place's Google
+  cards get a Call button (`telHref()`), an "Insurance" fold-out
+  (`insuranceHtml()`, see below) and a "Checked <date>" line, a star rating with the review count that links to the place's Google
   page when it has a `place_id` (`ratingHtml()`; the count is shown for care
-  only for now — ROADMAP 2.3 would extend it to places), and no "Best age?" votes; search also matches `insurance` and the tag
-  labels in care mode only. Care entries have different required fields than
+  only for now — ROADMAP 2.3 would extend it to places), and no "Best age?" votes; search also matches the insurance summary and plan names
+  (`insuranceSearchText()`) and the tag labels in care mode only. Care entries have different required fields than
   venues (`phone`, `website`, `checked` required; no `cost`/`age` needed) —
   `check_data.py`'s `check_care()` enforces them, a fixed category list
   (`Hospitals & ER`, `Urgent Care`, `Pediatric Dentists`), the tag vocabulary
@@ -349,6 +349,15 @@ and run `node --check` on it. (The first commit shipped with a missing
   **Medical data rules:** every fact comes from the provider's own site and
   `checked` is the day it was read; leave a field out rather than guess
   (insurance in particular — only set where a page said something concrete).
+  **Insurance** is an object, not text: `summary`, `medicaid` (`listed` /
+  `none-listed` / `not-accepted` / `unknown`, kept in step between
+  `check_data.py`'s `INSURANCE_MEDICAID` and the template's `MEDICAID_LABELS`),
+  optional `plans`, `medicaid_plans` (Illinois Medicaid / HealthChoice
+  Illinois plans the page names), `not_accepted` and `note`, plus `source`
+  (the provider's or its health system's own page), `source_label` and its
+  own `checked` date. A provider that publishes no list still gets an object
+  that says so (`medicaid: "unknown"`). It's hand-curated: the updater never
+  touches it, and `test_update_venues.py` asserts that.
   Directories were wrong on first contact (Small Smiles' address, Tic Tac
   Tooth's phone), so use them only to find leads. The page carries a "call
   911" banner and a not-medical-advice footer in care mode; keep both.

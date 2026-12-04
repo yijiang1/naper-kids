@@ -3628,6 +3628,14 @@
       "rating": 3.7,
       "rating_count": 1008,
       "hours": "ER open 24/7",
+      "insurance": {
+        "summary": "List not readable here; call to check your plan",
+        "medicaid": "unknown",
+        "note": "Endeavor Health posts a separate accepted-insurance PDF for Edward Hospital on this page, and says hospital and doctor lists differ and can change without notice. We couldn't open the PDF, so no plans are shown.",
+        "source": "https://www.endeavorhealth.org/patients-visitors/billing-insurance/insurance",
+        "source_label": "Endeavor Health's insurance page",
+        "checked": "2026-12-04"
+      },
       "note": "Naperville's own hospital. Approved by the state for pediatric emergencies (EDAP), with child-sized equipment, and one of only 11 Pediatric Critical Care Centers in Illinois. Also has an inpatient pediatric unit and a NICU.",
       "tags": [
         "open-24-7",
@@ -3648,6 +3656,34 @@
       "rating": 3.4,
       "rating_count": 14,
       "hours": "Pediatric ER about 9 AM–1 AM (shorter on weekends/holidays — call to confirm); main ER open 24/7",
+      "insurance": {
+        "summary": "Most big carriers, plus Medicare, Medicaid and some HealthChoice Illinois plans",
+        "plans": [
+          "Aetna",
+          "Blue Cross Blue Shield (HMO, PPO, Blue Choice)",
+          "Cigna",
+          "UnitedHealthcare",
+          "Coventry/First Health",
+          "HFN",
+          "Imagine Health",
+          "The Alliance",
+          "Blue Cross Blue Shield marketplace plans (Blue Choice Preferred PPO, Blue Precision HMO)",
+          "Medicare",
+          "Medicaid",
+          "TRICARE/CHAMPUS",
+          "VA Community Care Network"
+        ],
+        "medicaid": "listed",
+        "medicaid_plans": [
+          "Blue Cross Blue Shield",
+          "CountyCare",
+          "Molina Healthcare"
+        ],
+        "note": "Aetna Better Health, Meridian and YouthCare aren't on its HealthChoice Illinois list. MultiPlan/PHCS and Beechstreet go out of network on Jan 1, 2027. Some UnitedHealthcare HMO plans need a referral.",
+        "source": "https://www.nm.org/patients-and-visitors/billing-and-insurance/insurance-information/accepted-insurance-plans/central-dupage-hospital",
+        "source_label": "Northwestern Medicine's Central DuPage plan list",
+        "checked": "2026-12-04"
+      },
       "note": "A separate children's ER staffed by board-certified pediatric emergency physicians from Lurie Children's, with child life specialists, child-sized equipment and a state pediatric-emergency designation. Level II trauma center. When the pediatric ER is closed, kids are seen in the main ER.",
       "tags": [
         "open-24-7",
@@ -3668,6 +3704,41 @@
       "rating": 3.4,
       "rating_count": 686,
       "hours": "ER open 24/7",
+      "insurance": {
+        "summary": "Most big carriers, marketplace plans and most HealthChoice Illinois plans",
+        "plans": [
+          "Aetna",
+          "Blue Cross Blue Shield of Illinois (PPO, Blue Advantage HMO, BlueCare Direct HMO, Blue Choice Options Tier 1)",
+          "Cigna",
+          "Humana",
+          "UnitedHealthcare",
+          "Ambetter of Illinois",
+          "Oscar",
+          "Molina Marketplace",
+          "Meritain Health",
+          "MultiPlan/PHCS",
+          "First Health",
+          "HealthLink",
+          "HFN",
+          "TRICARE",
+          "Medicare Advantage plans from Aetna, Blue Cross, Devoted, Humana, UnitedHealthcare, WellCare and Zing"
+        ],
+        "medicaid": "listed",
+        "medicaid_plans": [
+          "Aetna Better Health",
+          "Blue Cross Community Health Plan",
+          "CountyCare",
+          "Meridian",
+          "Molina Healthcare"
+        ],
+        "not_accepted": [
+          "YouthCare (Advocate takes it at other hospitals, but Good Samaritan isn't listed)"
+        ],
+        "note": "Advocate's list varies by hospital; these are the plans it marks for Good Samaritan.",
+        "source": "https://www.advocatehealth.com/about-us/insurance-accepted",
+        "source_label": "Advocate's insurance-accepted page",
+        "checked": "2026-12-04"
+      },
       "note": "Approved by the state of Illinois to treat pediatric injuries and illnesses (EDAP). The phone number is Advocate's 800-3-ADVOCATE line; in an emergency call 911.",
       "tags": [
         "open-24-7",
@@ -3688,6 +3759,40 @@
       "rating": 2.9,
       "rating_count": 148,
       "hours": "ER open 24/7",
+      "insurance": {
+        "summary": "Most commercial plans and all six HealthChoice Illinois plans; no marketplace plans",
+        "plans": [
+          "Aetna",
+          "Blue Cross Blue Shield (PPO, Blue Advantage HMO, HMO Illinois, Blue Precision HMO, Blue Choice Options Tier 2)",
+          "Cigna",
+          "Humana",
+          "UnitedHealthcare",
+          "Coventry",
+          "First Health",
+          "HealthLink",
+          "HFN",
+          "Imagine Health",
+          "MultiPlan/PHCS",
+          "The Alliance"
+        ],
+        "medicaid": "listed",
+        "medicaid_plans": [
+          "Aetna Better Health",
+          "Blue Cross Community Family Health Plan",
+          "CountyCare",
+          "Meridian",
+          "Molina Healthcare",
+          "YouthCare"
+        ],
+        "not_accepted": [
+          "All marketplace (exchange) plans for 2026/2027",
+          "Blue Cross Choice PPO"
+        ],
+        "note": "Several HMO plans need a referral from your child's primary doctor. Lurie also says it keeps serving every child on Medicaid.",
+        "source": "https://luriechildrens.org/en/patients-visitors/billing-financial-assistance/insurance/commercial-plans-we-accept",
+        "source_label": "Lurie Children's insurance pages",
+        "checked": "2026-12-04"
+      },
       "note": "Chicago's dedicated children's hospital: a state-designated Level 1 pediatric trauma center, staffed around the clock by board-certified pediatric emergency specialists. A long drive from Naperville.",
       "tags": [
         "open-24-7",
@@ -3709,7 +3814,42 @@
       "rating_count": 1299,
       "hours": "Mon–Sat 10 AM–10 PM, Sun 8 AM–10 PM (final registration 20 min before close)",
       "age": "0–26",
-      "insurance": "Most major plans (no list posted); self-pay available",
+      "insurance": {
+        "summary": "Most big carriers plus All Kids, CountyCare and Aetna Better Health; self-pay available",
+        "plans": [
+          "Aetna",
+          "Blue Cross Blue Shield of Illinois PPO/Blue Choice",
+          "Cigna",
+          "Humana",
+          "UnitedHealthcare (not Community Plan)",
+          "Oxford",
+          "Kaiser",
+          "MultiPlan",
+          "PHCS",
+          "TRICARE",
+          "ChampVA",
+          "US Family Health Plan",
+          "Hooray Health",
+          "Point Comfort Underwriters",
+          "Sana Benefits"
+        ],
+        "medicaid": "listed",
+        "medicaid_plans": [
+          "Illinois All Kids Medicaid",
+          "CountyCare",
+          "Aetna Better Health"
+        ],
+        "not_accepted": [
+          "Blue Cross Community Health Plan",
+          "Blue Cross Blue Shield of Illinois HMO",
+          "Meridian",
+          "Molina Healthcare"
+        ],
+        "note": "PM's Illinois page says its Naperville office stopped taking the four plans above (no date given). Plans it's out of network with can pay its self-pay rates.",
+        "source": "https://pmpediatriccare.com/insurance-information/",
+        "source_label": "PM Pediatric Care's urgent care insurance page (Illinois)",
+        "checked": "2026-12-04"
+      },
       "note": "Walk-ins welcome, no appointment needed; online check-in holds your place in line but not a set time. On-site X-rays, stitches, splinting, strep/flu tests, nebulizer treatments and concussion checks, with anxiety-reducing techniques for procedures. In the Naperville Crossings shopping center.",
       "tags": [
         "walk-in",
@@ -3730,7 +3870,23 @@
       "website": "https://www.afcurgentcare.com/naperville/patient-services/childrens-urgent-care/",
       "rating": 4.5,
       "rating_count": 343,
-      "insurance": "Most major plans; self-pay options",
+      "insurance": {
+        "summary": "Seven carriers including Medicare; self-pay available",
+        "plans": [
+          "Aetna",
+          "Anthem Blue Cross Blue Shield",
+          "Blue Cross Blue Shield of Illinois",
+          "Cigna",
+          "Humana",
+          "Medicare",
+          "UnitedHealthcare"
+        ],
+        "medicaid": "none-listed",
+        "note": "The page names no Medicaid or HealthChoice Illinois plans and says to call for up-to-date information.",
+        "source": "https://www.afcurgentcare.com/naperville/patient-services/accepted-insurance/",
+        "source_label": "AFC Naperville's accepted-insurance page",
+        "checked": "2026-12-04"
+      },
       "note": "General urgent care that sees children of all ages; walk-ins welcome. Its page says infants under 2 months with a fever should go to an ER. The page doesn't say the staff are pediatric specialists.",
       "tags": [
         "walk-in"
@@ -3750,7 +3906,17 @@
       "rating": 4.7,
       "rating_count": 273,
       "hours": "Mon 9–5, Tue–Wed 10–6, Thu 8–4; Fri–Sat by appointment only",
-      "insurance": "In-network with Delta Dental Premier; other plans handled out-of-network",
+      "insurance": {
+        "summary": "In network only with Delta Dental Premier; doesn't take Medicaid",
+        "plans": [
+          "Delta Dental Premier (in network)"
+        ],
+        "medicaid": "not-accepted",
+        "note": "Out of network with all other private dental plans, but the office files PPO claims for you and gives estimates. It says it doesn't take Medicaid, Medicare or other government plans. CareCredit financing for families without insurance.",
+        "source": "https://www.tictactooth.com/insurance-and-financing.html",
+        "source_label": "Tic Tac Tooth's insurance page",
+        "checked": "2026-12-04"
+      },
       "note": "Infants through college age. Same-day emergency appointments, nitrous oxide, special-needs dentistry, injection-free anesthetic and silver diamine fluoride for early cavities. Online scheduling and digital new-patient forms.",
       "tags": [
         "sedation",
@@ -3774,7 +3940,38 @@
       "rating_count": 188,
       "hours": "Mon, Wed, Thu 8–4; Tue 9–5; Fri 8–2; Sat 8–2 (one Saturday a month)",
       "age": "0–13 (plus patients with special needs)",
-      "insurance": "Accepts dental insurance (plans not listed — call)",
+      "insurance": {
+        "summary": "In network with about 20 dental plans",
+        "plans": [
+          "Aetna",
+          "Aflac",
+          "Ameritas",
+          "Blue Cross Blue Shield",
+          "Careington",
+          "Central States Health and Welfare Fund",
+          "Cigna",
+          "Delta Dental",
+          "Dental Network of America",
+          "DentaQuest",
+          "GEHA Connection Dental",
+          "Guardian",
+          "HealthPartners",
+          "Humana",
+          "Liberty Dental Plan",
+          "Meritain Health",
+          "MetLife",
+          "Mutual of Omaha",
+          "Physicians Mutual",
+          "Principal",
+          "Renaissance",
+          "UnitedHealthcare"
+        ],
+        "medicaid": "none-listed",
+        "note": "DentaQuest and Liberty are on its list but the page doesn't say whether that includes their Medicaid or All Kids plans, so ask. The page has a longer full list we didn't open. Also takes the VantageOne savings plan.",
+        "source": "https://innovativepediatricdentistry.com/insurance",
+        "source_label": "Innovative Pediatric Dentistry's insurance page",
+        "checked": "2026-12-04"
+      },
       "note": "Downtown Naperville. Nitrous oxide and general anesthesia available, special-needs dental care, orthodontics and frenectomy. Online appointment booking.",
       "tags": [
         "sedation",
@@ -3795,6 +3992,14 @@
       "website": "https://www.smallsmiles.org",
       "rating": 4.8,
       "rating_count": 133,
+      "insurance": {
+        "summary": "\"Most major\" plans; no list posted, so call",
+        "medicaid": "unknown",
+        "note": "Its financial page says it accepts most major credit cards and insurance plans and will file dental claims for you. No plan names, and nothing about Medicaid or All Kids.",
+        "source": "https://www.smallsmiles.org/financial-information",
+        "source_label": "Small Smiles' financial information page",
+        "checked": "2026-12-04"
+      },
       "note": "Infants, children, teens and children with special needs. Sports dentistry, laser soft-tissue therapy, limited orthodontics and pediatric dental emergency care. Appointment request form on the site; hours and insurance aren't listed there, so call.",
       "tags": [
         "special-needs",
@@ -3814,6 +4019,14 @@
       "website": "https://www.endeavorhealth.org/providers/cory-grathwol",
       "rating": 4.9,
       "rating_count": 393,
+      "insurance": {
+        "summary": "No list published; call the office",
+        "medicaid": "unknown",
+        "note": "We couldn't find a practice website, and the dentist's Endeavor Health profile only says to check coverage with your insurer.",
+        "source": "https://www.endeavorhealth.org/providers/cory-grathwol",
+        "source_label": "the dentist's Endeavor Health profile",
+        "checked": "2026-12-04"
+      },
       "note": "Pediatric dentistry and orthodontics, with a second office in Lake Zurich. No practice website turned up, so this comes from the dentist's Endeavor Health listing (an independent practice, not an Endeavor employee). Call for hours, insurance and new-patient status.",
       "checked": "2026-10-02"
     }

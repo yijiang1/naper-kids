@@ -193,8 +193,8 @@
 
   /* "Best age?" voting and the kids menu are tucked behind disclosures so they
      don't add a wall of buttons/text to every card. */
-  .vote-wrap, .menu-wrap{margin-top:8px;}
-  .vote-wrap summary, .menu-wrap summary{
+  .vote-wrap, .menu-wrap, .ins-wrap{margin-top:8px;}
+  .vote-wrap summary, .menu-wrap summary, .ins-wrap summary{
     list-style:none;
     cursor:pointer;
     display:flex;
@@ -204,8 +204,8 @@
     font-size:12.5px;
     color:var(--ink-soft);
   }
-  .vote-wrap summary::-webkit-details-marker, .menu-wrap summary::-webkit-details-marker{display:none;}
-  .vote-wrap summary::after, .menu-wrap summary::after{
+  .vote-wrap summary::-webkit-details-marker, .menu-wrap summary::-webkit-details-marker, .ins-wrap summary::-webkit-details-marker{display:none;}
+  .vote-wrap summary::after, .menu-wrap summary::after, .ins-wrap summary::after{
     content:'';
     width:6px;height:6px;
     border-right:1.5px solid currentColor;
@@ -213,7 +213,30 @@
     transform:rotate(45deg) translateY(-2px);
     transition:transform .15s ease;
   }
-  .vote-wrap[open] summary::after, .menu-wrap[open] summary::after{transform:rotate(-135deg) translate(-1px,-1px);}
+  .vote-wrap[open] summary::after, .menu-wrap[open] summary::after, .ins-wrap[open] summary::after{transform:rotate(-135deg) translate(-1px,-1px);}
+
+  /* Kids' care: which insurance the provider says it takes, from its own page. */
+  .ins-wrap{border-top:1px dashed var(--line);padding-top:2px;}
+  .ins-wrap summary{color:var(--ink);font-size:13px;flex-wrap:wrap;row-gap:2px;}
+  .ins-wrap summary b{font-weight:600;}
+  .ins-wrap summary .sum{color:var(--ink-soft);}
+  .ins-mcd{
+    display:inline-block;
+    padding:1px 7px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:600;
+    white-space:nowrap;
+    background:var(--bg);
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+  }
+  .ins-mcd.yes{background:#E4F2EA;color:#25603F;border-color:#BFDCCB;}
+  .ins-body{padding:2px 0 4px;font-size:12.5px;line-height:1.45;color:var(--ink);}
+  .ins-body p{margin:4px 0;}
+  .ins-body .lbl{font-weight:600;}
+  .ins-foot{color:var(--ink-soft);}
+  .ins-foot a{color:#2F5C8A;font-weight:600;}
   .vote-wrap summary .you{color:#2F5C8A;font-weight:600;}
 
   /* Kids menu: the restaurant's own menu, as sections of "name … price" rows. */
@@ -957,7 +980,7 @@
     .card-actions .act{min-height:44px;font-size:14px;}
     /* The 44px summary supplies its own breathing room, so pull it into the card's bottom padding. */
     .vote-wrap{margin:0 0 -8px;}
-    .vote-wrap summary, .menu-wrap summary{min-height:44px;}
+    .vote-wrap summary, .menu-wrap summary, .ins-wrap summary{min-height:44px;}
     .menu-foot a{display:inline-block;padding:13px 0;}  /* 12.5px text + 26px = a 44px target */
     .vote-btn, .sound-btn{min-height:44px;}
     .leaflet-container .leaflet-bar a,
@@ -1067,7 +1090,7 @@ __SITE_HEADER__
 
 <footer class="site-footer">
   <div class="site-wrap">
-  <p class="care-only">Hospital, urgent care and dentist details were copied by hand from each provider's own website on the date shown on its card. Hours, insurance and new-patient status change often, and the local hospitals' pediatric ERs keep different hours from their main ERs — call before you go, and call 911 in an emergency. Star ratings and review counts come from Google and are refreshed weekly; they're one family-to-family signal, not a measure of medical quality. "Pediatric ER" here means the hospital says it is state-approved or designated for children's emergencies; this page isn't a medical referral or a ranking.</p>
+  <p class="care-only">Hospital, urgent care and dentist details were copied by hand from each provider's own website on the date shown on its card. Hours, insurance and new-patient status change often, and the local hospitals' pediatric ERs keep different hours from their main ERs — call before you go, and call 911 in an emergency. Insurance lists show what each provider's own website (or its health system's) says it accepts, on the date shown under each one. Whether you're covered depends on your specific plan, not just the insurance company, so check with the office and your insurer. Star ratings and review counts come from Google and are refreshed weekly; they're one family-to-family signal, not a measure of medical quality. "Pediatric ER" here means the hospital says it is state-approved or designated for children's emergencies; this page isn't a medical referral or a ranking.</p>
   <p class="places-only">Data pulled from Google Places; admission prices, suggested ages, and kids' menus researched and kept up by hand — the age tag is a rough guide based on what's there, not an official rating. Each kids' menu is copied from the restaurant's own site on the date shown, so menus and prices may have changed since.</p>
   <p>Favorites and "Best age?" votes are saved in this browser only, so they won't show up for anyone opening the page elsewhere.<span class="places-only" id="soundNote"> "Music volume" ratings are anonymous, one per browser per place, and shared with other visitors; they're opinions, and a place can sound different at lunch and at Friday dinner.</span></p>
   <p>Hours, openings, and prices change — worth a quick check before you go.<span id="dataDate"></span></p>
@@ -1192,6 +1215,7 @@ let currentView = 'list';  // phones only: 'list' or 'map'
 let listScrollY = 0;       // where the list was scrolled to when we left it for the map
 const openVotes = new Set(); // venue ids whose "Best age?" row is expanded (survives re-renders)
 const openMenus = new Set(); // venue ids whose kids menu is expanded (same idea)
+const openIns = new Set();   // care ids whose insurance details are expanded (same idea)
 const FOCUS_ZOOM = 14;     // how far the map zooms in on a venue picked from the list
 
 // Same breakpoint as the CSS: at or below it we're in the one-column phone layout.
@@ -1824,7 +1848,7 @@ function menuItems(v){
 
 function baseSearchText(v){
   // Care entries are also searchable by insurance ("delta") and service ("sedation").
-  const extra = inCare() ? [v.insurance, (v.tags || []).map(t => CARE_TAG_LABELS[t] || t).join(' ')] : [];
+  const extra = inCare() ? [insuranceSearchText(v), (v.tags || []).map(t => CARE_TAG_LABELS[t] || t).join(' ')] : [];
   if(v.sensory_support && v.sensory_support.note) extra.push(v.sensory_support.note);
   return [v.name, v.note, v.category, v.address].concat(extra).join(' ').toLowerCase();
 }
@@ -1838,6 +1862,43 @@ function menuSearchText(v){
 // menu then, so it's obvious why the place matched.
 function matchedOnlyByMenu(v, q){
   return !!q && !baseSearchText(v).includes(q) && menuSearchText(v).includes(q);
+}
+
+// Insurance (Kids' care only): what the provider's own page says it accepts.
+// Keep the medicaid values in sync with check_data.py's INSURANCE_MEDICAID.
+const MEDICAID_LABELS = {
+  listed: 'Lists IL Medicaid plans',
+  'none-listed': 'No Medicaid plans listed',
+  'not-accepted': 'No Medicaid',
+  unknown: 'Medicaid not stated',
+};
+function insuranceSearchText(v){
+  const ins = v.insurance;
+  if(!ins || typeof ins !== 'object') return '';
+  const words = [ins.summary].concat(ins.plans || [], ins.medicaid_plans || []);
+  if(ins.medicaid === 'listed') words.push('medicaid all kids healthchoice');
+  return words.join(' ');
+}
+function insuranceHtml(v){
+  const ins = v.insurance;
+  if(!ins || typeof ins !== 'object' || !ins.summary) return '';
+  const mcd = MEDICAID_LABELS[ins.medicaid] || '';
+  const list = (label, arr) => (Array.isArray(arr) && arr.length)
+    ? `<p><span class="lbl">${label}:</span> ${arr.map(esc).join(', ')}</p>` : '';
+  const when = formatCheckedDate(ins.checked);
+  const src = /^https?:\/\//i.test(ins.source || '')
+    ? `<a href="${esc(ins.source)}" target="_blank" rel="noopener">${esc(ins.source_label || 'source')}</a>` : esc(ins.source_label || '');
+  const open = openIns.has(v.id);
+  return `<details class="ins-wrap"${open ? ' open' : ''}>
+      <summary><b>Insurance:</b> <span class="sum">${esc(ins.summary)}</span>${mcd ? ` <span class="ins-mcd${ins.medicaid === 'listed' ? ' yes' : ''}">${esc(mcd)}</span>` : ''}</summary>
+      <div class="ins-body">
+        ${list('Says it accepts', ins.plans)}
+        ${list('Illinois Medicaid plans listed', ins.medicaid_plans)}
+        ${list('Says it does not accept', ins.not_accepted)}
+        ${ins.note ? `<p>${esc(ins.note)}</p>` : ''}
+        <p class="ins-foot">From ${src}${when ? `, checked ${esc(when)}` : ''}. Coverage depends on your exact plan, so call the office and your insurer to confirm before you go.</p>
+      </div>
+    </details>`;
 }
 
 function menuHtml(v, forceOpen){
@@ -1926,13 +1987,13 @@ function buildCard(v, inPopup){
     ${tagsHtml(v)}
     ${sensoryHtml(v)}
     ${v.note ? `<p class="card-note">${esc(v.note)}</p>` : ''}
+    ${inCare() ? insuranceHtml(v) : ''}
     <div class="card-meta">
       ${dist ? `<span class="card-dist">${dist}</span>` : ''}
       <span>${esc(v.address)}</span>
       ${v.hours ? `<span>${esc(v.hours)}</span>` : ''}
       ${v.cost && !isFree(v) ? `<span>${esc(costDetail(v))}</span>` : ''}
       ${ageDetail(v) ? `<span>${esc(ageDetail(v))}</span>` : ''}
-      ${v.insurance ? `<span>Insurance: ${esc(v.insurance)}</span>` : ''}
       ${inCare() && v.phone ? `<span>${esc(v.phone)}</span>` : ''}
       ${inCare() && formatCheckedDate(v.checked) ? `<span>Checked ${esc(formatCheckedDate(v.checked))}</span>` : ''}
     </div>
@@ -1969,7 +2030,7 @@ function buildCard(v, inPopup){
   };
   // Links and the vote/menu disclosures are their own targets: they must not
   // also trigger the card's click (which used to flip the phone to the map view).
-  card.querySelectorAll('.card-actions a, .card-rating a, .vote-wrap, .menu-wrap').forEach(el => {
+  card.querySelectorAll('.card-actions a, .card-rating a, .vote-wrap, .menu-wrap, .ins-wrap').forEach(el => {
     el.addEventListener('click', e => e.stopPropagation());
   });
   const menuWrap = card.querySelector('.menu-wrap');
@@ -1979,6 +2040,14 @@ function buildCard(v, inPopup){
       const was = openMenus.has(v.id);
       if(menuWrap.open) openMenus.add(v.id); else openMenus.delete(v.id);
       if(inPopup && was !== menuWrap.open) keepPopupInView();
+    });
+  }
+  const insWrap = card.querySelector('.ins-wrap');
+  if(insWrap){
+    insWrap.addEventListener('toggle', () => {
+      const was = openIns.has(v.id);
+      if(insWrap.open) openIns.add(v.id); else openIns.delete(v.id);
+      if(inPopup && was !== insWrap.open) keepPopupInView();
     });
   }
   const voteWrap = card.querySelector('.vote-wrap');

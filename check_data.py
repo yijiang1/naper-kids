@@ -53,6 +53,12 @@ MENU_SECTION_KEYS = {"title", "note", "items"}
 MENU_ITEM_KEYS = {"name", "desc", "price"}
 URL_RE = re.compile(r"^https?://\S+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# A care entry's "insurance": what the provider's own page says it accepts.
+# Keep INSURANCE_MEDICAID in sync with MEDICAID_LABELS in index_template.html.
+INSURANCE_REQUIRED = ("summary", "medicaid", "source", "source_label", "checked")
+INSURANCE_LISTS = ("plans", "medicaid_plans", "not_accepted")
+INSURANCE_KEYS = set(INSURANCE_REQUIRED) | set(INSURANCE_LISTS) | {"note"}
+INSURANCE_MEDICAID = {"listed", "none-listed", "not-accepted", "unknown"}
 
 
 def describe(v):
@@ -213,6 +219,32 @@ def check_id_and_coords(v, center, seen_ids, errors):
                 describe(v), dist_km, MAX_DISTANCE_KM))
 
 
+def check_insurance(who, ins, errors):
+    """The "insurance" object on a care entry: source link, date, Medicaid flag."""
+    if not isinstance(ins, dict):
+        errors.append("{}: insurance must be an object (summary, medicaid, source, ...), got {!r}".format(who, ins))
+        return
+    for key in INSURANCE_REQUIRED:
+        if not (isinstance(ins.get(key), str) and ins[key].strip()):
+            errors.append("{}: insurance.{} is required text".format(who, key))
+    for key in sorted(set(ins) - INSURANCE_KEYS):
+        errors.append("{}: insurance has unknown key {!r}".format(who, key))
+    if ins.get("medicaid") and ins["medicaid"] not in INSURANCE_MEDICAID:
+        errors.append("{}: insurance.medicaid {!r} is not one of {}".format(who, ins["medicaid"], sorted(INSURANCE_MEDICAID)))
+    if isinstance(ins.get("source"), str) and not URL_RE.match(ins["source"]):
+        errors.append("{}: insurance.source must be an http(s) link, got {!r}".format(who, ins["source"]))
+    if isinstance(ins.get("checked"), str) and not DATE_RE.match(ins["checked"]):
+        errors.append("{}: insurance.checked must be a YYYY-MM-DD date, got {!r}".format(who, ins["checked"]))
+    for key in INSURANCE_LISTS:
+        if key in ins and not (isinstance(ins[key], list) and ins[key]
+                               and all(isinstance(x, str) and x.strip() for x in ins[key])):
+            errors.append("{}: insurance.{} must be a non-empty list of names if present".format(who, key))
+    if "note" in ins and not (isinstance(ins["note"], str) and ins["note"].strip()):
+        errors.append("{}: insurance.note must be non-empty text if present".format(who))
+    if ins.get("medicaid") == "listed" and not ins.get("medicaid_plans"):
+        errors.append("{}: insurance.medicaid is 'listed' but medicaid_plans is empty".format(who))
+
+
 def check_care(v, center, seen_ids, errors):
     who = describe(v)
     for field in CARE_REQUIRED_FIELDS:
@@ -232,9 +264,11 @@ def check_care(v, center, seen_ids, errors):
     checked = v.get("checked")
     if checked and not (isinstance(checked, str) and DATE_RE.match(checked)):
         errors.append("{}: checked must be a YYYY-MM-DD date, got {!r}".format(who, checked))
-    for key in ("hours", "age", "insurance"):
+    for key in ("hours", "age"):
         if key in v and not (isinstance(v[key], str) and v[key].strip()):
             errors.append("{}: {} must be non-empty text if present".format(who, key))
+    if "insurance" in v:
+        check_insurance(who, v["insurance"], errors)
     tags = v.get("tags")
     if tags is not None:
         if not isinstance(tags, list):

@@ -50,9 +50,26 @@ it here; when one is ruled out, add it with the evidence.
   dentist is an independent practitioner, not an Endeavor employee.
 - Edward Hospital's pediatric ER hours: pages only say the ER is open 24/7;
   no separate pediatric-ER hours were published.
-- No page lists specific insurance plans for the hospitals or PM Pediatric
-  (PM Pediatric: "most major insurance plans"). `insurance` is therefore only
-  set where a page said something concrete.
+- Insurance: superseded by the 2026-12-04 pass below.
+
+## Insurance (checked 2026-12-04)
+
+Every care entry now has an `insurance` object taken from the provider's own
+page, or its health system's accepted-plans page. Coverage depends on the
+exact plan, so the card always says to call.
+
+| Entry | Source | Notes |
+|---|---|---|
+| Edward Hospital | Endeavor Health insurance page | Plan lists are per-hospital PDFs linked from that page. The fetch tool was refused (robots.txt), so no plans are shown. Next step: open Edward's PDF in a normal browser and copy it. |
+| NM Central DuPage | nm.org Central DuPage accepted-plans page | Full list. Its HealthChoice Illinois section says just "Blue Cross Blue Shield" (probably Blue Cross Community Health Plans; copied as written). MultiPlan/PHCS and Beechstreet out of network 2027-01-01; Unity Preferred Network effective 2026-12-01 (not shown). |
+| Advocate Good Samaritan | advocatehealth.com/about-us/insurance-accepted | One list with hospitals per plan; card shows plans marked for Good Samaritan. YouthCare is not marked for Good Samaritan. A separate noindex "unaccepted Medicaid coverage" page names no plans. |
+| Lurie Children's | Commercial, Medicaid managed care and Exchange pages | No exchange plans for 2026/2027. Blue Cross Choice PPO not contracted. Commercial list trimmed to carrier level on the card. |
+| PM Pediatric | pmpediatriccare.com/insurance-information (Illinois, in-person) | Illinois list includes plans marked "Glenview office only" (left off). A note says Naperville and Mt. Prospect no longer take Blue Cross Community Health, BCBS IL HMO, Meridian and Molina (no date): shown as not accepted. The telemedicine page has a different list; not used. |
+| AFC Naperville | AFC Naperville accepted-insurance page | Seven carriers, no Medicaid named. |
+| Tic Tac Tooth | tictactooth.com insurance-and-financing | Delta Dental Premier only in network; no Medicaid or government plans. |
+| Innovative | innovativepediatricdentistry.com/insurance | ~20 carriers incl. DentaQuest and Liberty, without saying whether Medicaid products count. "See Full List" not opened. |
+| Small Smiles | smallsmiles.org financial-information | "Most major" plans, no names. |
+| G+G | Endeavor provider profile | No list; no practice website found. |
 
 ## Reviews
 
@@ -80,7 +97,6 @@ clinical care.
 | Lurie's planned Downers Grove children's hospital | News article was a 404 when read; check Lurie's own site for status and opening date. |
 | Silver Cross (New Lenox), Edward-Elmhurst Plainfield/Bolingbrook ERs | Southwest-side options. Not read yet. |
 | Other pediatric dentists (e.g. other Naperville/Aurora/Plainfield offices), pediatricians | Not researched — pick providers from a source you trust (your insurer's directory), then verify on the provider's own site. |
-| Insurance | Plans you actually use aren't known to the page. If you care about one (say Delta Dental or BCBS), search for it on the page, and consider checking each dentist's plan list by phone. |
 
 ## How the research was done
 

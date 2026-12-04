@@ -135,8 +135,11 @@ change.
   `name`, `category` (`Hospitals & ER`, `Urgent Care`, or `Pediatric Dentists`),
   `lat`, `lng`, `address`, `phone` as `(630) 555-1234`, `website`, `note`, and
   `checked` (YYYY-MM-DD, the day you read the provider's own site). Optional:
-  `hours`, `age`, `insurance`, and `tags` from a fixed list (see
-  `CARE_TAG_VOCAB` in `check_data.py`). Copy facts from the provider's own
+  `hours`, `age`, `tags` from a fixed list (see
+  `CARE_TAG_VOCAB` in `check_data.py`), and `insurance`: an object with a
+  `summary`, a `medicaid` flag, optional plan lists, the `source` page and
+  its own `checked` date (see `check_insurance()` in `check_data.py` and the
+  examples in `venues.json`). Copy facts from the provider's own
   site, not a directory — see `CARE.md` for what went wrong when we didn't.
 - **Change what gets searched:** edit the `CATEGORIES` dict near the top of
   `update_venues.py` (each entry is a category name → a search phrase).

@@ -156,6 +156,9 @@ def main():
     for cid, c in care.items():
         assert stripped(C[cid]) == c, "care entry {} had hand-curated fields changed".format(cid)
     assert len(data["candidates"]) == 1, "care lookups must never create candidates"
+    assert any(c.get("insurance") for c in care.values()), "test data should carry insurance details"
+    for cid, c in care.items():
+        assert C[cid].get("insurance") == c.get("insurance"), "care entry {} lost its insurance details".format(cid)
     assert "2 of 10 entries had reviews refreshed" in log, log
     assert V["knoch-park"]["rating"] == 4.6 and V["knoch-park"]["place_id"] == "g1"
     assert V["knoch-park"]["address"] == "724 S West St, Naperville, IL 60540", V["knoch-park"]["address"]
