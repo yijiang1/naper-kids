@@ -370,10 +370,10 @@ def render_hub(site, articles):
                '<span class="stage-age">%d articles</span></button></li>' % len(articles))
     for s in site["stages"]:
         n = sum(1 for a in articles if s["id"] in a["meta"]["stages"])
-        out.append('<li><button type="button" class="stage-btn" data-stage="%s" aria-pressed="false" style="--stage:%s">'
+        out.append('<li><button type="button" class="stage-btn" data-stage="%s" data-label="%s" aria-pressed="false" style="--stage:%s">'
                    '<span class="stage-dot" aria-hidden="true">%s</span><span class="stage-name">%s</span>'
                    '<span class="stage-age">%s &middot; %d</span></button></li>'
-                   % (s["id"], s["color"], s["icon"], esc(s["label"]), esc(s["ages"]), n))
+                   % (s["id"], esc(s["label"]), s["color"], s["icon"], esc(s["label"]), esc(s["ages"]), n))
     out.append('</ol>')
     out.append('<p class="strip-h">Topic</p><div class="topics" id="topicList" role="group" aria-label="Filter by topic">')
     out.append('<button type="button" class="topic-btn" data-topic="" aria-pressed="true">All topics</button>')
@@ -402,7 +402,7 @@ def render_hub(site, articles):
     out.append('</section>')
 
     # Tools
-    out.append('<section class="g-wrap tools-strip" aria-labelledby="tools-h"><h2 id="tools-h" class="display">Interactive tools</h2><ul class="tool-grid">')
+    out.append('<section class="g-wrap tools-strip" aria-labelledby="tools-h"><h2 id="tools-h" class="display">Interactive tools</h2><p class="tools-note" id="toolsNote" aria-live="polite" hidden></p><ul class="tool-grid">')
     by_tool = {}
     for a in articles:
         for t in a["tools"]:
@@ -411,9 +411,9 @@ def render_hub(site, articles):
         a = by_tool.get(t["id"])
         if not a:
             continue
-        out.append('<li><a href="%s.html#tool-%s"><span class="tool-icon" aria-hidden="true">%s</span>'
+        out.append('<li data-stages="%s"><a href="%s.html#tool-%s" data-page="%s.html" data-tool="%s"><span class="tool-icon" aria-hidden="true">%s</span>'
                    '<span class="tool-name">%s</span><span class="tool-desc">%s</span></a></li>'
-                   % (a["slug"], t["id"], t["icon"], esc(t["label"]), esc(t["desc"])))
+                   % (esc(" ".join(t.get("stages", []))), a["slug"], t["id"], a["slug"], t["id"], t["icon"], esc(t["label"]), esc(t["desc"])))
     out.append('</ul></section>')
 
     out.append('<section class="g-wrap about-sources" aria-labelledby="about-h"><h2 id="about-h" class="display">How this guide is made</h2>'

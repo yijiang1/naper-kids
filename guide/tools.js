@@ -9,6 +9,8 @@ if (!G) return;
 var T = G.TOOLS, esc = G.esc, $ = G.$, $$ = G.$$;
 var SVGNS = 'http://www.w3.org/2000/svg';
 var DAY = 86400000;
+var URL_STAGE = '';
+try { URL_STAGE = new URLSearchParams(location.search).get('stage') || ''; } catch (e) {}
 
 function pad(n){ return (n < 10 ? '0' : '') + n; }
 function isoDate(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -234,6 +236,8 @@ T['sleep-needs'] = function(el){
     '<div id="sl-out" aria-live="polite"></div><div class="chart" id="sl-chart"></div>' +
     '<p class="tool-src">Hours in 24 hours, from the CDC\'s table based on the American Academy of Sleep Medicine consensus. Hours include naps for babies, toddlers and preschoolers. Babies under 4 months have no official range.</p>';
   var sel = $('#sl-age', body), bed = $('#sl-bed', body);
+  var SL_MAP = { newborn: '2', baby: 'inf', toddler: 'tod', preschool: 'pre', school: 'sch', teen: 'teen' };
+  if (SL_MAP[URL_STAGE]) sel.value = SL_MAP[URL_STAGE];
   function draw(){
     var r = SLEEP.filter(function(x){ return x.id === sel.value; })[0];
     var out = $('#sl-out', body);
@@ -303,6 +307,8 @@ T['car-seat'] = function(el){
     '<div class="stage-cards" id="cs-cards"></div><div id="cs-out-box" aria-live="polite"></div>' +
     '<p class="tool-src">Based on NHTSA and American Academy of Pediatrics advice and the Illinois Child Passenger Protection Act. Always follow your seat\'s manual and labels. A certified technician can check your install for free.</p>';
   var ins = ['#cs-y', '#cs-m', '#cs-w', '#cs-h', '#cs-out'].map(function(s){ return $(s, body); });
+  var CS_MAP = { newborn: [0, 1], baby: [0, 6], toddler: [2, 0], preschool: [4, 0], school: [8, 0], teen: [13, 0] };
+  if (CS_MAP[URL_STAGE]){ ins[0].value = CS_MAP[URL_STAGE][0]; ins[1].value = CS_MAP[URL_STAGE][1]; }
   function draw(){
     var age = (+ins[0].value || 0) + (+ins[1].value || 0) / 12;
     var w = +ins[2].value || null, ht = +ins[3].value || null, outgrown = ins[4].value;
@@ -775,7 +781,8 @@ var MILESTONES = [
 T['milestones'] = function(el){
   var body = G.toolShell(el, 'milestones', 'Milestone checklist', 'Checklist');
   var saved = G.store('naperguide_ms') || {};
-  var cur = saved.age || MILESTONES[0].id;
+  var MS_MAP = { newborn: '2m', baby: '6m', toddler: '18m', preschool: '48m' };
+  var cur = MS_MAP[URL_STAGE] || saved.age || MILESTONES[0].id;
   var checks = saved.checks || {};
   body.innerHTML = '<p style="margin:0 0 8px">Pick an age, then tick what your child does. If your child was born early, ask your pediatrician which age to use.</p>' +
     '<div class="age-scroller" role="group" aria-label="Age">' + MILESTONES.map(function(m){
@@ -1010,11 +1017,13 @@ var SCREENS = [
     aap: 'No set number of hours. Use the 5 Cs and a family media plan, and keep screens out of meals, bedrooms and the hour before bed.',
     sg: '2 hours a day. Delay smartphones and social media as long as possible.' }
 ];
+var SC_MAP = { newborn: [0], baby: [0], toddler: [1, 2], preschool: [2], school: [3], teen: [3] };
 T['screen-plan'] = function(el){
   var body = G.toolShell(el, 'screen-plan', 'Screen time by age: two views', 'Compare');
   body.innerHTML = '<div class="table-wrap"><table class="screen-compare"><thead><tr><th>Age</th><th>American Academy of Pediatrics</th><th>2026 federal advisory</th></tr></thead><tbody>' +
-    SCREENS.map(function(r){
-      return '<tr><th scope="row" style="color:' + r.color + '">' + esc(r.ages) + '</th><td>' + esc(r.aap) + '</td><td>' + esc(r.sg) + '</td></tr>';
+    SCREENS.map(function(r, i){
+      var on = (SC_MAP[URL_STAGE] || []).indexOf(i) >= 0;
+      return '<tr' + (on ? ' class="is-current"' : '') + '><th scope="row" style="color:' + r.color + '">' + esc(r.ages) + '</th><td>' + esc(r.aap) + '</td><td>' + esc(r.sg) + '</td></tr>';
     }).join('') + '</tbody></table></div>' +
     '<p class="tool-src">AAP column: its long-standing advice for young children on HealthyChildren.org and its 2026 policy, which focuses on content and habits rather than hours. Federal column: the May 2026 advisory on screen use from the Surgeon General\'s office. Both say to keep devices out of bedrooms at night and to make a family media plan.</p>';
 };

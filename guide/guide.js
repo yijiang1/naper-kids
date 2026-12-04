@@ -128,6 +128,29 @@ function initHub(){
       $('#hubCount').textContent = (state.stage || state.topic) ? count + (count === 1 ? ' article' : ' articles') : '';
     }
     $('#noResults').hidden = count > 0;
+    renderTools();
+  }
+
+  // Tools follow the age filter: show only the ones for that age, and link
+  // with ?stage= so the tool opens set to that age where it can.
+  function renderTools(){
+    var shown = 0, items = $$('.tool-grid li');
+    items.forEach(function(li){
+      var ok = !state.stage || (li.dataset.stages || '').split(' ').indexOf(state.stage) >= 0;
+      li.hidden = !ok;
+      if (ok) shown++;
+      var a = li.querySelector('a');
+      if (a && a.dataset.page) a.href = a.dataset.page + (state.stage ? '?stage=' + state.stage : '') + '#tool-' + a.dataset.tool;
+    });
+    var note = $('#toolsNote');
+    if (!note) return;
+    if (state.stage){
+      var btn = $('.stage-btn[data-stage="' + state.stage + '"]');
+      var label = btn ? btn.dataset.label : '';
+      note.innerHTML = 'Showing ' + shown + ' of ' + items.length + ' tools for ' + esc(label) + '. <button type="button" class="link-btn" id="toolsAll">Show all ages</button>';
+      note.hidden = false;
+      $('#toolsAll').addEventListener('click', function(){ state.stage = ''; writeHash(); render(); });
+    } else { note.hidden = true; note.innerHTML = ''; }
   }
 
   $$('.stage-btn').forEach(function(b){
