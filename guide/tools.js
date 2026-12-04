@@ -1519,4 +1519,36 @@ T['plan-compare'] = function(el){
   update();
 };
 
+
+/* ================================================= baby food recipe finder
+   Lists the recipes on the baby-food-recipes page by age stage. Texture tips
+   follow CDC Tastes and Textures and Fingers, Spoons, Forks, and Cups. */
+var RF_STAGES = [
+  ['s1', 'About 6 mo', 'Very smooth purees and thin cereal that drip off the spoon. Start with half a spoonful or less.'],
+  ['s2', '7 to 8 mo', 'Thicker, lumpier mashes. A little coughing or gagging is normal while your baby learns new textures.'],
+  ['s3', '9 to 12 mo', 'Soft finger foods, small enough to pick up and soft enough to squash between your finger and thumb.'],
+  ['s4', '12 mo +', 'Family food without added salt, cut small and soft. Spoons and forks come along quickly now.']
+];
+var RF_MAP = { newborn: 's1', baby: 's1', toddler: 's4' };
+T['recipe-finder'] = function(el){
+  var body = G.toolShell(el, 'recipe-finder', 'Recipes for your baby\'s age', 'Finder');
+  var cur = RF_MAP[URL_STAGE] || 's1';
+  var recipes = $$('.recipe[data-stage]');
+  body.innerHTML = seg('Age', RF_STAGES.map(function(r){ return [r[0], r[1]]; }), cur) +
+    '<div class="rf-out" aria-live="polite"></div>';
+  var out = $('.rf-out', body);
+  function update(){
+    var st = RF_STAGES.filter(function(r){ return r[0] === cur; })[0];
+    var list = recipes.filter(function(r){ return r.dataset.stage === cur; });
+    out.innerHTML = '<p class="rf-tip"><strong>Texture:</strong> ' + esc(st[2]) + '</p><ul class="rf-list">' +
+      list.map(function(r){
+        var h = $('h3', r), al = r.dataset.allergens;
+        return '<li><a href="#' + esc(r.id) + '">' + esc(h ? h.textContent : r.id) + '</a><span>' + esc(r.dataset.blurb || '') + '</span>' +
+          (al ? '<em>Contains ' + esc(al.toLowerCase()) + '</em>' : '') + '</li>';
+      }).join('') + '</ul>';
+  }
+  bindSeg(body, function(v){ cur = v; update(); });
+  update();
+};
+
 })();
