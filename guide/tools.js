@@ -1246,4 +1246,277 @@ T['teen-driving'] = function(el){
   }).join('') + '</ol><p class="tool-src">From Illinois\'s Graduated Driver Licensing law. Check the Secretary of State\'s current rules before a test.</p>';
 };
 
+
+/* ================================================= plan comparison by child age
+   All figures are cited in health-insurance-for-kids-illinois:
+   - 2026 HHS poverty guidelines, 48 states (ASPE).
+   - All Kids levels, premiums and copays: Illinois HFS income and costs pages;
+     147% and 318% limits from HFS and Get Covered Illinois' 2026 chart. Share
+     (157%) and Premium Level 1 (209%) are implied by HFS's own dollar table.
+   - Marketplace: KFF 2027 Illinois averages for a 40-year-old (lowest bronze,
+     benchmark silver, lowest gold); CMS federal default age curve (Illinois
+     uses it); 45 CFR 147.102 (only the three oldest children under 21 count);
+     IRS Rev. Proc. 2026-26 applicable percentages for 2027; CMS 2027 maximum
+     out-of-pocket ($12,000 / $24,000; silver CSR $8,000 to 200% FPL,
+     $19,200 to 250%).
+   - Job plans: KFF 2026 Employer Health Benefits Survey (worker family share
+     $7,471, HSA-qualified $6,211; primary care copay $27); IRS Rev. Proc.
+     2026-24 (2027 HSA-plan family deductible at least $3,500, out-of-pocket
+     at most $17,400).
+   - Visits: AAP checkup schedule; office visits with a doctor a year, NCHS
+     2019 (about 8.2 under age 1) and AHRQ MEPS 2024 (2.6 under 5, 1.7 ages
+     5 to 17). */
+var PC_FPL = [15960, 21640, 27320, 33000, 38680, 44360, 50040, 55720], PC_FPL_ADD = 5680;
+function pcFpl(n){ return n <= 8 ? PC_FPL[Math.max(1, n) - 1] : PC_FPL[7] + (n - 8) * PC_FPL_ADD; }
+var PC_AK = [
+  { id: 'assist', label: 'All Kids Assist', max: 147, visit: 0, prem: function(){ return 0; }, cap: 'No copays at all' },
+  { id: 'share', label: 'All Kids Share', max: 157, visit: 3.9, prem: function(){ return 0; }, capFam: 100, cap: 'Copays stop at $100 a year per family' },
+  { id: 'p1', label: 'All Kids Premium Level 1', max: 209, visit: 5, prem: function(n){ return n <= 0 ? 0 : n === 1 ? 15 : Math.min(40, 25 + 5 * (n - 2)); }, capFam: 100, cap: 'Copays stop at $100 a year per family' },
+  { id: 'p2', label: 'All Kids Premium Level 2', max: 318, visit: 10, prem: function(n){ return Math.min(80, 40 * n); }, capKid: 500, cap: 'Copays stop at $500 a year per child' }
+];
+var PC_TIERS = [
+  { id: 'bronze', label: 'Bronze (cheapest)', price: 479, share: 60, color: '#A8552A' },
+  { id: 'silver', label: 'Silver (benchmark)', price: 707, share: 70, color: '#7C8A93' },
+  { id: 'gold', label: 'Gold (cheapest)', price: 613, share: 80, color: '#B58A12' }
+];
+var PC_AGE40 = 1.278;
+var PC_ADULT = { '21': 1, '30': 1.135, '31': 1.159, '32': 1.183, '33': 1.198, '34': 1.214, '35': 1.222, '36': 1.230, '37': 1.238, '38': 1.246, '39': 1.262,
+  '40': 1.278, '41': 1.302, '42': 1.325, '43': 1.357, '44': 1.397, '45': 1.444, '46': 1.500, '47': 1.563, '48': 1.635, '49': 1.706, '50': 1.786 };
+function pcKidFactor(a){ return a <= 14 ? 0.765 : ({ 15: 0.833, 16: 0.859, 17: 0.885, 18: 0.913, 19: 0.941, 20: 0.970 })[a] || 1; }
+// 2027 share of income toward the benchmark silver plan, by % of FPL (IRS).
+var PC_BANDS = [[0, 133, 2.15, 2.15], [133, 150, 3.23, 4.3], [150, 200, 4.3, 6.78], [200, 250, 6.78, 8.66], [250, 300, 8.66, 10.22], [300, 400.0001, 10.22, 10.22]];
+function pcShare(pct){
+  for (var i = 0; i < PC_BANDS.length; i++){
+    var b = PC_BANDS[i];
+    if (pct >= b[0] && pct < b[1]) return b[2] + (b[3] - b[2]) * (b[1] - b[0] > 1 ? (pct - b[0]) / (b[1] - b[0]) : 0);
+  }
+  return null;
+}
+function pcChecks(a){ return a < 1 ? 7 : a === 1 ? 3 : a === 2 ? 2 : a <= 21 ? 1 : 0; }
+function pcVisits(a){ return a < 1 ? 8.2 : a < 5 ? 2.6 : a < 18 ? 1.7 : null; }
+function pcSick(a){ var v = pcVisits(a); return v === null ? null : Math.max(0, Math.round((v - pcChecks(a)) * 10) / 10); }
+function pcAgeLabel(a){ return a < 1 ? 'under 1' : a + (a === 1 ? ' year' : ' years'); }
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function money2(n){ return '$' + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); }
+var PC_STAGE = { newborn: [0], baby: [0], toddler: [2], preschool: [4], school: [8], teen: [15] };
+
+T['plan-compare'] = function(el){
+  var body = G.toolShell(el, 'plan-compare', 'Compare health plans for your kids', 'Compare');
+  var saved = G.store('nk-plan-compare') || {};
+  var st = {
+    kids: (URL_STAGE && PC_STAGE[URL_STAGE]) ? PC_STAGE[URL_STAGE].slice() : (saved.kids && saved.kids.length ? saved.kids : [2, 6]),
+    adults: saved.adults != null ? saved.adults : 2,
+    adultAge: saved.adultAge || '40',
+    size: saved.size || '',
+    income: saved.income || '',
+    price: saved.price || ''
+  };
+  function save(){ G.store('nk-plan-compare', st); }
+  var ageOpts = '<option value="0">Under 1</option>';
+  for (var a = 1; a <= 25; a++) ageOpts += '<option value="' + a + '">' + a + (a === 1 ? ' year' : ' years') + '</option>';
+  var adultOpts = Object.keys(PC_ADULT).map(function(k){ return '<option value="' + k + '">' + (k === '21' ? '21 to 24' : k) + '</option>'; }).join('');
+  body.innerHTML =
+    '<div class="pc-kids"><span class="pc-label">Your children</span><div class="pc-chips" id="pc-chips"></div>' +
+    '<div class="field-row" style="margin:8px 0 0"><label class="field">Add a child aged<select id="pc-add-age">' + ageOpts + '</select></label>' +
+    '<button type="button" class="pc-btn" id="pc-add">Add</button></div></div>' +
+    '<div class="field-row"><div class="field"><span>Adults on the plan</span>' + seg('Adults on the plan', [['0', 'None'], ['1', 'One'], ['2', 'Two']], String(st.adults)) + '</div>' +
+    '<label class="field">Adult age<select id="pc-adult-age">' + adultOpts + '</select></label></div>' +
+    '<div class="field-row"><label class="field">People in your household<input type="number" id="pc-size" min="1" max="15" inputmode="numeric"><span class="hint">For income limits</span></label>' +
+    '<label class="field">Yearly household income<input type="number" id="pc-income" min="0" step="1000" inputmode="numeric" placeholder="optional" style="width:170px"><span class="hint">Before taxes</span></label>' +
+    '<label class="field">Price of a sick visit<input type="number" id="pc-price" min="0" step="10" inputmode="numeric" placeholder="optional" style="width:150px"><span class="hint">Before a deductible is met</span></label></div>' +
+    '<div id="pc-out" aria-live="polite"></div>' +
+    '<p style="margin:16px 0 6px"><strong>Premiums for a year, before any copays</strong></p><div class="chart" id="pc-chart"></div>' +
+    '<p style="margin:16px 0 6px"><strong>Each child, year by year</strong></p><div id="pc-kidtable"></div>' +
+    '<p style="margin:16px 0 6px"><strong>Each child\'s monthly price in a benchmark silver plan, 2027, before tax credits</strong></p><div class="chart" id="pc-kidchart"></div>' +
+    '<p class="tool-src">Estimates, not quotes. All Kids: Illinois HFS levels, premiums and copays. Marketplace: KFF\'s 2027 Illinois averages for a 40-year-old, scaled by the federal age curve, with tax credits from the 2027 IRS table and the 2026 poverty guidelines; DuPage prices can differ. Job plans: KFF\'s 2026 national employer survey. Sick visits: national averages of doctor visits minus the AAP\'s recommended checkups. Check real prices on Get Covered Illinois, with the state for All Kids, or in your employer\'s benefits guide.</p>';
+  var chips = $('#pc-chips', body), sizeIn = $('#pc-size', body), incIn = $('#pc-income', body), priceIn = $('#pc-price', body), adultAge = $('#pc-adult-age', body);
+  adultAge.value = st.adultAge; incIn.value = st.income; priceIn.value = st.price;
+  $('#pc-add-age', body).value = '3';
+  function kidsSorted(){ return st.kids.slice().sort(function(x, y){ return y - x; }); }
+  function size(){ var n = parseInt(st.size, 10); return n > 0 ? n : Math.max(1, st.kids.length + st.adults); }
+  function drawChips(){
+    chips.innerHTML = st.kids.length ? st.kids.map(function(a, i){
+      return '<span class="pc-chip">' + esc(pcAgeLabel(a)) + '<button type="button" data-i="' + i + '" aria-label="Remove child aged ' + esc(pcAgeLabel(a)) + '">&times;</button></span>';
+    }).join('') : '<span class="pc-none">Add at least one child.</span>';
+    $$('button', chips).forEach(function(b){ b.addEventListener('click', function(){ st.kids.splice(+b.dataset.i, 1); save(); update(); }); });
+  }
+  function update(){
+    drawChips();
+    sizeIn.placeholder = String(st.kids.length + st.adults);
+    sizeIn.value = st.size;
+    adultAge.disabled = st.adults === 0;
+    render();
+  }
+  $('#pc-add', body).addEventListener('click', function(){
+    if (st.kids.length >= 8) return;
+    st.kids.push(+$('#pc-add-age', body).value); save(); update();
+  });
+  bindSeg(body, function(v){ st.adults = +v; save(); update(); });
+  adultAge.addEventListener('change', function(){ st.adultAge = adultAge.value; save(); render(); });
+  [[sizeIn, 'size'], [incIn, 'income'], [priceIn, 'price']].forEach(function(p){
+    p[0].addEventListener('input', function(){ st[p[1]] = p[0].value; save(); render(); });
+  });
+
+  function calc(){
+    var kids = kidsSorted(), n = size(), inc = parseFloat(st.income), price = parseFloat(st.price);
+    var r = { kids: kids, n: n, inc: isNaN(inc) ? null : inc, price: isNaN(price) || price <= 0 ? null : price };
+    r.pct = r.inc === null ? null : r.inc / pcFpl(n) * 100;
+    r.akKids = kids.filter(function(a){ return a < 19; });
+    r.ak = r.pct === null ? null : PC_AK.filter(function(l){ return r.pct <= l.max; })[0] || false;
+    // marketplace household premium: adults + children (only the 3 oldest under 21 are charged)
+    var under21 = 0, factors = [];
+    kids.forEach(function(a){
+      var f = pcKidFactor(a);
+      if (a < 21){ under21++; if (under21 > 3) f = 0; }
+      factors.push({ age: a, f: f });
+    });
+    r.kidFactors = factors;
+    var adultF = st.adults * (PC_ADULT[st.adultAge] || PC_AGE40);
+    r.totalF = adultF + factors.reduce(function(s, x){ return s + x.f; }, 0);
+    r.tiers = PC_TIERS.map(function(t){ return { t: t, gross: t.price / PC_AGE40 * r.totalF }; });
+    var bench = r.tiers[1].gross;
+    r.credit = 0; r.creditNote = '';
+    if (r.pct !== null){
+      if (r.pct < 138 && st.adults > 0) r.creditNote = 'medicaid';
+      else if (r.pct > 400) r.creditNote = 'over400';
+      else if (r.pct >= 100){
+        var share = pcShare(r.pct);
+        r.sharePct = share;
+        r.credit = Math.max(0, bench - r.inc * share / 100 / 12);
+      }
+    }
+    r.sick = kids.map(function(a){ return { age: a, sick: pcSick(a) }; });
+    r.sickKnown = r.sick.reduce(function(s, k){ return s + (k.sick || 0); }, 0);
+    r.sickUnknown = r.sick.some(function(k){ return k.sick === null; });
+    return r;
+  }
+  function row(k, v){ return '<div class="pc-row"><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
+  function card(color, title, who, big, bigSub, rows, foot){
+    return '<div class="pc-card" style="--pc:' + color + '"><h4>' + esc(title) + '</h4><p class="pc-who">' + who + '</p>' +
+      '<div class="pc-big">' + big + '</div><div class="pc-bigsub">' + bigSub + '</div><dl>' + rows.join('') + '</dl>' + (foot ? '<p class="pc-foot">' + foot + '</p>' : '') + '</div>';
+  }
+  function render(){
+    var out = $('#pc-out', body);
+    if (!st.kids.length){ out.innerHTML = ''; $('#pc-chart', body).innerHTML = ''; $('#pc-kidtable', body).innerHTML = ''; $('#pc-kidchart', body).innerHTML = ''; return; }
+    var r = calc(), cards = [], bars = [];
+    var sickTxt = r.sickKnown ? 'about ' + (Math.round(r.sickKnown * 10) / 10) + ' sick visit' + (r.sickKnown === 1 ? '' : 's') + ' a year for your children' + (r.sickUnknown ? ' under 18' : '') : (r.sickUnknown ? 'no national figure for children 18 and up' : 'no sick visits expected beyond checkups, on average');
+    var head = '<div class="result"><div class="result-sub">' + r.kids.length + (r.kids.length === 1 ? ' child' : ' children') + ', household of ' + r.n + '</div>';
+    if (r.pct !== null) head += '<div class="result-big">' + Math.round(r.pct) + '% of the poverty level</div><div class="result-sub">' + money(r.inc) + ' a year against the 2026 guideline of ' + money(pcFpl(r.n)) + ' for ' + r.n + (r.n === 1 ? ' person' : ' people') + '.</div>';
+    else head += '<div class="result-big">Add your income to see All Kids and tax credits</div>';
+    head += '<div class="result-sub">Checkups this year: ' + r.kids.map(pcChecks).reduce(function(s, x){ return s + x; }, 0) + ', all with no copay in every plan below. Expected: ' + sickTxt + '.</div></div>';
+
+    // All Kids
+    if (r.akKids.length){
+      var nk = r.akKids.length;
+      if (r.ak){
+        var l = r.ak, prem = l.prem(nk) * 12;
+        var cop = r.sickKnown * l.visit;
+        if (l.capFam) cop = Math.min(cop, l.capFam);
+        cards.push(card('#3F6B4F', l.label, 'Children under 19' + (r.akKids.length < r.kids.length ? ' (' + nk + ' of yours)' : '') + '. Up to ' + l.max + '% FPL.',
+          money(prem), 'premiums a year (' + (l.prem(nk) ? money(l.prem(nk)) + ' a month' : 'no premium') + ')',
+          [row('Checkups, shots', '$0'), row('Doctor visit', money2(l.visit)), row('Sick visits, est.', cop ? 'about ' + money(cop) + ' a year' : '$0'), row('Most you pay', l.cap)],
+          'Covers dental, vision and glasses.' + (st.adults ? ' Parents need their own plan' + (r.pct <= 138 ? '; at this income, Illinois Medicaid covers adults.' : '.') : '')));
+        bars.push({ label: 'All Kids', sub: 'kids only', v: prem, color: '#3F6B4F' });
+      } else if (r.ak === false){
+        cards.push(card('#3F6B4F', 'All Kids', 'Children under 19, family income up to 318% FPL.', '&mdash;', 'your income is above the limit', [row('Your income', Math.round(r.pct) + '% FPL')], ''));
+      } else {
+        cards.push(card('#3F6B4F', 'All Kids', 'Children under 19, family income up to 318% FPL.', '$0 to $80', 'a month for the children, by income level',
+          [row('Checkups, shots', '$0'), row('Doctor visit', '$0 to $10'), row('Most you pay', 'No copays to $500 a year per child')], 'Enter your income to see your level.'));
+      }
+    }
+    // Marketplace
+    var who = (st.adults ? st.adults + (st.adults === 1 ? ' adult' : ' adults') + ' and ' : '') + r.kids.length + (r.kids.length === 1 ? ' child' : ' children');
+    var fam = r.kids.length + st.adults > 1;
+    r.tiers.forEach(function(x){
+      var t = x.t, net = Math.max(0, x.gross - r.credit), yr = net * 12;
+      var csr = t.id === 'silver' && r.pct !== null && r.pct >= 100 && r.pct <= 250 && !r.creditNote;
+      var oop = csr ? (r.pct <= 200 ? (fam ? 8000 : 4000) : (fam ? 19200 : 9600)) : (fam ? 24000 : 12000);
+      var sub = money(net) + ' a month' + (r.credit > 0 ? ', after an estimated ' + money(Math.min(r.credit, x.gross)) + ' tax credit' : ' before any tax credit');
+      cards.push(card(t.color, 'Marketplace ' + t.label, who + ', 2027 plans on Get Covered Illinois.', money(yr), sub,
+        [row('Checkups, shots', '$0 in network'), row('Plan pays', 'about ' + t.share + '% of costs on average'),
+         row('Sick visit', 'a copay or the full price until the deductible' + (r.price && r.sickKnown ? '; up to about ' + money(r.sickKnown * r.price) + ' a year' : '')),
+         row('Most you pay', money(oop) + ' a year in network' + (csr ? ', with the extra savings on silver at your income' : ''))],
+        t.id === 'silver' ? 'Average 2026 deductible for a standard silver plan: $5,304.' : ''));
+      bars.push({ label: t.label.replace(' (cheapest)', '').replace(' (benchmark)', ''), sub: 'marketplace', v: yr, gross: x.gross * 12, color: t.color });
+    });
+    // Job plans
+    if (st.adults > 0){
+      var copJob = r.sickKnown * 27;
+      cards.push(card('#2E5D8A', 'Job plan, all types', 'Family coverage through a parent\'s employer. National average, 2026.', money(7471), 'worker\'s share of the premium a year',
+        [row('Checkups, shots', '$0 in network, in most plans'), row('Doctor visit', 'about $27 copay'), row('Sick visits, est.', 'about ' + money(copJob) + ' a year')], 'Your employer\'s price will differ; KFF reports one family price whatever the children\'s ages.'));
+      cards.push(card('#7A4FB0', 'Job plan, HSA-qualified', 'High-deductible family plan with a health savings account. National average, 2026.', money(6211), 'worker\'s share of the premium a year',
+        [row('Checkups, shots', '$0 in network, in most plans'), row('Sick visit', 'full price until the deductible' + (r.price && r.sickKnown ? '; up to about ' + money(r.sickKnown * r.price) + ' a year' : '')), row('Deductible', 'at least $3,500 for a family in 2027'), row('Most you pay', '$17,400 a year at most')], 'You can save up to $9,000 a year in the HSA, tax-free.'));
+      bars.push({ label: 'Job plan', sub: 'worker share', v: 7471, color: '#2E5D8A' });
+      bars.push({ label: 'Job HSA plan', sub: 'worker share', v: 6211, color: '#7A4FB0' });
+    }
+    var notes = [];
+    if (r.creditNote === 'medicaid') notes.push('At this income, Illinois Medicaid covers adults up to 138% of the poverty level, so a marketplace plan is usually not the route; the marketplace prices are shown without a tax credit.');
+    if (r.creditNote === 'over400') notes.push('Above 400% of the poverty level there\'s no tax credit for 2027, so marketplace prices are the full price.');
+    if (r.sharePct) notes.push('Tax credit: for 2027 your household would be expected to pay about ' + r.sharePct.toFixed(2) + '% of income (' + money(r.inc * r.sharePct / 100 / 12) + ' a month) for the benchmark silver plan, and the credit covers the rest. Get Covered Illinois works out the real amount, and it can be lower, for example for children who qualify for All Kids.');
+    if (r.akKids.length && r.ak && st.adults) notes.push('With All Kids for the children, the parents\' own coverage is extra; the marketplace and job plan cards cover the whole family.');
+    out.innerHTML = head + '<div class="pc-grid">' + cards.join('') + '</div>' + notes.map(function(t){ return '<p class="small" style="margin:0 0 8px">' + esc(t) + '</p>'; }).join('');
+
+    chartInto($('#pc-chart', body), 320, function(W){ return pcBars(W, bars); });
+    // per-child table
+    $('#pc-kidtable', body).innerHTML = '<div class="table-wrap"><table class="pc-kt"><thead><tr><th>Age</th><th>Checkups</th><th>Sick visits, est.</th><th>All Kids</th><th>Marketplace price vs. a 21-year-old</th><th>Notes</th></tr></thead><tbody>' +
+      r.kidFactors.map(function(k){
+        var notes = [];
+        if (k.age < 1) notes.push('first dental visit by 12 months');
+        else if (k.age <= 18) notes.push('dentist every 6 months');
+        if (k.age === 18) notes.push('last year of All Kids and kids\' marketplace dental');
+        if (k.age >= 19 && k.age < 21) notes.push('adult Medicaid to 138% FPL');
+        if (k.age >= 21) notes.push('can stay on a parent\'s plan until 26');
+        if (k.f === 0) notes.push('not charged: only the 3 oldest under 21 count');
+        var sk = pcSick(k.age);
+        return '<tr><th scope="row" data-label="Age">' + esc(pcAgeLabel(k.age)) + '</th><td data-label="Checkups">' + pcChecks(k.age) + '</td><td data-label="Sick visits, est.">' + (sk === null ? 'no figure' : sk) + '</td><td data-label="All Kids">' + (k.age < 19 ? 'yes' : 'no') + '</td><td data-label="Marketplace price">' + (k.f === 0 ? 'free' : k.f.toFixed(3) + '&times;') + '</td><td data-label="Notes">' + esc(notes.join('; ')) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    chartInto($('#pc-kidchart', body), 320, function(W){ return pcKidChart(W, r); });
+  }
+  function pcBars(W, bars){
+    var x0 = W < 480 ? 104 : 140, x1 = W - 70, top = 22, rowH = 40;
+    var max = Math.max.apply(null, bars.map(function(b){ return Math.max(b.v, b.gross || 0); }).concat([1000]));
+    var step = max > 40000 ? 10000 : max > 16000 ? 5000 : max > 6000 ? 2000 : 1000;
+    max = Math.ceil(max / step) * step;
+    while ((x1 - x0) / (max / step) < 52) step *= 2;
+    function X(v){ return x0 + (x1 - x0) * v / max; }
+    var s = '';
+    for (var v = 0; v <= max; v += step){
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + bars.length * rowH) + '" stroke="#E4E8DE"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + (v >= 1000 ? '$' + v / 1000 + 'k' : '$' + v) + '</text>';
+    }
+    bars.forEach(function(b, i){
+      var y = top + i * rowH + 6;
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 12) + '" font-size="13" text-anchor="end" fill="#223028" font-weight="600">' + esc(b.label) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 26) + '" font-size="10.5" text-anchor="end" fill="#5B6960">' + esc(b.sub) + '</text>';
+      if (b.gross && b.gross > b.v + 1) s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(b.gross) - x0) + '" height="20" rx="6" fill="none" stroke="' + b.color + '" stroke-dasharray="4 3"/>';
+      s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(2, X(b.v) - x0) + '" height="20" rx="6" fill="' + b.color + '"/>';
+      s += '<text x="' + (Math.max(X(b.v), b.gross ? X(b.gross) : 0) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#223028">' + money(b.v) + '</text>';
+    });
+    var hasCredit = bars.some(function(b){ return b.gross && b.gross > b.v + 1; });
+    if (hasCredit) s += '<text x="' + x0 + '" y="' + (top + bars.length * rowH + 10) + '" font-size="11" fill="#5B6960">Dashed outline: the price before the tax credit.</text>';
+    return svg(W, top + bars.length * rowH + (hasCredit ? 16 : 4), s, 'Estimated premiums for a year: ' + bars.map(function(b){ return b.label + ' ' + money(b.v); }).join(', '));
+  }
+  function pcKidChart(W, r){
+    var x0 = 92, x1 = W - 64, top = 22, rowH = 32, rows = r.kidFactors;
+    var per = PC_TIERS[1].price / PC_AGE40, max = Math.ceil(per * 1.0 / 100) * 100;
+    function X(v){ return x0 + (x1 - x0) * v / max; }
+    var s = '';
+    for (var v = 0; v <= max; v += 100){
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + rows.length * rowH) + '" stroke="#E4E8DE"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">$' + v + '</text>';
+    }
+    rows.forEach(function(k, i){
+      var y = top + i * rowH + 5, m = per * k.f;
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 14) + '" font-size="13" text-anchor="end" fill="#223028">' + esc(pcAgeLabel(k.age)) + '</text>';
+      if (k.f === 0) s += '<text x="' + x0 + '" y="' + (y + 14) + '" font-size="12.5" fill="#5B6960">$0: only the 3 oldest under 21 are charged</text>';
+      else {
+        s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(m) - x0) + '" height="18" rx="5" fill="' + (k.age < 15 ? '#9CC6D5' : '#2F7E98') + '"/>';
+        s += '<text x="' + (X(m) + 6) + '" y="' + (y + 14) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + money(m) + '</text>';
+      }
+    });
+    return svg(W, top + rows.length * rowH + 4, s, 'Estimated monthly benchmark silver premium for each child before tax credits');
+  }
+  update();
+};
+
 })();

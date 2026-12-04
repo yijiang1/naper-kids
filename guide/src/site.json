@@ -55,6 +55,8 @@
      "icon": "<svg viewBox='0 0 24 24'><path d='M6 3v6a6 6 0 0 0 12 0V3M12 15v2a4 4 0 0 0 8 0v-3'/><circle cx='20' cy='12' r='2'/></svg>"},
     {"id": "visit-compare", "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"], "label": "Checkups: recommended vs. actual", "desc": "How many checkups the AAP recommends at your child's age, next to how many children really get one.",
      "icon": "<svg viewBox='0 0 24 24'><path d='M4 20V10M10 20V4M16 20v-8M22 20H2'/></svg>"},
+    {"id": "plan-compare", "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"], "label": "Compare health plans by your kids' ages", "desc": "All Kids, Get Covered Illinois and job plans side by side for a year, for your children's ages and income.",
+     "icon": "<svg viewBox='0 0 24 24'><path d='M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z'/><path d='M12 8v8M8 12h8'/></svg>"},
     {"id": "formula-amounts", "stages": ["newborn", "baby"], "label": "Feeding amounts by age", "desc": "Roughly how much formula babies take as they grow.",
      "icon": "<svg viewBox='0 0 24 24'><path d='M9 3h6M10 3v3l-2 3v11a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9l-2-3V3M8 13h8'/></svg>"},
     {"id": "screen-plan", "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"], "label": "Screen time by age", "desc": "What pediatricians and the 2026 federal advisory suggest at each age.",

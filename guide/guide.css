@@ -280,3 +280,35 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
   .site-header,.site-footer,.a-side,.related,.tool{display:none;}
   .g-article{border:0;padding:0;}
 }
+
+/* Plan comparison (health insurance) */
+.pc-kids{margin:0 0 14px;}
+.pc-label{display:block;font-size:14px;font-weight:600;margin:0 0 6px;}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.pc-chip{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--panel);padding:0 4px 0 14px;min-height:38px;}
+.pc-chip button{font:inherit;font-size:18px;line-height:1;border:0;background:transparent;color:var(--ink-soft);width:32px;height:32px;border-radius:50%;cursor:pointer;}
+.pc-chip button:hover{background:var(--bg);color:var(--ink);}
+.pc-none{font-size:14px;color:var(--ink-soft);}
+.pc-btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:var(--r-pill);background:var(--ink);color:#fff;padding:0 20px;min-height:44px;cursor:pointer;}
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 12px;}
+.pc-card{border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:var(--r-md);background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;}
+.pc-card h4{margin:0 0 2px;font-size:15.5px;line-height:1.3;}
+.tool-body .pc-who{font-size:13px;color:var(--ink-soft);margin:0 0 8px;}
+.pc-big{font-family:var(--font-display);font-size:24px;font-weight:600;line-height:1.15;}
+.pc-bigsub{font-size:13px;color:var(--ink-soft);margin:0 0 8px;}
+.pc-card dl{margin:0;border-top:1px solid var(--line);}
+.pc-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.4;}
+.pc-row dt{color:var(--ink-soft);font-weight:600;}
+.pc-row dd{margin:0;}
+.tool-body .pc-foot{font-size:12.5px;color:var(--ink-soft);margin:8px 0 0;}
+.pc-kt{font-size:14px;}
+.pc-kt td,.pc-kt th{vertical-align:top;}
+@media (max-width:640px){
+  .pc-grid{grid-template-columns:minmax(0,1fr);}
+  .pc-kt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  .pc-kt,.pc-kt tbody,.pc-kt tr,.pc-kt th,.pc-kt td{display:block;width:100%;}
+  .pc-kt tr{border:1px solid var(--line);border-radius:var(--r-md);padding:8px 12px;margin:0 0 8px;background:var(--panel);}
+  .pc-kt th[scope="row"],.pc-kt td{border:0;padding:2px 0;}
+  .pc-kt th[scope="row"]{font-size:15px;}
+  .pc-kt td::before{content:attr(data-label) ": ";font-weight:600;color:var(--ink-soft);}
+}

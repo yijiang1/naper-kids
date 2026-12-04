@@ -1,0 +1,114 @@
+<!--meta
+{
+  "title": "Health insurance for kids in Illinois: All Kids, Get Covered Illinois and job plans",
+  "summary": "The three usual ways to cover children in Naperville, what each costs, what changes as kids get older, and a tool that compares them for your children's ages.",
+  "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"],
+  "topics": ["family", "health"],
+  "order": 13,
+  "reviewed": "2026-12-04",
+  "medical": false,
+  "keywords": ["health insurance", "insurance", "All Kids", "Medicaid", "CHIP", "Get Covered Illinois", "marketplace", "Obamacare", "ACA", "bronze", "silver", "gold", "premium", "deductible", "copay", "tax credit", "HSA", "high deductible", "employer plan", "PPO", "HMO", "dental", "age 26", "open enrollment"],
+  "sources": {
+    "hfs-about": {"org": "Illinois Department of Healthcare and Family Services", "title": "About All Kids", "url": "https://hfs.illinois.gov/medicalprograms/allkids/about.html", "accessed": "2026-12-04"},
+    "hfs-programs": {"org": "Illinois Department of Healthcare and Family Services", "title": "Medical Programs", "url": "https://hfs.illinois.gov/medicalclients/medicalprograms.html", "accessed": "2026-12-04"},
+    "hfs-income": {"org": "Illinois Department of Healthcare and Family Services", "title": "All Kids: Income Standards and Premiums", "url": "https://hfs.illinois.gov/medicalprograms/allkids/income.html", "accessed": "2026-12-04", "note": "the page's monthly dollar table works out to 147%, 157%, 209% and 318% of the 2021 poverty guideline (our arithmetic; the page gives no year)"},
+    "hfs-costs": {"org": "Illinois Department of Healthcare and Family Services", "title": "All Kids: Costs (co-payments)", "url": "https://hfs.illinois.gov/medicalprograms/allkids/costs.html", "accessed": "2026-12-04"},
+    "hfs-cn2627": {"org": "Illinois Department of Healthcare and Family Services", "title": "Provider Notice CN 26.27: changes to coverage for noncitizens", "url": "https://hfs.illinois.gov/content/dam/soi/en/web/hfs/medicalclients/hbia_hbis/cn06262026hirmcnee.pdf", "accessed": "2026-12-04", "date": "July 6, 2026"},
+    "gci-fpl": {"org": "Get Covered Illinois", "title": "Program Eligibility by Federal Poverty Level for 2026", "url": "https://getcovered.illinois.gov/content/dam/soi/en/web/getcovered/v2-assets/plans-and-costs/GCI.FPL.Chart.pdf", "accessed": "2026-12-04"},
+    "gci-oe": {"org": "Get Covered Illinois", "title": "Open Enrollment", "url": "https://getcovered.illinois.gov/get-started/open-enrollment.html", "accessed": "2026-12-04"},
+    "aspe-fpl": {"org": "U.S. Department of Health and Human Services (ASPE)", "title": "Poverty Guidelines", "url": "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines", "accessed": "2026-12-04", "note": "2026 guidelines for the 48 contiguous states"},
+    "kff-bench": {"org": "KFF", "title": "Marketplace Average Benchmark Premiums", "url": "https://www.kff.org/affordable-care-act/state-indicator/marketplace-average-benchmark-premiums/", "accessed": "2026-12-04", "date": "2027 data updated November 6, 2026", "note": "average across counties for a 40-year-old"},
+    "kff-metal": {"org": "KFF", "title": "Average Marketplace Premiums by Metal Tier", "url": "https://www.kff.org/affordable-care-act/state-indicator/average-marketplace-premiums-by-metal-tier/", "accessed": "2026-12-04", "date": "2027 data corrected November 6, 2026", "note": "lowest-cost bronze, silver and gold for a 40-year-old"},
+    "kff-mkt-2026": {"org": "KFF", "title": "What We Know So Far About 2026 ACA Marketplace Enrollment, Premiums, and Deductibles", "url": "https://www.kff.org/affordable-care-act/what-we-know-so-far-about-2026-aca-marketplace-enrollment-premiums-and-deductibles/", "accessed": "2026-12-04", "date": "May 19, 2026"},
+    "irs-rp2626": {"org": "Internal Revenue Service", "title": "Rev. Proc. 2026-26: applicable percentage table for 2027", "url": "https://www.irs.gov/pub/irs-drop/rp-26-26.pdf", "accessed": "2026-12-04"},
+    "cms-papi": {"org": "Centers for Medicare & Medicaid Services", "title": "Premium Adjustment Percentage, Maximum Annual Limitation on Cost Sharing ... for the 2027 Benefit Year", "url": "https://www.cms.gov/files/document/2027-papi-parameters-guidance-2026-01-29.pdf", "accessed": "2026-12-04", "date": "January 29, 2026"},
+    "cms-age": {"org": "Centers for Medicare & Medicaid Services", "title": "Guidance Regarding Age Curves and State Reporting (Appendix I, federal default age curve)", "url": "https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/CMS/Final-Guidance-Regarding-Age-Curves-and-State-Reporting-12-16-16.pdf", "accessed": "2026-12-04", "date": "December 16, 2016"},
+    "cms-states": {"org": "Centers for Medicare & Medicaid Services", "title": "State Specific Age Curve Variations", "url": "https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/state-rating", "accessed": "2026-12-04", "note": "Illinois has no state curve listed, so the federal default applies"},
+    "cfr-147": {"org": "eCFR", "title": "45 CFR 147.102, Fair health insurance premiums", "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-147/section-147.102", "accessed": "2026-12-04"},
+    "hc-metal": {"org": "HealthCare.gov", "title": "The \"metal\" categories: Bronze, Silver, Gold & Platinum", "url": "https://www.healthcare.gov/choose-a-plan/plans-categories/", "accessed": "2026-12-04"},
+    "hc-csr": {"org": "HealthCare.gov", "title": "Cost-sharing reduction (glossary)", "url": "https://www.healthcare.gov/glossary/cost-sharing-reduction/", "accessed": "2026-12-04"},
+    "hc-prev": {"org": "HealthCare.gov", "title": "Preventive care benefits for children", "url": "https://www.healthcare.gov/preventive-care-children/", "accessed": "2026-12-04"},
+    "hc-ehb": {"org": "HealthCare.gov", "title": "What Marketplace health insurance plans cover", "url": "https://www.healthcare.gov/coverage/what-marketplace-plans-cover/", "accessed": "2026-12-04"},
+    "hc-dental": {"org": "HealthCare.gov", "title": "Dental coverage in the Marketplace", "url": "https://www.healthcare.gov/coverage/dental-coverage/", "accessed": "2026-12-04"},
+    "hc-26": {"org": "HealthCare.gov", "title": "Health insurance coverage for children and young adults under 26", "url": "https://www.healthcare.gov/young-adults/children-under-26/", "accessed": "2026-12-04"},
+    "kff-ehbs": {"org": "KFF", "title": "2026 Employer Health Benefits Survey", "url": "https://www.kff.org/health-costs/report/2026-employer-health-benefits-survey/", "accessed": "2026-12-04", "date": "October 22, 2026"},
+    "irs-rp2624": {"org": "Internal Revenue Service", "title": "Rev. Proc. 2026-24: 2027 HSA and high-deductible plan limits", "url": "https://www.irs.gov/pub/irs-drop/rp-26-24.pdf", "accessed": "2026-12-04"},
+    "aap-wcv": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "AAP Schedule of Well-Child Care Visits", "url": "https://www.healthychildren.org/English/family-life/health-management/Pages/Well-Child-Care-A-Check-Up-for-Success.aspx", "accessed": "2026-12-04", "date": "updated March 17, 2026"},
+    "meps-2024": {"org": "Agency for Healthcare Research and Quality", "title": "Medical Expenditure Panel Survey: Mean events per person by event type and age groups, United States, 2024", "url": "https://datatools.ahrq.gov/meps-hc?tab=use-expenditures-and-population&dash=12", "accessed": "2026-12-04", "note": "office-based physician visits, ages under 5 and 5 to 17"},
+    "nhsr-184": {"org": "CDC, National Center for Health Statistics", "title": "Characteristics of Office-based Physician Visits by Age, 2019 (National Health Statistics Reports No. 184)", "url": "https://stacks.cdc.gov/view/cdc/125462", "accessed": "2026-12-04", "date": "April 2023"},
+    "aapd": {"org": "American Academy of Pediatric Dentistry", "title": "Periodicity of Examination, Preventive Dental Services, Anticipatory Guidance/Counseling, and Oral Treatment for Infants, Children, and Adolescents", "url": "https://www.aapd.org/globalassets/media/policies_guidelines/bp_periodicity.pdf", "accessed": "2026-12-04", "date": "revised 2022"}
+  }
+}
+-->
+<div class="takeaways">
+<h2>The short version</h2>
+<ul>
+<li>Illinois children under 19 can get All Kids if the family's income is up to 318% of the federal poverty level, whatever their immigration status.[[hfs-about,gci-fpl,hfs-programs]] Checkups and shots never have a copay.[[hfs-costs]]</li>
+<li>Get Covered Illinois sells marketplace plans. Open enrollment for 2027 runs from November 1 to January 15; sign up by December 15 for coverage from January 1.[[gci-oe]]</li>
+<li>In a marketplace plan, every child under 15 costs the same, prices rise each year from 15 to 21, and only the three oldest children under 21 are charged.[[cms-age,cfr-147]]</li>
+<li>On a job plan, the average family paid $7,471 of a $28,303 premium in 2026.[[kff-ehbs]] Kids can stay on a parent's plan until 26.[[hc-26]]</li>
+</ul>
+</div>
+
+<h2>Compare plans for your children</h2>
+<p>Enter your children's ages and, if you like, your household income. The tool sets the options side by side for a year: what the premiums might be, what checkups and sick visits cost, and the most you could pay. The prices are averages, not quotes; the tool says where each one comes from.</p>
+<div data-tool="plan-compare"></div>
+
+<h2>The three usual ways to cover kids</h2>
+<h3>1. All Kids (Illinois Medicaid and CHIP)</h3>
+<p>All Kids covers doctor visits, hospital stays, prescriptions, vision care, dental care and glasses.[[hfs-about]] It's for children 18 and younger, and coverage is guaranteed for 12 months unless the child moves out of Illinois or turns 19.[[hfs-about]] Children qualify regardless of citizenship or immigration status.[[hfs-programs]] Federal changes in October 2026 ended Illinois coverage for some noncitizens, but children under 19 kept theirs.[[hfs-cn2627]]</p>
+<p>What you pay depends on your income, measured against the federal poverty level (FPL):</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Level</th><th>Income, share of FPL</th><th>Monthly premium</th><th>Doctor visit</th><th>Copays capped at</th></tr></thead>
+<tbody>
+<tr><td>Assist</td><td>up to 147%</td><td>none</td><td>$0</td><td>no copays</td></tr>
+<tr><td>Share</td><td>up to 157%</td><td>none</td><td>$3.90</td><td>$100 a year per family</td></tr>
+<tr><td>Premium Level 1</td><td>up to 209%</td><td>$15 for 1 child, $25 for 2, $5 for each more, $40 at most</td><td>$5</td><td>$100 a year per family</td></tr>
+<tr><td>Premium Level 2</td><td>up to 318%</td><td>$40 per child, $80 at most</td><td>$10</td><td>$500 a year per child</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">Sources: the levels and premiums from HFS's income page, copays from its costs page, the 147% and 318% limits from HFS and Get Covered Illinois.[[hfs-income,hfs-costs,hfs-programs,gci-fpl]] HFS's dollar table gives no year; its figures match 157% and 209% of an older poverty guideline, so treat those two cut-offs as approximate. The ER copay runs from $0 to $30 by level.[[hfs-costs]]</p>
+<p>For context, Illinois Medicaid covers adults 19 to 64, including parents, with income up to 138% FPL, and pregnant women up to 213% (Moms &amp; Babies).[[hfs-programs]] In 2026 the poverty guideline is $33,000 for a family of four and $5,680 more for each extra person.[[aspe-fpl]]</p>
+
+<h3>2. A marketplace plan from Get Covered Illinois</h3>
+<p>Marketplace plans come in metal levels. On average, a bronze plan pays about 60% of costs, silver 70%, gold 80% and platinum 90%; you pay the rest.[[hc-metal]] Lower bills come with higher premiums. In Illinois for 2027, a 40-year-old's average monthly premium is $479 for the cheapest bronze plan, $707 for the benchmark silver plan and $613 for the cheapest gold.[[kff-metal,kff-bench]] Gold can cost less than silver on average, so compare the actual plans.</p>
+<ul>
+<li><strong>Checkups and shots:</strong> well-child visits and vaccines have no copay or coinsurance with an in-network provider.[[hc-prev]]</li>
+<li><strong>Dental and vision:</strong> children's dental and vision care are essential benefits for anyone 18 or younger, although dental can be sold as a separate plan.[[hc-ehb,hc-dental]]</li>
+<li><strong>Tax credits:</strong> the extra federal help that ran through 2025 has ended, so households above 400% FPL get no credit.[[kff-mkt-2026]] For 2027, a household's expected payment toward the benchmark silver plan runs from 2.15% of income at the bottom to 10.22% between 300% and 400% FPL.[[irs-rp2626]]</li>
+<li><strong>Extra savings on silver:</strong> lower-income households can get cost-sharing reductions, but only on a silver plan.[[hc-csr]] For 2027 they cap a family's out-of-pocket costs at $8,000 up to 200% FPL and $19,200 up to 250%.[[cms-papi]]</li>
+<li><strong>Out-of-pocket limit:</strong> no 2027 plan can make a family pay more than $24,000 a year for covered care in network, or $12,000 for one person.[[cms-papi]]</li>
+<li><strong>Deductibles:</strong> the average marketplace deductible was $3,786 in 2026, and $5,304 for a standard silver plan.[[kff-mkt-2026]]</li>
+</ul>
+
+<h3>3. A plan through a parent's job</h3>
+<p>In KFF's 2026 survey of employers, family coverage cost $28,303 a year on average, and workers paid $7,471 of it.[[kff-ehbs]] Half of covered workers were in a PPO, 29% in an HSA-qualified high-deductible plan, 12% in an HMO and 8% in a POS plan.[[kff-ehbs]] The average copay was $27 for a primary care visit and $46 for a specialist, and the average deductible for single coverage was $1,955.[[kff-ehbs]]</p>
+<p>HSA-qualified plans cost less (a $26,450 family premium on average, of which workers paid $6,211) but must have a family deductible of at least $3,500 in 2027, with out-of-pocket costs capped at $17,400.[[kff-ehbs,irs-rp2624]] You can put up to $9,000 a year into a family health savings account in 2027.[[irs-rp2624]]</p>
+
+<h2>What changes as your kids get older</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Age</th><th>What changes</th></tr></thead>
+<tbody>
+<tr><td>Under 1</td><td>Seven checkups in the first year, all without a copay in All Kids and marketplace plans.[[aap-wcv,hfs-costs,hc-prev]] First dental visit when the first tooth comes in, by 12 months at the latest.[[aapd]]</td></tr>
+<tr><td>1 to 14</td><td>Three checkups at age 1, two at age 2, then one a year.[[aap-wcv]] Dental checkups every 6 months.[[aapd]] Marketplace price stays the same each year: 0.765 times the price for a 21-year-old.[[cms-age]]</td></tr>
+<tr><td>15 to 18</td><td>Marketplace price rises every birthday, to 0.913 times a 21-year-old's at 18.[[cms-age,cms-states]] Last year for All Kids and children's marketplace dental at 18.[[hfs-about,hc-dental]]</td></tr>
+<tr><td>19 to 20</td><td>All Kids ends at 19; adult Medicaid covers up to 138% FPL.[[hfs-about,hfs-programs]] Still a "child" for the marketplace rule that charges only the three oldest under 21.[[cfr-147]]</td></tr>
+<tr><td>21 to 25</td><td>Priced as an adult in the marketplace.[[cms-age]] Can stay on a parent's plan until 26.[[hc-26]]</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>How the tool estimates</h2>
+<ul>
+<li><strong>Marketplace prices</strong> start from KFF's 2027 Illinois averages for a 40-year-old and scale them by the federal age curve, which Illinois uses.[[kff-bench,kff-metal,cms-age,cms-states]] Prices in DuPage County can differ from the state average.</li>
+<li><strong>Tax credits</strong> use the 2027 IRS percentages and the 2026 poverty guidelines.[[irs-rp2626,aspe-fpl]] Get Covered Illinois works out the real credit when you apply.</li>
+<li><strong>Doctor visits</strong> are national averages: about 8.2 office visits with a doctor in the first year (2019), 2.6 a year under 5 and 1.7 for ages 5 to 17 (2024).[[nhsr-184,meps-2024]] Visits beyond the recommended checkups are counted as sick visits. Your children may need far more or far fewer.</li>
+<li><strong>Job plans</strong> use KFF's national averages; your employer's prices will differ.[[kff-ehbs]]</li>
+</ul>
+<div class="callout">
+<h3>Before you choose</h3>
+<p>These are averages to help you see the trade-offs, not quotes. For real prices, compare the plans on Get Covered Illinois, apply for All Kids through the state, or read your employer's benefits guide, and check that your children's pediatrician and dentist are in the plan's network. The <a href="../index.html#care">Kids' care</a> cards list the insurance each Naperville provider says it accepts.</p>
+</div>
