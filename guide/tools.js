@@ -23,6 +23,90 @@ function daysBetween(a, b){ return Math.round((b - a) / DAY); }
 function svg(w, hgt, inner, label){
   return '<svg viewBox="0 0 ' + w + ' ' + hgt + '" role="img" aria-label="' + esc(label || '') + '" xmlns="' + SVGNS + '">' + inner + '</svg>';
 }
+/* ---- Charts are drawn at the width they get (up to CHART_MAX), so their
+   text shows at its real size instead of being shrunk to fit a phone. A chart
+   that needs more room than that (min) keeps it and scrolls sideways. On a
+   resize each chart is redrawn at its new width. */
+var CHART_MAX = 820, charts = [];
+function chartInto(host, min, draw){
+  if (!host) return;
+  var avail = host.clientWidth || 760;
+  var W = Math.round(Math.min(CHART_MAX, Math.max(min, avail)));
+  host.innerHTML = draw(W);
+  var sv = host.querySelector('svg');
+  if (sv) sv.style.minWidth = W > avail + 1 ? W + 'px' : '';
+  host.classList.toggle('scrolls', W > avail + 1);
+  var next = host.nextElementSibling;
+  if (!next || !next.classList.contains('scroll-hint')){
+    host.insertAdjacentHTML('afterend', '<p class="scroll-hint">Swipe sideways to see the whole chart.</p>');
+  }
+  if (!host._chart) charts.push(host);
+  host._chart = { min: min, draw: draw, avail: avail };
+}
+// Phones fire resize when the address bar slides on scroll; only a change of
+// width redraws, so the page never jumps.
+var resizeTimer, lastWinW = window.innerWidth;
+window.addEventListener('resize', function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){
+    if (window.innerWidth === lastWinW) return;
+    lastWinW = window.innerWidth;
+    charts.forEach(function(host){
+      var c = host._chart;
+      if (c && host.isConnected && host.clientWidth !== c.avail) chartInto(host, c.min, c.draw);
+    });
+  }, 150);
+});
+function textW(str, size){ return String(str).length * size * 0.56 + 4; }   // rough width of Inter text
+
+/* Horizontal range bars (weight gain, sleep, formula). Wide: labels in a left
+   column. Narrow (or o.stacked): each label sits on its own line above its bar.
+   rows: { label, sub, lo, hi, on, dim, text }; o: { min, max, unit, colors, label }. */
+function rangeBars(W, o){
+  var stacked = o.stacked || W < 560;
+  var rows = o.rows, min = o.min || 0, max = o.max;
+  var col = o.colors;
+  var x0 = stacked ? 8 : 182, x1 = W - 18;
+  function X(v){ return x0 + (x1 - x0) * (v - min) / (max - min); }
+  var rowH = stacked ? (rows.some(function(r){ return r.sub; }) ? 74 : 56) : 42;
+  var top = 30, s = '';
+  // tick labels: as many as fit without crowding
+  var step = o.step || 1;
+  while ((x1 - x0) / ((max - min) / step) < textW(max + ' ' + o.unit, 11) + 10) step *= 2;
+  var gridBottom = top + rows.length * rowH - (stacked ? 8 : 0);
+  for (var v = min; v <= max + 1e-9; v += step){
+    s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + gridBottom + '" stroke="#E4E8DE"/>';
+    s += '<text x="' + X(v) + '" y="' + (top - 12) + '" font-size="11" text-anchor="' + (v === min && stacked ? 'start' : v >= max && stacked ? 'end' : 'middle') + '" fill="#55635A">' + v + ' ' + o.unit + '</text>';
+  }
+  rows.forEach(function(r, i){
+    var y = top + i * rowH, barY, ink = r.dim ? '#8B968E' : '#223028', weight = r.on ? ' font-weight="700"' : ' font-weight="600"';
+    if (stacked){
+      s += '<text x="' + x0 + '" y="' + (y + 16) + '" font-size="13.5" fill="' + ink + '"' + weight + '>' + esc(r.label) + '</text>';
+      if (r.sub) s += '<text x="' + x0 + '" y="' + (y + 34) + '" font-size="12.5" fill="#55635A">' + esc(r.sub) + '</text>';
+      barY = y + (r.sub ? 42 : 24);
+    } else {
+      s += '<text x="' + (x0 - 14) + '" y="' + (y + 25) + '" font-size="13.5" text-anchor="end" fill="' + ink + '"' + (r.on ? ' font-weight="700"' : '') + '>' + esc(r.label) + '</text>';
+      barY = y + 8;
+    }
+    if (r.lo == null){
+      s += '<text x="' + X(min) + '" y="' + (barY + 16) + '" font-size="12.5" fill="#55635A">' + esc(r.text || 'no range given') + '</text>';
+      return;
+    }
+    var a = X(r.lo), b = X(r.hi), wBar = Math.max(10, b - a);
+    var fill = r.on ? col.on : r.dim ? col.dim : col.base;
+    s += '<rect x="' + a + '" y="' + barY + '" width="' + wBar + '" height="24" rx="12" fill="' + fill + '"/>';
+    var label = r.text || (r.lo + '-' + r.hi + ' ' + o.unit), lw = textW(label, 12.5);
+    if (lw + 12 <= wBar){
+      s += '<text x="' + (a + wBar / 2) + '" y="' + (barY + 16.5) + '" font-size="12.5" text-anchor="middle" font-weight="600" fill="' + (r.on ? col.inkOn : col.ink) + '">' + esc(label) + '</text>';
+    } else if (a + wBar + 8 + lw <= W){
+      s += '<text x="' + (a + wBar + 8) + '" y="' + (barY + 16.5) + '" font-size="12.5" font-weight="600" fill="' + col.ink + '">' + esc(label) + '</text>';
+    } else {
+      s += '<text x="' + (a - 8) + '" y="' + (barY + 16.5) + '" font-size="12.5" text-anchor="end" font-weight="600" fill="' + col.ink + '">' + esc(label) + '</text>';
+    }
+  });
+  return svg(W, top + rows.length * rowH + (stacked ? 0 : 6), s, o.label);
+}
+
 function seg(name, options, current){
   return '<div class="seg" role="group" aria-label="' + esc(name) + '">' + options.map(function(o){
     return '<button type="button" data-v="' + esc(o[0]) + '" aria-pressed="' + (o[0] === current) + '">' + esc(o[1]) + '</button>';
@@ -69,7 +153,7 @@ T['due-date'] = function(el){
     var out = $('#dd-out', body);
     if (!lmp){
       out.innerHTML = '<div class="result"><div class="result-sub">Pick a date to see your estimated due date and how far along you are.</div></div>';
-      $('#dd-chart', body).innerHTML = chart(null);
+      chartInto($('#dd-chart', body), 640, function(W){ return chart(null, W); });
       return;
     }
     var start = addDays(lmp, cyc - 28);        // "adjusted" start of pregnancy dating
@@ -94,13 +178,13 @@ T['due-date'] = function(el){
       row('Full term', '39w 0d to 40w 6d', start, 39 * 7, 40 * 7 + 6) +
       row('Late term', '41w 0d to 41w 6d', start, 41 * 7, 41 * 7 + 6) +
       '</tbody></table></div>';
-    $('#dd-chart', body).innerHTML = chart(ga);
+    chartInto($('#dd-chart', body), 640, function(W){ return chart(ga, W); });
   }
   function row(name, weeks, start, a, b){
     return '<tr><td>' + name + '</td><td>' + weeks + '</td><td>' + shortDate(addDays(start, a)) + ' to ' + shortDate(addDays(start, b)) + '</td></tr>';
   }
-  function chart(ga){
-    var W = 760, H = 150, x0 = 20, x1 = 740;
+  function chart(ga, W){
+    var H = 150, x0 = 20, x1 = W - 20;
     function X(week){ return x0 + (x1 - x0) * week / 42; }
     var s = '';
     s += '<rect x="' + X(0) + '" y="40" width="' + (X(14) - X(0)) + '" height="26" fill="#F3D6E3"/>';
@@ -113,18 +197,19 @@ T['due-date'] = function(el){
     s += '<text x="' + X(35) + '" y="58" font-size="13" text-anchor="middle" fill="#fff" font-weight="600">3rd trimester</text>';
     for (var wk = 0; wk <= 42; wk += 2){
       s += '<line x1="' + X(wk) + '" x2="' + X(wk) + '" y1="66" y2="' + (wk % 10 === 0 ? 76 : 71) + '" stroke="#8a7a82"/>';
-      if (wk % 4 === 0) s += '<text x="' + X(wk) + '" y="110" font-size="11" text-anchor="middle" fill="#5B6960">' + wk + 'w</text>';
+      if (wk % 4 === 0) s += '<text x="' + X(wk) + '" y="110" font-size="11" text-anchor="middle" fill="#55635A">' + wk + 'w</text>';
     }
     LANDMARKS.forEach(function(l, i){
       var y = i % 2 ? 132 : 146;
       s += '<line x1="' + X(l.w) + '" x2="' + X(l.w) + '" y1="114" y2="' + (y - 10) + '" stroke="#c9b5bf"/>';
-      s += '<text x="' + X(l.w) + '" y="' + y + '" font-size="10.5" text-anchor="middle" fill="#5B6960">' + esc(l.short) + '</text>';
+      var lx = Math.min(Math.max(X(l.w), textW(l.short, 11) / 2 + 2), W - textW(l.short, 11) / 2 - 2);
+      s += '<text x="' + lx + '" y="' + y + '" font-size="11" text-anchor="middle" fill="#55635A">' + esc(l.short) + '</text>';
     });
     if (ga != null && ga >= 0 && ga <= 42 * 7){
       var xx = X(ga / 7);
       s += '<line x1="' + xx + '" x2="' + xx + '" y1="22" y2="80" stroke="#223028" stroke-width="2"/>';
       s += '<circle cx="' + xx + '" cy="22" r="5" fill="#223028"/>';
-      s += '<text x="' + Math.min(Math.max(xx, 60), 700) + '" y="13" font-size="12.5" text-anchor="middle" fill="#223028" font-weight="600">You are here</text>';
+      s += '<text x="' + Math.min(Math.max(xx, 60), W - 60) + '" y="13" font-size="12.5" text-anchor="middle" fill="#223028" font-weight="600">You are here</text>';
     }
     return svg(W, H + 8, s, 'Timeline of pregnancy weeks 0 to 42 with trimesters and the term window');
   }
@@ -191,27 +276,14 @@ T['weight-gain'] = function(el){
         (kind === 'twins' ? ', twins' : '') + '</div><div class="result-big">Gain about ' + (unit === 'us' ? lb : kgs) +
         '</div><div class="result-sub">over the whole pregnancy (' + (unit === 'us' ? kgs : lb) + '). Most of it comes in the second and third trimesters.</div></div>';
     }
-    $('#wg-chart', body).innerHTML = bars(cat);
+    chartInto($('#wg-chart', body), 300, function(W){ return bars(cat, W); });
   }
-  function bars(cat){
-    var rows = GAIN[kind], W = 760, rowH = 40, top = 26, x0 = 170, x1 = 730, max = 60;
-    function X(v){ return x0 + (x1 - x0) * v / max; }
-    var s = '';
-    for (var v = 0; v <= max; v += 10){
-      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + rows.length * rowH) + '" stroke="#E4E8DE"/>';
-      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + ' lb</text>';
-    }
-    rows.forEach(function(r, i){
-      var y = top + i * rowH + 8, on = cat && r.name === cat.name;
-      s += '<text x="' + (x0 - 12) + '" y="' + (y + 17) + '" font-size="13.5" text-anchor="end" fill="#223028"' + (on ? ' font-weight="700"' : '') + '>' + r.name + '</text>';
-      if (r.lo == null){
-        s += '<text x="' + X(1) + '" y="' + (y + 17) + '" font-size="12.5" fill="#5B6960">no range given</text>';
-      } else {
-        s += '<rect x="' + X(r.lo) + '" y="' + y + '" width="' + (X(r.hi) - X(r.lo)) + '" height="24" rx="12" fill="' + (on ? '#B4467A' : '#E6BCD0') + '"/>';
-        s += '<text x="' + ((X(r.lo) + X(r.hi)) / 2) + '" y="' + (y + 16.5) + '" font-size="12.5" text-anchor="middle" fill="' + (on ? '#fff' : '#5A1F3B') + '" font-weight="600">' + r.lo + '-' + r.hi + '</text>';
-      }
+  function bars(cat, W){
+    return rangeBars(W, {
+      min: 0, max: 60, step: 10, unit: 'lb', label: 'Recommended total pregnancy weight gain by BMI before pregnancy',
+      colors: { on: '#B4467A', base: '#E6BCD0', dim: '#E6BCD0', inkOn: '#fff', ink: '#5A1F3B' },
+      rows: GAIN[kind].map(function(r){ return { label: r.name, lo: r.lo, hi: r.hi, on: cat && r.name === cat.name }; })
     });
-    return svg(W, top + rows.length * rowH + 8, s, 'Recommended total pregnancy weight gain by BMI before pregnancy');
   }
   bindSeg(body, function(v){ if (v === 'us' || v === 'metric') { unit = v; fields(); } else { kind = v; draw(); } });
   fields();
@@ -253,24 +325,15 @@ T['sleep-needs'] = function(el){
       out.innerHTML = '<div class="result"><div class="result-sub">' + r.label + '</div><div class="result-big">' + r.lo + ' to ' + r.hi +
         ' hours</div><div class="result-sub">per 24 hours' + (r.id === 'inf' || r.id === 'tod' || r.id === 'pre' ? ', including naps.' : '.') + wake + '</div></div>';
     } else out.innerHTML = '';
-    $('#sl-chart', body).innerHTML = chart(r);
+    chartInto($('#sl-chart', body), 300, function(W){ return chart(r, W); });
   }
   function fmtTime(m){ var hh = Math.floor(m / 60), mm = m % 60; var ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12; return hh + ':' + pad(mm) + ' ' + ap; }
-  function chart(on){
-    var W = 760, top = 30, rowH = 42, x0 = 180, x1 = 740, min = 6, max = 18;
-    function X(v){ return x0 + (x1 - x0) * (v - min) / (max - min); }
-    var s = '';
-    for (var v = min; v <= max; v += 2){
-      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + SLEEP.length * rowH) + '" stroke="#E4E8DE"/>';
-      s += '<text x="' + X(v) + '" y="' + (top - 12) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + ' h</text>';
-    }
-    SLEEP.forEach(function(r, i){
-      var y = top + i * rowH + 8, hi = on && on.id === r.id, dim = on && !hi;
-      s += '<text x="' + (x0 - 12) + '" y="' + (y + 17) + '" font-size="13.5" text-anchor="end" fill="' + (dim ? '#8b968e' : '#223028') + '"' + (hi ? ' font-weight="700"' : '') + '>' + r.label + '</text>';
-      s += '<rect x="' + X(r.lo) + '" y="' + y + '" width="' + (X(r.hi) - X(r.lo)) + '" height="24" rx="12" fill="' + (hi ? '#2E5D8A' : dim ? '#DCE4EC' : '#9FB8CF') + '"/>';
-      s += '<text x="' + ((X(r.lo) + X(r.hi)) / 2) + '" y="' + (y + 16.5) + '" font-size="12.5" text-anchor="middle" fill="' + (hi ? '#fff' : '#1D3954') + '" font-weight="600">' + r.lo + '-' + r.hi + ' h</text>';
+  function chart(on, W){
+    return rangeBars(W, {
+      min: 6, max: 18, step: 2, unit: 'h', label: 'Recommended hours of sleep per 24 hours by age group',
+      colors: { on: '#2E5D8A', base: '#9FB8CF', dim: '#DCE4EC', inkOn: '#fff', ink: '#1D3954' },
+      rows: SLEEP.map(function(r){ var hi = on && on.id === r.id; return { label: r.label, lo: r.lo, hi: r.hi, on: hi, dim: on && !hi }; })
     });
-    return svg(W, top + SLEEP.length * rowH + 6, s, 'Recommended hours of sleep per 24 hours by age group');
   }
   sel.addEventListener('change', draw); bed.addEventListener('input', draw);
   draw();
@@ -282,10 +345,10 @@ T['sleep-needs'] = function(el){
    until 13), plus the Illinois Child Passenger Protection Act (625 ILCS 25).
    See car-seats for the citations. */
 var SEAT_ART = {
-  rear: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M34 66 Q22 40 34 22 L44 18 Q54 40 66 56 L86 58 Q90 66 82 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="44" cy="30" r="7" fill="#F2C9A5"/><path d="M48 36 Q56 48 72 54" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" fill="none"/></svg>',
-  forward: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M40 68 L36 18 Q36 12 44 12 L50 12 Q54 40 56 52 L84 52 Q88 66 80 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="52" cy="22" r="7" fill="#F2C9A5"/><path d="M52 30 L54 48 L76 50" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M47 31 L58 44" stroke="#2E5D8A" stroke-width="2"/></svg>',
-  booster: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M28 68 L26 14 L38 14 L40 54 L90 54 L92 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><path d="M38 56 L86 56 L86 64 L40 64 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="46" cy="20" r="7" fill="#F2C9A5"/><path d="M46 28 L48 50 L80 52" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 30 L56 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>',
-  belt: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5B6960">front of car &#8594;</text><path d="M28 68 L26 12 L38 12 L40 54 L92 54 L94 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><circle cx="46" cy="18" r="7.5" fill="#F2C9A5"/><path d="M46 27 L48 50 L84 52" stroke="#E08A3C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 28 L56 50 M42 50 L64 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>'
+  rear: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M34 66 Q22 40 34 22 L44 18 Q54 40 66 56 L86 58 Q90 66 82 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="44" cy="30" r="7" fill="#F2C9A5"/><path d="M48 36 Q56 48 72 54" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" fill="none"/></svg>',
+  forward: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M40 68 L36 18 Q36 12 44 12 L50 12 Q54 40 56 52 L84 52 Q88 66 80 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="52" cy="22" r="7" fill="#F2C9A5"/><path d="M52 30 L54 48 L76 50" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M47 31 L58 44" stroke="#2E5D8A" stroke-width="2"/></svg>',
+  booster: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M28 68 L26 14 L38 14 L40 54 L90 54 L92 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><path d="M38 56 L86 56 L86 64 L40 64 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="46" cy="20" r="7" fill="#F2C9A5"/><path d="M46 28 L48 50 L80 52" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 30 L56 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>',
+  belt: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M28 68 L26 12 L38 12 L40 54 L92 54 L94 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><circle cx="46" cy="18" r="7.5" fill="#F2C9A5"/><path d="M46 27 L48 50 L84 52" stroke="#E08A3C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 28 L56 50 M42 50 L64 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>'
 };
 var SEAT_STAGES = [
   { id: 'rear', name: 'Rear-facing seat', when: 'Birth until the seat\'s rear-facing height or weight limit' },
@@ -826,8 +889,9 @@ T['milestones'] = function(el){
 /* ================================================= timeline helper
    A horizontal track with labeled segments (bands) and point/range markers,
    used by the prenatal, checkup and teen-driving timelines. */
-function trackSvg(opts){
-  var W = 760, x0 = opts.x0 || 24, x1 = W - 24, min = opts.min, max = opts.max;
+function trackSvg(opts, W){
+  W = W || 760;
+  var x0 = opts.x0 || 24, x1 = W - 24, min = opts.min, max = opts.max;
   function X(v){ return x0 + (x1 - x0) * (v - min) / (max - min); }
   var s = '', y = 36;
   (opts.bands || []).forEach(function(b){
@@ -836,7 +900,7 @@ function trackSvg(opts){
   });
   (opts.ticks || []).forEach(function(t){
     s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 30) + '" y2="' + (y + 36) + '" stroke="#8b968e"/>';
-    s += '<text x="' + X(t.v) + '" y="' + (y + 48) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + esc(t.label) + '</text>';
+    s += '<text x="' + X(t.v) + '" y="' + (y + 48) + '" font-size="11" text-anchor="middle" fill="#55635A">' + esc(t.label) + '</text>';
   });
   var rowY = y + 64, lanes = [];
   (opts.items || []).forEach(function(it){
@@ -883,10 +947,13 @@ var PRENATAL = {
 T['prenatal-timeline'] = function(el){
   var body = G.toolShell(el, 'prenatal-timeline', 'Prenatal visit and test timeline', 'Timeline');
   var ticks = []; for (var w = 0; w <= 42; w += 4) ticks.push({ v: w, label: w + 'w' });
-  body.innerHTML = '<div class="chart">' + trackSvg({ min: 0, max: 42, bands: PRENATAL.bands, ticks: ticks, items: PRENATAL.items,
-    label: 'Typical prenatal visits, tests and vaccines by week of pregnancy' }) + '</div>' +
+  body.innerHTML = '<div class="chart" id="pt-chart"></div>' +
     '<div class="legend"><span><i style="background:#B4467A"></i>Tests and screening</span><span><i style="background:#2F7E98"></i>Vaccines</span><span><i style="background:#3F6B4F"></i>Ultrasound</span></div>' +
     '<p class="tool-src">Typical timing for an uncomplicated pregnancy. Your clinician may add visits or tests.</p>';
+  chartInto($('#pt-chart', body), 680, function(W){
+    return trackSvg({ min: 0, max: 42, bands: PRENATAL.bands, ticks: ticks, items: PRENATAL.items,
+      label: 'Typical prenatal visits, tests and vaccines by week of pregnancy' }, W);
+  });
 };
 
 /* ================================================= vaccine timeline
@@ -963,16 +1030,18 @@ T['well-visits'] = function(el){
   var first = VISITS.filter(function(v){ return v.m <= 36; });
   var dots = first.map(function(v){ return { from: v.m, label: v.at, color: v.flag ? '#B4467A' : '#2F7E98' }; });
   // place labels on alternating rows by giving each its own lane via the helper
-  body.innerHTML = '<p style="margin:0 0 6px"><strong>Birth to 3 years</strong>: most of the visits happen here.</p><div class="chart">' +
-    trackSvg({ min: 0, max: 36, ticks: [0, 6, 12, 18, 24, 30, 36].map(function(m){ return { v: m, label: m === 0 ? 'birth' : m + ' mo' }; }),
-      bands: [{ from: 0, to: 12, label: '7 checkups by age 1', color: '#D7E9F0' }, { from: 12, to: 36, label: 'toddler years', color: '#E6DDF2' }],
-      items: dots, label: 'Recommended checkups from birth to 3 years' }) + '</div>' +
+  body.innerHTML = '<p style="margin:0 0 6px"><strong>Birth to 3 years</strong>: most of the visits happen here.</p><div class="chart" id="wv-chart"></div>' +
     '<div class="legend"><span><i style="background:#2F7E98"></i>Checkup</span><span><i style="background:#B4467A"></i>Checkup with developmental or autism screening</span></div>' +
     '<p style="margin:14px 0 6px"><strong>Age 3 to 21</strong>: one checkup every year.</p>' +
     '<ul class="timeline-list" style="--stage:#2F7E98">' + VISITS.filter(function(v){ return v.what; }).map(function(v){
       return '<li><strong>' + esc(v.at) + '</strong>' + esc(v.what) + '</li>';
     }).join('') + '</ul>' +
     '<p class="tool-src">From the American Academy of Pediatrics Bright Futures schedule. Your pediatrician may add visits.</p>';
+  chartInto($('#wv-chart', body), 560, function(W){
+    return trackSvg({ min: 0, max: 36, ticks: [0, 6, 12, 18, 24, 30, 36].map(function(m){ return { v: m, label: m === 0 ? 'birth' : m + ' mo' }; }),
+      bands: [{ from: 0, to: 12, label: '7 checkups by age 1', color: '#D7E9F0' }, { from: 12, to: 36, label: 'toddler years', color: '#E6DDF2' }],
+      items: dots, label: 'Recommended checkups from birth to 3 years' }, W);
+  });
 };
 
 /* ================================================= formula amounts
@@ -984,21 +1053,15 @@ var FORMULA = [
 ];
 T['formula-amounts'] = function(el){
   var body = G.toolShell(el, 'formula-amounts', 'Feeding amounts by age', 'Chart');
-  var W = 760, top = 20, rowH = 40, x0 = 170, x1 = 730, max = 9;
-  function X(v){ return x0 + (x1 - x0) * v / max; }
-  var s = '';
-  for (var v = 0; v <= max; v++){
-    s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top) + '" y2="' + (top + FORMULA.length * rowH) + '" stroke="#E4E8DE"/>';
-    s += '<text x="' + X(v) + '" y="' + (top + FORMULA.length * rowH + 16) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + ' oz</text>';
-  }
-  FORMULA.forEach(function(r, i){
-    var y = top + i * rowH + 7;
-    s += '<text x="' + (x0 - 12) + '" y="' + (y + 17) + '" font-size="13.5" text-anchor="end" fill="#223028">' + esc(r.label) + '</text>';
-    s += '<rect x="' + X(r.lo) + '" y="' + y + '" width="' + Math.max(8, X(r.hi) - X(r.lo)) + '" height="24" rx="12" fill="#2F7E98"/>';
-    s += '<text x="' + (X(r.hi) + 8) + '" y="' + (y + 16.5) + '" font-size="12.5" fill="#1D3954">' + esc(r.note) + '</text>';
-  });
-  body.innerHTML = '<div class="chart">' + svg(W, top + FORMULA.length * rowH + 24, s, 'Typical formula amount per feeding by age') + '</div>' +
+  body.innerHTML = '<div class="chart" id="fa-chart"></div>' +
     '<p class="tool-src">Typical amounts per feeding for formula-fed babies. Babies vary: follow your baby\'s hunger and fullness cues and their growth at checkups, not the chart.</p>';
+  chartInto($('#fa-chart', body), 300, function(W){
+    return rangeBars(W, {
+      min: 0, max: 9, step: 1, unit: 'oz', stacked: true, label: 'Typical formula amount per feeding by age',
+      colors: { on: '#2F7E98', base: '#2F7E98', dim: '#2F7E98', inkOn: '#fff', ink: '#1D3954' },
+      rows: FORMULA.map(function(r){ return { label: r.label, sub: r.note, lo: r.lo, hi: r.hi, on: true, text: r.lo + '-' + r.hi + ' oz' }; })
+    });
+  });
 };
 
 /* ================================================= screen time by age
@@ -1023,7 +1086,7 @@ T['screen-plan'] = function(el){
   body.innerHTML = '<div class="table-wrap"><table class="screen-compare"><thead><tr><th>Age</th><th>American Academy of Pediatrics</th><th>2026 federal advisory</th></tr></thead><tbody>' +
     SCREENS.map(function(r, i){
       var on = (SC_MAP[URL_STAGE] || []).indexOf(i) >= 0;
-      return '<tr' + (on ? ' class="is-current"' : '') + '><th scope="row" style="color:' + r.color + '">' + esc(r.ages) + '</th><td>' + esc(r.aap) + '</td><td>' + esc(r.sg) + '</td></tr>';
+      return '<tr' + (on ? ' class="is-current"' : '') + '><th scope="row" style="color:' + r.color + '">' + esc(r.ages) + '</th><td data-label="American Academy of Pediatrics">' + esc(r.aap) + '</td><td data-label="2026 federal advisory">' + esc(r.sg) + '</td></tr>';
     }).join('') + '</tbody></table></div>' +
     '<p class="tool-src">AAP column: its long-standing advice for young children on HealthyChildren.org and its 2026 policy, which focuses on content and habits rather than hours. Federal column: the May 2026 advisory on screen use from the Surgeon General\'s office. Both say to keep devices out of bedrooms at night and to make a family media plan.</p>';
 };

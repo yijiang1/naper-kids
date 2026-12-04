@@ -140,7 +140,7 @@ function initHub(){
       li.hidden = !ok;
       if (ok) shown++;
       var a = li.querySelector('a');
-      if (a && a.dataset.page) a.href = a.dataset.page + (state.stage ? '?stage=' + state.stage : '') + '#tool-' + a.dataset.tool;
+      if (a && a.dataset.page) a.href = a.dataset.page + (state.stage ? '?stage=' + state.stage : '') + '#tool-' + a.dataset.toolLink;
     });
     var note = $('#toolsNote');
     if (!note) return;
@@ -205,7 +205,8 @@ function toolShell(el, id, title, tag){
 }
 
 function initTools(){
-  $$('[data-tool]').forEach(function(el){
+  // Only the tool placeholders in article bodies (<div data-tool>), never links.
+  $$('div[data-tool]').forEach(function(el){
     var fn = TOOLS[el.dataset.tool];
     if (!fn) return;
     try { fn(el); } catch (e) { if (window.console) console.error('tool ' + el.dataset.tool, e); }

@@ -31,6 +31,8 @@ import pathlib
 import re
 import sys
 
+from site_shell import site_header
+
 ROOT = pathlib.Path(__file__).parent
 GUIDE = ROOT / "guide"
 SRC = GUIDE / "src"
@@ -206,27 +208,27 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="guide.css">
 </head>
 <body class="{body_class}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="g-header">
-  <div class="g-wrap g-header-row">
-    <a class="g-brand" href="../index.html"><span class="g-logo" aria-hidden="true">N</span><span class="display">Naper Kids</span></a>
-    <nav class="g-nav" aria-label="Site">
-      <a href="../index.html">Places to go</a>
-      <a href="../index.html#care">Kids' care</a>
-      <a href="index.html" aria-current="{guide_current}">Parenting guide</a>
-    </nav>
-    <form class="g-search" action="index.html" role="search">
-      <input type="search" name="q" placeholder="Search the guide" aria-label="Search the parenting guide" autocomplete="off">
-    </form>
-  </div>
-</header>
-"""
+{header}"""
 
-FOOT = """<footer class="g-footer">
-  <div class="g-wrap">
+# The guide's search box: on article pages it searches from the header; the hub
+# has its own big box in the intro, so the header one is hidden there (guide.css).
+GUIDE_SEARCH = ('<form class="site-search g-search" action="index.html" role="search">'
+                '<input type="search" name="q" class="search-input" placeholder="Search the guide" '
+                'aria-label="Search the parenting guide" autocomplete="off"></form>')
+
+
+def head(**kw):
+    """The page head and the shared site header (site_shell.py)."""
+    kw["header"] = site_header("guide", root="../", search=GUIDE_SEARCH)
+    return HEAD.format(**kw)
+
+FOOT = """<footer class="site-footer">
+  <div class="site-wrap">
     <p><strong>Not medical advice.</strong> This guide is general information for families, written from the public sources cited on each page. It isn't a substitute for your own doctor, nurse, midwife or your child's pediatrician, who know your situation. In an emergency call 911. For a possible poisoning call Poison Help at 1-800-222-1222. In a mental health crisis call or text 988.</p>
     <p>Every article lists its sources and the date it was last reviewed. Diagrams and tools are our own, drawn from those sources; no images were copied. Guidance changes, so check the linked source if a page is getting old. Spot something wrong or out of date? Open an issue on <a href="https://github.com/yijiang1/naper-kids/issues">GitHub</a>.</p>
   </div>
@@ -261,10 +263,9 @@ def render_article(a, site, articles):
     words = len(a["text"].split())
     minutes = max(1, int(round(words / 220.0)))
 
-    out = [HEAD.format(title=esc(meta["title"] + " | Naper Kids parenting guide"),
-                       desc=esc(meta["summary"]), body_class="g-article-page",
-                       guide_current="page")]
-    out.append('<main id="main" class="g-wrap g-article-layout">')
+    out = [head(title=esc(meta["title"] + " | Naper Kids parenting guide"),
+                       desc=esc(meta["summary"]), body_class="g-article-page")]
+    out.append('<main id="main" class="site-wrap g-article-layout">')
     out.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a>'
                ' <span aria-hidden="true">/</span> <a href="index.html#stage=%s">%s</a></nav>'
                % (first_stage["id"], esc(first_stage["label"])))
@@ -348,22 +349,22 @@ def card(a, site, group=None):
 
 
 def render_hub(site, articles):
-    out = [HEAD.format(title="Parenting guide | Naper Kids",
+    out = [head(title="Parenting guide | Naper Kids",
                        desc="A sourced, plain-language guide to raising kids, from planning a pregnancy to the teen years, with interactive tools.",
-                       body_class="g-hub-page", guide_current="page")]
+                       body_class="g-hub-page")]
     newest = max(a["meta"]["reviewed"] for a in articles)
     out.append('<main id="main">')
-    out.append('<section class="hub-hero"><div class="g-wrap">')
-    out.append('<h1 class="display">Parenting guide</h1>')
-    out.append('<p class="hub-lede">From planning a pregnancy to the teen years: plain-language answers, each one sourced '
+    out.append('<section class="page-intro hub-hero"><div class="site-wrap">')
+    out.append('<h1 class="page-title">Parenting guide</h1>')
+    out.append('<p class="page-lede">From planning a pregnancy to the teen years: plain-language answers, each one sourced '
                'from pediatric and public health experts, with tools we built to make the numbers easier to see.</p>')
     out.append('<div class="hub-search"><label class="sr-only" for="hubSearch">Search the guide</label>'
-               '<input type="search" id="hubSearch" placeholder="Try &quot;fever&quot;, &quot;car seat&quot;, &quot;solids&quot;, &quot;kindergarten&quot;" autocomplete="off">'
+               '<input type="search" id="hubSearch" class="search-input" placeholder="Try &quot;fever&quot;, &quot;car seat&quot;, &quot;solids&quot;, &quot;kindergarten&quot;" autocomplete="off">'
                '<p class="hub-count" id="hubCount" aria-live="polite"></p></div>')
     out.append('</div></section>')
 
     # Stage timeline
-    out.append('<section class="g-wrap stage-strip" aria-label="Browse by age">')
+    out.append('<section class="site-wrap stage-strip" aria-label="Browse by age">')
     out.append('<p class="strip-h">Browse by age</p><ol class="stages" id="stageList">')
     out.append('<li><button type="button" class="stage-btn" data-stage="" aria-pressed="true">'
                '<span class="stage-dot all" aria-hidden="true"></span><span class="stage-name">All ages</span>'
@@ -376,14 +377,14 @@ def render_hub(site, articles):
                    % (s["id"], esc(s["label"]), s["color"], s["icon"], esc(s["label"]), esc(s["ages"]), n))
     out.append('</ol>')
     out.append('<p class="strip-h">Topic</p><div class="topics" id="topicList" role="group" aria-label="Filter by topic">')
-    out.append('<button type="button" class="topic-btn" data-topic="" aria-pressed="true">All topics</button>')
+    out.append('<button type="button" class="chip topic-btn" data-topic="" aria-pressed="true">All topics</button>')
     for t in site["topics"]:
-        out.append('<button type="button" class="topic-btn" data-topic="%s" aria-pressed="false">%s</button>'
+        out.append('<button type="button" class="chip topic-btn" data-topic="%s" aria-pressed="false">%s</button>'
                    % (t["id"], esc(t["label"])))
     out.append('</div></section>')
 
     # Results, grouped by stage. JS filters them; without JS everything shows.
-    out.append('<section class="g-wrap results" id="results" aria-label="Articles">')
+    out.append('<section class="site-wrap results" id="results" aria-label="Articles">')
     for s in site["stages"]:
         group = [a for a in articles if s["id"] in a["meta"]["stages"]]
         group.sort(key=lambda a: (a["meta"]["stages"][0] != s["id"], a["meta"].get("order", 50), a["meta"]["title"]))
@@ -402,7 +403,7 @@ def render_hub(site, articles):
     out.append('</section>')
 
     # Tools
-    out.append('<section class="g-wrap tools-strip" aria-labelledby="tools-h"><h2 id="tools-h" class="display">Interactive tools</h2><p class="tools-note" id="toolsNote" aria-live="polite" hidden></p><ul class="tool-grid">')
+    out.append('<section class="site-wrap tools-strip" aria-labelledby="tools-h"><h2 id="tools-h" class="display">Interactive tools</h2><p class="tools-note" id="toolsNote" aria-live="polite" hidden></p><ul class="tool-grid">')
     by_tool = {}
     for a in articles:
         for t in a["tools"]:
@@ -411,12 +412,13 @@ def render_hub(site, articles):
         a = by_tool.get(t["id"])
         if not a:
             continue
-        out.append('<li data-stages="%s"><a href="%s.html#tool-%s" data-page="%s.html" data-tool="%s"><span class="tool-icon" aria-hidden="true">%s</span>'
-                   '<span class="tool-name">%s</span><span class="tool-desc">%s</span></a></li>'
+        out.append('<li data-stages="%s"><a href="%s.html#tool-%s" data-page="%s.html" data-tool-link="%s"><span class="tool-icon" aria-hidden="true">%s</span>'
+                   '<span class="tool-name">%s</span><span class="tool-desc">%s</span>'
+                   '<span class="tool-go">Open tool <span aria-hidden="true">&rarr;</span></span></a></li>'
                    % (esc(" ".join(t.get("stages", []))), a["slug"], t["id"], a["slug"], t["id"], t["icon"], esc(t["label"]), esc(t["desc"])))
     out.append('</ul></section>')
 
-    out.append('<section class="g-wrap about-sources" aria-labelledby="about-h"><h2 id="about-h" class="display">How this guide is made</h2>'
+    out.append('<section class="site-wrap about-sources" aria-labelledby="about-h"><h2 id="about-h" class="display">How this guide is made</h2>'
                '<ul>'
                '<li><strong>Primary sources first.</strong> Facts come from professional medical bodies (such as the American Academy of Pediatrics and the American College of Obstetricians and Gynecologists), government health and safety agencies (such as the CDC, NIH and NHTSA), and Illinois state agencies and laws for anything local.</li>'
                '<li><strong>Every claim is numbered.</strong> Each article lists its sources with links and the date we read them, and shows when the page was last reviewed.</li>'

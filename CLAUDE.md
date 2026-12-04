@@ -32,12 +32,24 @@ file.
   `rating` and `rating_count`. Google's phone/address/website are never
   copied onto care entries (they disagreed with the providers' own sites);
   care results never become candidates.
+- **`site.css` + `site_shell.py`** — the one shared design for every page
+  (Dec 2026): color/radius/font tokens, base type, the header (N logo +
+  "Naper Kids", the Places to go / Kids' care / Parenting guide pill nav, a
+  search slot), the page intro (`.page-intro` title + lede), `.chip`,
+  `.search-input` and the footer band. `site_shell.site_header()` writes the
+  header markup for both builds, so the nav can't drift between pages. Change
+  the look here, not per page. On the map page Places/Kids' care are buttons
+  (`.mode-tab`, `setMode()` marks `aria-pressed`; Kids' care starts `hidden`
+  until the data has a care list); on guide pages all three are links.
 - **`index_template.html`** — the real source of the page: markup, CSS, and
-  all JS logic (filtering, sorting, the map, favorites, voting). Has one
-  placeholder, `__VENUES_JSON__`, where the data gets inlined at build time.
-- **`build.py`** — reads `venues.json` + `index_template.html`, substitutes
-  the placeholder, writes `index.html`. Run this after editing either
-  source file.
+  all JS logic (filtering, sorting, the map, favorites, voting). Placeholders:
+  `/*__SITE_CSS__*/` (site.css is inlined there, so `index.html` stays one
+  self-contained file), `__SITE_HEADER__` and `__VENUES_JSON__`. Its own CSS
+  only adds the map page's parts and keeps its denser 15px body text; the
+  intro's title (`#pageTitle`) and blurb switch with the mode.
+- **`build.py`** — reads `venues.json` + `index_template.html`, fills in the
+  shared CSS and header and the data, writes `index.html`. Run this after
+  editing any of those files (site.css too).
 - **`index.html`** — the generated, self-contained output. This is what
   actually gets opened / hosted / shared. **Don't hand-edit this file** —
   edits get overwritten on the next build. Edit `index_template.html` or
@@ -116,10 +128,20 @@ Places / Kids' care tabs).
   age strip, topic chips, cards, tools list), `guide/<slug>.html` and
   `guide/search-index.js`, and deletes pages whose source is gone. Those are
   generated: edit `guide/src` and rerun. `--check` validates without writing.
-  `guide/guide.css`, `guide/guide.js` (hub filters/search, table of contents)
-  and `guide/tools.js` (the tools) are hand-written.
+  `guide/guide.css` (guide-only styles on top of `../site.css`), `guide/guide.js`
+  (hub filters/search, table of contents) and `guide/tools.js` (the tools) are
+  hand-written. After editing `site.css` or `site_shell.py`, rerun both
+  `build.py` and `build_guide.py`.
 - **Tools** are `<div data-tool="id"></div>` in an article body; `tools.js`
-  draws them (SVG built in JS, no libraries, no network) and every number they
+  draws them into every `div[data-tool]` (the hub's links to them use
+  `data-tool-link`: before Dec 2026 they used `data-tool` too and every tool
+  got drawn, squashed, inside its link card on the hub). Charts go through
+  `chartInto(host, min, draw)`, which draws the SVG at the width it actually
+  gets (up to 820px) so text stays at real size, redraws when the width
+  changes, and lets a chart that needs more than `min` scroll sideways with a
+  hint (due date 640, prenatal 680, checkups 560). Range bars (weight gain,
+  sleep, formula) share `rangeBars()`, which stacks each label above its bar
+  under 560px. Tools are SVG built in JS (no libraries, no network), and every number they
   use is cited in the article that hosts them, named in a comment above each
   data block. Change the article and the tool together. Anything a visitor
   types (dates, weights, milestone ticks) stays in `localStorage`.

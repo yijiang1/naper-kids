@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """
-Rebuilds index.html from index_template.html + venues.json.
+Rebuilds index.html from index_template.html + venues.json, with the shared
+site header (site_shell.py) and stylesheet (site.css) filled in.
 
 Run this after editing either source file:
     python3 build.py
 
 index.html is generated output — don't hand-edit it, your changes will be
 overwritten the next time this runs. Edit index_template.html (markup/CSS/JS)
-or venues.json (the data) instead.
+or venues.json (the data) instead; the shared look is site.css and site_shell.py.
 """
 
 import json
 import pathlib
+
+from site_shell import site_css, site_header
 
 ROOT = pathlib.Path(__file__).parent
 TEMPLATE = ROOT / "index_template.html"
@@ -43,7 +46,18 @@ def main():
     if "__VENUES_JSON__" not in template:
         raise SystemExit("index_template.html is missing the __VENUES_JSON__ placeholder")
 
-    output = template.replace("__VENUES_JSON__", venues_json_text)
+    for marker in ("__SITE_HEADER__", "/*__SITE_CSS__*/"):
+        if marker not in template:
+            raise SystemExit("index_template.html is missing the %s placeholder" % marker)
+
+    # One search box; placeSearch() moves it into the phone's sticky bar.
+    search = ('<div class="search-wrap">'
+              '<input type="search" id="search" class="search-input" placeholder="Search by name or vibe\u2026" '
+              'aria-label="Search places" enterkeyhint="search" autocomplete="off"></div>')
+    header = site_header("places", app=True, search=search)
+    output = (template.replace("/*__SITE_CSS__*/", site_css())
+                      .replace("__SITE_HEADER__", header)
+                      .replace("__VENUES_JSON__", venues_json_text))
     OUTPUT.write_text(output, encoding="utf-8")
     print(f"Wrote {OUTPUT} ({len(output):,} bytes)")
 

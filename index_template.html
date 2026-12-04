@@ -12,16 +12,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <style>
+/*__SITE_CSS__*/
+</style>
+<style>
   :root{
     --page-w: 1680px;   /* width of every page-level container (header, toolbars, list + map, footer) */
-    --bg: #F1F3EA;
-    --panel: #FFFFFF;
-    --ink: #223028;
-    --ink-soft: #5B6960;
-    --line: #DDE3D6;
-    --accent: #3F6B4F;
-    --accent-ink: #FFFFFF;
-    --gold: #E3A83B;
+    --wrap-w: var(--page-w);   /* the shared header, intro and footer follow the page width */
+    /* Colors, fonts and radii come from site.css (inlined above). */
 
     --cat-parks: #3F6B4F;
     --cat-splash: #3E86A0;
@@ -36,96 +33,13 @@
     --care-h: 34px;     /* the phone map view's one-line 911 note */
   }
 
-  *{box-sizing:border-box;}
-  [hidden]{display:none !important;}
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Inter',system-ui,-apple-system,sans-serif;
-    font-size:15px;
-    line-height:1.5;
-  }
+  body{font-size:15px;line-height:1.5;}   /* the map page is denser than the guide */
 
-  .display{
-    font-family:'Fredoka',system-ui,sans-serif;
-    font-weight:600;
-  }
+  /* The header, nav, intro and search box styles are in site.css. Here: where the
+     map page's search box sits (it moves to the phone's sticky bar, see placeSearch()). */
+  .search-wrap{flex:1 1 200px;max-width:320px;margin-left:auto;min-width:0;}
+  .appbar .search-wrap{margin-left:0;max-width:none;}
 
-  header{
-    padding:20px 20px 14px;
-    border-bottom:1px solid var(--line);
-    background:var(--panel);
-  }
-  .header-row{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:16px;
-    max-width:var(--page-w);
-    margin:0 auto;
-    flex-wrap:wrap;
-  }
-  .title-block h1{
-    font-size:26px;
-    margin:0;
-    letter-spacing:0.2px;
-  }
-  .title-block p{
-    margin:4px 0 0;
-    color:var(--ink-soft);
-    font-size:14px;
-  }
-  .search-wrap{flex:0 0 260px;}
-  .search-wrap input{
-    width:100%;
-    padding:10px 14px;
-    border-radius:10px;
-    border:1px solid var(--line);
-    background:var(--bg);
-    font-family:inherit;
-    font-size:14px;
-    color:var(--ink);
-    -webkit-appearance:none;
-    appearance:none;
-  }
-  .search-wrap input:focus{
-    outline:2px solid var(--accent);
-    outline-offset:1px;
-  }
-
-  /* "Places to go" / "Kids' care" switch under the title. */
-  .mode-row{max-width:var(--page-w);margin:14px auto 0;}
-  .mode-tabs{
-    display:inline-flex;
-    gap:2px;
-    padding:3px;
-    border:1px solid var(--line);
-    border-radius:999px;
-    background:var(--bg);
-  }
-  .mode-tab{
-    border:0;
-    background:transparent;
-    color:var(--ink-soft);
-    font-family:inherit;
-    font-size:13.5px;
-    font-weight:600;
-    min-height:36px;
-    padding:0 16px;
-    border-radius:999px;
-    cursor:pointer;
-  }
-  .mode-tab[aria-pressed="true"]{background:var(--ink);color:#fff;}
-  .mode-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-  .guide-link{
-    display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;
-    border:1px solid var(--line);border-radius:999px;background:var(--panel);
-    color:var(--accent);font-size:13.5px;font-weight:600;text-decoration:none;
-  }
-  .guide-link:hover{border-color:var(--accent);}
-  .guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .mode-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   /* Kids' care mode drops the controls that only make sense for fun outings. */
   body.mode-care .places-only{display:none !important;}
   body:not(.mode-care) .care-only{display:none !important;}
@@ -149,29 +63,11 @@
     flex-wrap:wrap;
     align-items:center;
   }
-  .chip{
-    border:1px solid var(--line);
-    background:var(--panel);
-    color:var(--ink);
-    padding:7px 13px;
-    border-radius:999px;
-    font-size:13px;
-    font-family:inherit;
-    cursor:pointer;
-    display:inline-flex;
-    align-items:center;
-    gap:7px;
-    transition:background .15s ease, color .15s ease, border-color .15s ease;
-  }
+  /* .chip itself is in site.css. */
   .chip .dot{
     width:8px;height:8px;border-radius:50%;
     background:var(--dot,var(--ink-soft));
     flex:0 0 auto;
-  }
-  .chip.active{
-    background:var(--ink);
-    border-color:var(--ink);
-    color:#fff;
   }
   .chip.age.active{
     background:#2F5C8A;
@@ -183,7 +79,6 @@
     border-color:var(--gold);
     color:#fff;
   }
-  .chip:disabled{opacity:.6;cursor:default;}
   .tools-right{
     margin-left:auto;
     display:inline-flex;
@@ -657,14 +552,7 @@
   }
   .empty .chip{margin-top:12px;}
 
-  footer{
-    max-width:var(--page-w);
-    margin:0 auto 30px;
-    padding:0 20px;
-    color:var(--ink-soft);
-    font-size:12.5px;
-  }
-  footer p{margin:0 0 8px;max-width:900px;}   /* the page is wide now; keep the fine print readable */
+  /* The footer is the shared .site-footer (site.css). */
 
   /* ---- The filter panel's pieces, shared by the phone sheet and the desktop dropdown. ---- */
   .sheet-head{
@@ -727,7 +615,7 @@
       border-width:1px 0;
     }
     .sort-select{display:none;}   /* nothing to sort without a list */
-    footer{margin-top:22px;}
+    .site-footer{margin-top:22px;}
 
     /* The floating bar, clear of Leaflet's zoom buttons at the top left. */
     .map-bar{
@@ -801,14 +689,7 @@
   /* ---- Phones and small tablets: one column, sticky search + Filters bar,
      filters in a full-screen sheet, floating List/Map switch. ---- */
   @media (max-width: 860px){
-    header{padding:16px 16px 12px;}
-    .header-row{display:block;}
-    .title-block h1{font-size:24px;}
-    .mode-tabs{display:flex;flex:1 1 auto;}
-    .mode-tab{flex:1 1 0;min-height:44px;}
-    .guide-link{min-height:44px;}
     .care-banner{padding:0 16px;}
-    .title-block p{font-size:13.5px;}
 
     .appbar{
       display:flex;
@@ -830,7 +711,7 @@
       gap:7px;
       min-height:44px;
       padding:0 12px;
-      border-radius:10px;
+      border-radius:999px;
       border:1px solid var(--line);
       background:var(--panel);
       color:var(--ink);
@@ -871,8 +752,9 @@
       border-radius:0;
       border-width:1px 0 0;
     }
-    body.view-map header,
-    body.view-map footer,
+    body.view-map .site-header,
+    body.view-map .page-intro,
+    body.view-map .site-footer,
     body.view-map .count-line,
     body.view-map .rain-hint-row{display:none;}
     /* Kids' care keeps its 911 note over the map, squeezed to one line so the map
@@ -897,7 +779,7 @@
     /* Lift the switch above Leaflet's attribution line, which Esri's terms require us to show. */
     body.view-map .view-switch{bottom:calc(56px + env(safe-area-inset-bottom, 0px));}
 
-    footer{padding:0 16px;margin-bottom:96px;}  /* clear the floating switch */
+    .site-footer{padding-bottom:96px;}  /* clear the floating switch */
 
     .card-actions .act-map{display:inline-flex;}
     body:not(.view-map) .map-empty{display:none !important;}   /* in list view the list says it */
@@ -1068,7 +950,8 @@
     .free-toggle{min-height:44px;padding:0 16px;font-size:14px;}
     .free-toggle input{width:18px;height:18px;}
     .sort-select{min-height:44px;font-size:16px;padding-top:0;padding-bottom:0;}
-    .search-wrap input{min-height:44px;font-size:16px;}
+    .search-input{min-height:44px;font-size:16px;}
+    .nav-item{min-height:44px;}
     .rain-hint{padding:12px 14px;}
     .card-actions{margin-top:10px;}
     .card-actions .act{min-height:44px;font-size:14px;}
@@ -1085,27 +968,13 @@
 </head>
 <body>
 
-<header>
-  <div class="header-row">
-    <div class="title-block">
-      <h1 class="display">Naper Kids</h1>
-      <p id="headerBlurb">Places to take the kids around Naperville and the greater Chicago area — parks, splash pads, museums, restaurants with kids' menus, and more.</p>
-    </div>
-    <!-- On phones this moves into the sticky .appbar below (see placeSearch()). -->
-    <div class="search-wrap">
-      <input type="search" id="search" placeholder="Search by name or vibe…" aria-label="Search places" enterkeyhint="search" autocomplete="off">
-    </div>
+__SITE_HEADER__
+<section class="page-intro compact">
+  <div class="site-wrap">
+    <h1 class="page-title" id="pageTitle">Places to go</h1>
+    <p class="page-lede" id="headerBlurb">Places to take the kids around Naperville and the greater Chicago area — parks, splash pads, museums, restaurants with kids' menus, and more.</p>
   </div>
-  <div class="mode-row" id="modeRow">
-    <!-- The two tabs hide until venues.json has a "care" list. -->
-    <div class="mode-tabs" id="modeTabs" role="group" aria-label="What to browse" hidden>
-      <button class="mode-tab" type="button" data-mode="places" aria-pressed="true">Places to go</button>
-      <button class="mode-tab" type="button" data-mode="care" aria-pressed="false">Kids' care</button>
-    </div>
-    <!-- The parenting guide is a separate set of static pages in guide/ (built by build_guide.py). -->
-    <a class="guide-link" href="guide/index.html">Parenting guide <span aria-hidden="true">&rarr;</span></a>
-  </div>
-</header>
+</section>
 
 <div class="care-banner care-only">
   <p>Emergency? Call 911. Reference list only, not medical advice — call ahead to confirm hours, insurance and new patients.</p>
@@ -1196,11 +1065,13 @@
 
 <button class="view-switch" id="btnViewSwitch" type="button" aria-label="Show map"></button>
 
-<footer>
+<footer class="site-footer">
+  <div class="site-wrap">
   <p class="care-only">Hospital, urgent care and dentist details were copied by hand from each provider's own website on the date shown on its card. Hours, insurance and new-patient status change often, and the local hospitals' pediatric ERs keep different hours from their main ERs — call before you go, and call 911 in an emergency. Star ratings and review counts come from Google and are refreshed weekly; they're one family-to-family signal, not a measure of medical quality. "Pediatric ER" here means the hospital says it is state-approved or designated for children's emergencies; this page isn't a medical referral or a ranking.</p>
   <p class="places-only">Data pulled from Google Places; admission prices, suggested ages, and kids' menus researched and kept up by hand — the age tag is a rough guide based on what's there, not an official rating. Each kids' menu is copied from the restaurant's own site on the date shown, so menus and prices may have changed since.</p>
   <p>Favorites and "Best age?" votes are saved in this browser only, so they won't show up for anyone opening the page elsewhere.<span class="places-only" id="soundNote"> "Music volume" ratings are anonymous, one per browser per place, and shared with other visitors; they're opinions, and a place can sound different at lunch and at Friday dinner.</span></p>
   <p>Hours, openings, and prices change — worth a quick check before you go.<span id="dataDate"></span></p>
+  </div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -1415,7 +1286,7 @@ function placeSearch(){
     const bar = document.getElementById('appbar');
     if(wrap.parentNode !== bar) bar.insertBefore(wrap, document.getElementById('btnFilters'));
   } else {
-    const row = document.querySelector('.header-row');
+    const row = document.querySelector('.site-header-row');
     if(wrap.parentNode !== row) row.appendChild(wrap);
   }
 }
@@ -2448,6 +2319,7 @@ function setMode(next, quiet){
   allVenues = inCare() ? careData : placesData;
   document.body.classList.toggle('mode-care', inCare());
   document.querySelectorAll('.mode-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  document.getElementById('pageTitle').textContent = inCare() ? "Kids' care" : 'Places to go';
   document.getElementById('headerBlurb').textContent = inCare()
     ? "Children's ERs, urgent care and pediatric dentists in and around Naperville — hours, phone numbers, insurance and what each offers for kids."
     : "Places to take the kids around Naperville and the greater Chicago area — parks, splash pads, museums, restaurants with kids' menus, and more.";
@@ -2640,7 +2512,7 @@ document.getElementById('seasonChip').addEventListener('click', () => { showOutO
   placesData = dataMeta.venues;
   careData = Array.isArray(dataMeta.care) ? dataMeta.care : [];
   allVenues = placesData;
-  document.getElementById('modeTabs').hidden = careData.length === 0;
+  document.querySelector('.mode-tab[data-mode="care"]').hidden = careData.length === 0;
   if(!navigator.geolocation) document.getElementById('btnNearMe').hidden = true;
   document.getElementById('soundNote').hidden = !SOUND_API;
   showDataDate();

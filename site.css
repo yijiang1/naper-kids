@@ -1,0 +1,154 @@
+/* Naper Kids: the shared look for every page (map, Kids' care, parenting guide).
+   Hand-written. build.py inlines this file into index.html (so the map page stays
+   one self-contained file); the guide pages link it as ../site.css. Change the
+   look here once rather than per page. The header markup itself comes from
+   site_shell.py, also shared. */
+:root{
+  /* Colors */
+  --bg: #F1F3EA;
+  --panel: #FFFFFF;
+  --ink: #223028;
+  --ink-soft: #55635A;
+  --line: #DDE3D6;
+  --line-strong: #C9D2C2;
+  --accent: #3F6B4F;
+  --accent-ink: #FFFFFF;
+  --accent-tint: #EEF3EA;
+  --gold: #E3A83B;
+  --link: #2C5A87;
+  --link-hover: #1C3F63;
+
+  /* Shape */
+  --r-sm: 10px;     /* inputs, small buttons */
+  --r-md: 14px;     /* cards */
+  --r-lg: 16px;     /* panels, article, tools */
+  --r-pill: 999px;  /* nav, chips, toggles, search */
+  --shadow-1: 0 1px 2px rgba(34,48,40,.05);
+  --shadow-2: 0 4px 14px rgba(34,48,40,.10);
+
+  /* Type */
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fredoka', system-ui, sans-serif;
+
+  /* Layout. Each page sets --wrap-w to its content width (the map page uses its
+     wider --page-w); header, intro and footer all follow it. */
+  --wrap-w: 1180px;
+  --gutter: 20px;
+  --header-h: 64px;
+}
+@media (max-width: 640px){ :root{ --gutter: 16px; } }
+
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+.display{font-family:var(--font-display);font-weight:600;}
+a{color:var(--link);}
+a:hover{color:var(--link-hover);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--panel);padding:8px 12px;z-index:3000;border-radius:var(--r-sm);}
+.skip:focus{left:8px;}
+.site-wrap{max-width:var(--wrap-w);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
+
+/* ---- Header: brand, the three-way nav, and a search box on the right. ---- */
+.site-header{background:var(--panel);border-bottom:1px solid var(--line);}
+.site-header-row{
+  display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;
+  min-height:var(--header-h);padding-top:10px;padding-bottom:10px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:9px;flex:none;
+  color:var(--ink);text-decoration:none;
+  font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1;letter-spacing:.2px;
+}
+.brand:hover{color:var(--ink);}
+.brand-logo{
+  width:32px;height:32px;border-radius:50%;flex:none;
+  background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;
+  font:600 18px/1 var(--font-display);
+}
+.site-nav{
+  display:inline-flex;gap:2px;padding:3px;flex:none;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);
+}
+.nav-item{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:36px;padding:0 16px;border:0;border-radius:var(--r-pill);
+  background:transparent;color:var(--ink-soft);
+  font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
+  text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+.nav-item:hover{color:var(--ink);background:rgba(255,255,255,.75);}
+.nav-item[aria-current="page"],
+.nav-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
+.site-search{margin-left:auto;flex:1 1 200px;max-width:320px;min-width:0;}
+
+/* One search box style for every page. */
+.search-input{
+  width:100%;min-height:42px;padding:9px 18px;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);
+  font-family:inherit;font-size:14.5px;color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+}
+.search-input::placeholder{color:#7A867E;}
+.search-input:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--panel);}
+
+/* Narrow: the nav takes its own full-width row under the brand. */
+@media (max-width: 800px){
+  .site-header-row{gap:10px;}
+  .site-nav{order:3;flex:1 1 100%;}
+  .nav-item{flex:1 1 0;min-height:44px;padding:0 6px;font-size:13.5px;}
+  .site-search{flex:1 1 0;max-width:none;}
+  .search-input{font-size:16px;min-height:44px;}   /* 16px stops iOS zooming on focus */
+}
+
+/* ---- Page intro: the title and one-line description under the header. ---- */
+.page-intro{background:linear-gradient(180deg, var(--panel), var(--bg));}
+.page-intro .site-wrap{padding-top:30px;padding-bottom:16px;}
+.page-title{font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1.15;margin:0;}
+.page-lede{color:var(--ink-soft);font-size:17px;line-height:1.55;max-width:780px;margin:8px 0 0;}
+/* The map page needs its height for the map, so its intro is shorter. */
+.page-intro.compact .site-wrap{padding-top:18px;padding-bottom:4px;}
+.page-intro.compact .page-title{font-size:28px;}
+.page-intro.compact .page-lede{font-size:15px;margin-top:4px;}
+@media (max-width: 640px){
+  .page-intro .site-wrap{padding-top:22px;}
+  .page-title{font-size:28px;}
+  .page-lede{font-size:15.5px;}
+  .page-intro.compact .site-wrap{padding-top:14px;}
+  .page-intro.compact .page-title{font-size:24px;}
+  .page-intro.compact .page-lede{font-size:14px;}
+}
+
+/* ---- Chips: filter and topic buttons on every page. ---- */
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:36px;padding:0 14px;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
+  color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:500;line-height:1.2;
+  cursor:pointer;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.chip:hover{border-color:var(--line-strong);}
+.chip.active,
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+.chip:disabled{opacity:.6;cursor:default;}
+
+/* ---- Footer ---- */
+.site-footer{
+  margin-top:32px;padding:20px 0 28px;
+  border-top:1px solid var(--line);background:var(--panel);
+  color:var(--ink-soft);font-size:13px;line-height:1.55;
+}
+.site-footer p{max-width:900px;margin:0 0 8px;}   /* keep the fine print readable on wide pages */
+.site-footer p:last-child{margin-bottom:0;}

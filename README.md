@@ -154,6 +154,7 @@ change.
 | `index_template.html` | The actual source (markup/CSS/JS) — edit this, not `index.html` |
 | `venues.json` | The data the dashboard reads |
 | `build.py` | Regenerates `index.html` from the two files above |
+| `site.css`, `site_shell.py` | The shared look (colors, fonts, header and nav, chips, footer) used by the map page and the parenting guide |
 | `update_venues.py` | Refreshes `venues.json` from Google Places |
 | `test_update_venues.py` | Checks the updater can't lose your hand-written data (no key needed) |
 | `CLAUDE.md` | Dev notes — architecture, constraints, what's not done yet |
