@@ -323,8 +323,8 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 .recipe-h{font-weight:700;margin:12px 0 4px;}
 .recipe-note{font-size:15px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;}
 .table-note{font-size:14px;color:var(--ink-soft);margin-top:6px;}
-.rf-tip{margin:14px 0 8px;}
-.rf-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;}
+.tool-body .rf-tip{margin:14px 0 10px;}
+.a-body .rf-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;}
 .rf-list li{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;background:var(--bg);}
 .rf-list a{font-weight:700;display:block;}
 .rf-list span{display:block;font-size:14px;color:var(--ink-soft);}
