@@ -43,6 +43,8 @@
      "icon": "<svg viewBox='0 0 24 24'><path d='M20 15A8 8 0 1 1 9 4a6 6 0 0 0 11 11z'/></svg>"},
     {"id": "milestones", "stages": ["newborn", "baby", "toddler", "preschool"], "label": "Milestone checklist", "desc": "What most children do by each age, 2 months to 5 years.",
      "icon": "<svg viewBox='0 0 24 24'><path d='M4 6h4M4 12h4M4 18h4M11 6l2 2 4-4M11 13h9M11 19h9'/></svg>"},
+    {"id": "quests", "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"], "label": "Growing-up quests", "desc": "A game for each of your kids: milestones and checkups become achievements, and big steps like the pacifier or potty become quests.",
+     "icon": "<svg viewBox='0 0 24 24'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'/></svg>"},
     {"id": "car-seat", "stages": ["newborn", "baby", "toddler", "preschool", "school"], "label": "Car seat stage finder", "desc": "Which seat fits your child, and what Illinois law requires.",
      "icon": "<svg viewBox='0 0 24 24'><path d='M7 4c3 0 4 3 4 6v4h6l2 6H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2z'/></svg>"},
     {"id": "vaccine-timeline", "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"], "label": "Vaccine timeline", "desc": "Which shots happen at which ages, under the AAP and CDC schedules.",
