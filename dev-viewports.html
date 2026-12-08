@@ -29,7 +29,8 @@ widths.forEach(function(w){
   f.innerHTML = '<figcaption>' + w + 'px</figcaption>';
   var fr = document.createElement('iframe');
   fr.style.width = w + 'px';
-  fr.src = CASES[c] + (CASES[c].indexOf('#') < 0 && c !== 'article' ? '' : '');
+  var parts = CASES[c].split('#');
+  fr.src = parts[0] + '?r=' + Date.now() + (parts[1] ? '#' + parts[1] : '');
   fr.onload = function(){ setTimeout(function(){ check(fr, w); }, 600); };
   f.appendChild(fr); row.appendChild(f);
 });
