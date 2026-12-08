@@ -62,8 +62,8 @@ html{scroll-padding-top:16px;}
    under each name is left out here; the open age panel shows it. */
 @media (max-width:520px){
   .timeline{padding:4px 0 10px;}
-  .timeline::before{top:45.5px;height:3px;}
-  .timeline .stage-btn{display:grid;grid-template-rows:18px 30px 18px;row-gap:4px;justify-items:center;align-items:center;padding:6px 0 4px;}
+  .timeline::before{top:48.5px;height:3px;}
+  .timeline .stage-btn{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:18px 30px 18px;row-gap:7px;justify-items:center;align-items:center;padding:6px 0 4px;}
   .timeline .stage-dot{grid-row:2;width:30px;height:30px;}
   .timeline .stage-dot svg{width:17px;height:17px;}
   .timeline .stage-name{grid-row:3;margin:0;font-size:12.5px;white-space:nowrap;}
@@ -72,6 +72,14 @@ html{scroll-padding-top:16px;}
   .timeline li:last-child .stage-name{justify-self:end;margin-right:6px;}
   .timeline .stage-age{display:none;}
   .timeline .stage-btn[aria-pressed="true"]::after{bottom:-10px;}
+  .timeline .stage-dot{box-shadow:0 0 0 3px var(--panel);}
+  .timeline .stage-btn[aria-pressed="true"] .stage-dot{transform:scale(1.1);box-shadow:0 0 0 3px var(--panel), 0 0 0 5px var(--stage);}
+}
+/* Under ~380px a column is under 50px: smaller dots keep a gap between them. */
+@media (max-width:380px){
+  .timeline .stage-dot{width:26px;height:26px;}
+  .timeline .stage-dot svg{width:15px;height:15px;}
+  .timeline .stage-name{font-size:12px;}
 }
 /* Bigger touch targets in the age view on phones (44px is the usual minimum). */
 @media (max-width:640px){
