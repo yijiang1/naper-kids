@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01",
+  "generated_at": "2026-12-08",
   "center": {
     "lat": 41.7508,
     "lng": -88.1535
@@ -3280,12 +3280,12 @@
       "tags": [
         "sensory"
       ],
+      "indoor": true,
       "sensory_support": {
         "note": "Built for kids of all abilities, including autistic kids, with sensory swings and a calm-down area.",
         "url": "https://werockthespectrumnaperville.com/open-play/",
         "checked": "2026-12-03"
-      },
-      "indoor": true
+      }
     },
     {
       "id": "aurora-regional-fire-museum",
@@ -3372,14 +3372,14 @@
       "note": "Free, accessible splash pad with a shade pergola and long evening hours.",
       "cost": "Free",
       "age": "Kids — parents must supervise",
-      "tags": [
-        "water-play",
-        "shade"
-      ],
       "season": {
         "from": 5,
         "to": 9
-      }
+      },
+      "tags": [
+        "water-play",
+        "shade"
+      ]
     },
     {
       "id": "splash-country-water-park",
@@ -3393,10 +3393,10 @@
       "note": "Fox Valley Park District water park with a 1,100-foot lazy river, two tube slides, an enclosed spray area for kids under 48 inches, a zero-depth pool and sand play.",
       "cost": "Check website",
       "age": "All ages — separate area for kids under 48 inches",
+      "season": "summer",
       "tags": [
         "water-play"
-      ],
-      "season": "summer"
+      ]
     },
     {
       "id": "lisle-library",
@@ -3610,8 +3610,8 @@
       "note": "Go-karts on two tracks including a slick track, plus mini golf, bumper boats, Water Wars and an indoor game room.",
       "cost": "Check website",
       "age": "All ages",
-      "indoor": "partly",
-      "season": "summer"
+      "season": "summer",
+      "indoor": "partly"
     }
   ],
   "care": [
@@ -3625,8 +3625,8 @@
       "address": "801 S Washington St, Naperville, IL 60540",
       "phone": "(630) 527-3000",
       "website": "https://www.endeavorhealth.org/locations/edward-hospital-emergency-pediatric-emergency-department",
-      "rating": 3.7,
-      "rating_count": 1008,
+      "rating": 3.6,
+      "rating_count": 1010,
       "hours": "ER open 24/7",
       "insurance": {
         "summary": "List not readable here; call to check your plan",
@@ -3666,8 +3666,8 @@
       "address": "25 N Winfield Rd, Winfield, IL 60190",
       "phone": "(630) 933-2600",
       "website": "https://www.nm.org/conditions-and-care-areas/pediatrics/pediatric-emergency-department",
-      "rating": 3.4,
-      "rating_count": 14,
+      "rating": 3.6,
+      "rating_count": 13,
       "hours": "Pediatric ER about 9 AM–1 AM (shorter on weekends/holidays — call to confirm); main ER open 24/7",
       "insurance": {
         "summary": "Most big carriers, plus Medicare, Medicaid and some HealthChoice Illinois plans",
@@ -3729,7 +3729,7 @@
       "phone": "(800) 323-2862",
       "website": "https://www.advocatehealth.com/gsam/health-services/emergency-services",
       "rating": 3.4,
-      "rating_count": 686,
+      "rating_count": 689,
       "hours": "ER open 24/7",
       "insurance": {
         "summary": "Most big carriers, marketplace plans and most HealthChoice Illinois plans",
@@ -3864,7 +3864,7 @@
       "phone": "(630) 470-4878",
       "website": "https://pmpediatriccare.com/location/naperville/",
       "rating": 4.6,
-      "rating_count": 1299,
+      "rating_count": 1303,
       "hours": "Mon–Sat 10 AM–10 PM, Sun 8 AM–10 PM (final registration 20 min before close)",
       "age": "0–26",
       "insurance": {
@@ -4062,7 +4062,7 @@
       "phone": "(630) 527-8686",
       "website": "https://www.smallsmiles.org",
       "rating": 4.8,
-      "rating_count": 133,
+      "rating_count": 132,
       "insurance": {
         "summary": "\"Most major\" plans; no list posted, so call",
         "medicaid": "unknown",
@@ -4089,7 +4089,7 @@
       "phone": "(630) 778-9500",
       "website": "https://www.endeavorhealth.org/providers/cory-grathwol",
       "rating": 4.9,
-      "rating_count": 393,
+      "rating_count": 395,
       "insurance": {
         "summary": "No list published; call the office",
         "medicaid": "unknown",
@@ -4879,7 +4879,7 @@
       "lat": 41.516765,
       "lng": -87.9810443,
       "address": "375 Veterans Pkwy, New Lenox, IL 60451",
-      "rating": 4.3,
+      "rating": 4.2,
       "phone": "(815) 469-1199",
       "website": "https://kidswork.org/",
       "hours": null,
@@ -4991,7 +4991,7 @@
       "lat": 41.9571162,
       "lng": -87.8040947,
       "address": "4167 N Harlem Ave, Chicago, IL 60706",
-      "rating": 4.2,
+      "rating": 4.3,
       "phone": "(847) 261-2838",
       "website": "http://www.nextlevelplaycenter.com/",
       "hours": null,
@@ -6383,7 +6383,7 @@
       "lat": 41.7661554,
       "lng": -88.3639933,
       "address": "1971 W Galena Blvd, Aurora, IL 60506",
-      "rating": 4.3,
+      "rating": 4.2,
       "phone": "(630) 229-0444",
       "website": "http://www.megafunpark.com/",
       "hours": null,
@@ -7821,7 +7821,7 @@
       "lat": 41.88398,
       "lng": -88.205473,
       "address": "118 W Washington St, West Chicago, IL 60185",
-      "rating": 4.6,
+      "rating": 4.5,
       "phone": "(630) 231-1552",
       "website": "http://www.wcpld.info/",
       "hours": null,
@@ -8611,6 +8611,74 @@
       "cost": "",
       "age": "",
       "rating_count": 3156
+    },
+    {
+      "id": "mini-city-play-cafe",
+      "place_id": "ChIJR1tKDOUtDogRBatpa2WD7b8",
+      "name": "Mini City Play Cafe",
+      "category": "Museums & Indoor Play",
+      "lat": 41.890737,
+      "lng": -87.669772,
+      "address": "1701 W Grand Ave, Chicago, IL 60622",
+      "rating": 4.9,
+      "phone": "(312) 763-6440",
+      "website": "https://minicityplaycafe.com/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 38
+    },
+    {
+      "id": "schaumburg-township-district-library",
+      "place_id": "ChIJSwHapymvD4gRIRC8EaP9jdY",
+      "name": "Schaumburg Township District Library",
+      "category": "Libraries",
+      "lat": 42.0255895,
+      "lng": -88.0833084,
+      "address": "130 S Roselle Rd, Schaumburg, IL 60193",
+      "rating": 4.7,
+      "phone": "(847) 985-4000",
+      "website": "http://schaumburglibrary.org/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 711
+    },
+    {
+      "id": "papa-passero-s",
+      "place_id": "ChIJe70VKaZPDogRrsOSCYRLwOE",
+      "name": "Papa Passero's",
+      "category": "Restaurants",
+      "lat": 41.772541,
+      "lng": -87.975206,
+      "address": "6326 S Cass Ave, Westmont, IL 60559",
+      "rating": 4.3,
+      "phone": "(630) 963-7660",
+      "website": "http://www.papapasseros.com/menus.html",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 1428
+    },
+    {
+      "id": "the-stopalong",
+      "place_id": "ChIJm-Q-yL3SD4gR-xjakd0DHVc",
+      "name": "The StopAlong",
+      "category": "Restaurants",
+      "lat": 41.9143347,
+      "lng": -87.6838196,
+      "address": "1812 N Milwaukee Ave, Chicago, IL 60647",
+      "rating": 4.6,
+      "phone": "(773) 394-4694",
+      "website": "https://www.thestopalong.com/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 1140
     }
   ]
 }
