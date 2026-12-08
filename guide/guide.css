@@ -39,6 +39,9 @@ html{scroll-padding-top:16px;}
 .timeline .stage-btn[aria-pressed="true"]::after{content:"";position:absolute;left:50%;bottom:-2px;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-bottom-color:var(--stage);}
 /* With an age picked, the stages before it fade a little so "you are here" reads at a glance. */
 .timeline.picked .stage-btn[aria-pressed="false"] .stage-dot{opacity:.55;}
+@supports (background:color-mix(in srgb, red 50%, white)){
+  .timeline.picked .stage-btn[aria-pressed="false"] .stage-dot{opacity:1;background:color-mix(in srgb, var(--stage) 55%, var(--panel));}   /* solid, so the line doesn't show through */
+}
 .stage-dot{width:36px;height:36px;border-radius:50%;background:var(--stage);display:inline-grid;place-items:center;flex:none;}
 .stage-dot svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .stage-name{margin-top:6px;font-weight:600;font-size:14px;line-height:1.2;hyphens:manual;}
@@ -81,15 +84,6 @@ html{scroll-padding-top:16px;}
   .timeline .stage-dot svg{width:15px;height:15px;}
   .timeline .stage-name{font-size:12px;}
 }
-/* Bigger touch targets in the age view on phones (44px is the usual minimum). */
-@media (max-width:640px){
-  .stage-all,.step-btn,.tool-chips a,.date-input{min-height:44px;}
-  .age-nav .topics .chip{min-height:42px;}
-  .topics{gap:8px;}
-  .date-input{font-size:16px;}   /* under 16px, iPhones zoom the page when the box is tapped */
-  .step-btn{flex:1 1 0;justify-content:center;}
-  .stage-steps{width:100%;}
-}
 .topics{display:flex;flex-wrap:wrap;gap:6px;}   /* the buttons are the shared .chip */
 .results{margin-top:26px;}
 .stage-group{margin:0 0 30px;}
@@ -113,6 +107,16 @@ html{scroll-padding-top:16px;}
 .tool-chips a:hover{border-color:var(--line-strong);box-shadow:var(--shadow-1);}
 .tool-chips .tool-icon{width:30px;height:30px;border-radius:50%;}
 .tool-chips .tool-icon svg{width:17px;height:17px;}
+/* Bigger touch targets in the age view on phones (44px is the usual minimum).
+   It sits after the base rules for these controls so it wins. */
+@media (max-width:640px){
+  .stage-all,.step-btn,.tool-chips a,.date-input{min-height:44px;}
+  .age-nav .topics .chip{min-height:42px;}
+  .topics{gap:8px;}
+  .date-input{font-size:16px;}   /* under 16px, iPhones zoom the page when the box is tapped */
+  .step-btn{flex:1 1 0;justify-content:center;}
+  .stage-steps{width:100%;}
+}
 @media (max-width:640px){
   .group-sum{margin-left:0;}
   .results.one-stage .stage-group{padding:14px 12px 4px;margin-left:-4px;margin-right:-4px;}
