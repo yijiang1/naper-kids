@@ -93,6 +93,7 @@ function initHub(){
 
   function render(){
     $$('.stage-btn').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.stage === state.stage)); });
+    var tl = $('#stageList'); if (tl) tl.classList.toggle('picked', !!state.stage);
     $$('.topic-btn').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.topic === state.topic)); });
     var count = 0;
     var searching = state.q.trim().length > 0;
@@ -116,11 +117,18 @@ function initHub(){
       $$('.stage-group').forEach(function(g){
         var showGroup = !state.stage || g.dataset.group === state.stage;
         var visible = 0;
-        $$('.card', g).forEach(function(c){
-          var ok = showGroup && (!state.topic || c.dataset.topics.split(' ').indexOf(state.topic) >= 0) &&
-            (state.stage || !c.dataset.secondary);
-          c.hidden = !ok;
-          if (ok) visible++;
+        // Each group has up to two sets ("Mostly for this age", "Across many
+        // ages"); a set with nothing left to show drops its heading too.
+        $$('.card-set', g).forEach(function(set){
+          var inSet = 0;
+          $$('.card', set).forEach(function(c){
+            var ok = showGroup && (!state.topic || c.dataset.topics.split(' ').indexOf(state.topic) >= 0) &&
+              (state.stage || !c.dataset.secondary);
+            c.hidden = !ok;
+            if (ok) inSet++;
+          });
+          set.hidden = !inSet;
+          visible += inSet;
         });
         g.hidden = !visible;
         count += visible;
@@ -128,6 +136,11 @@ function initHub(){
       $('#hubCount').textContent = (state.stage || state.topic) ? count + (count === 1 ? ' article' : ' articles') : '';
     }
     $('#noResults').hidden = count > 0;
+    // One age picked: its group is a panel with that age's tools, so the
+    // full tool list further down would only repeat them.
+    $('#results').classList.toggle('one-stage', !!state.stage && !searching);
+    var strip = $('#toolsStrip');
+    if (strip) strip.hidden = !!state.stage && !searching;
     renderTools();
   }
 
@@ -160,6 +173,19 @@ function initHub(){
       if (state.stage && !state.q) { var g = $('.stage-group[data-group="' + state.stage + '"]'); if (g && window.innerWidth < 900) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
   });
+  // The "<- Baby  Preschool ->" steps in a stage panel walk the timeline.
+  $$('.step-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.stage = b.dataset.go;
+      writeHash(); render();
+      var g = $('.stage-group[data-group="' + state.stage + '"]');
+      if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  initAgeFinder(function(stage){
+    state.stage = stage;
+    writeHash(); render();
+  });
   $$('.topic-btn').forEach(function(b){
     b.addEventListener('click', function(){ state.topic = b.dataset.topic; writeHash(); render(); });
   });
@@ -171,6 +197,36 @@ function initHub(){
   window.addEventListener('hashchange', function(){ readHash(); render(); });
   render();
   if (state.q) input.focus();
+}
+
+/* A birthday (or due date) picks the age on the timeline. The date only lives
+   in the box: it isn't saved or put in the address. */
+function initAgeFinder(pick){
+  var input = $('#kidDate'), out = $('#kidDateOut');
+  if (!input || !out) return;
+  input.addEventListener('change', function(){
+    if (!input.value){ out.textContent = ''; return; }
+    var p = input.value.split('-').map(Number);
+    var born = new Date(p[0], p[1] - 1, p[2]);
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    if (isNaN(born.getTime())) { out.textContent = ''; return; }
+    if (born > now){
+      var weeksLeft = Math.round((born - now) / 6048e5);
+      if (weeksLeft > 42){ out.textContent = 'That date is more than 9 months away.'; return; }
+      out.textContent = 'Due in about ' + weeksLeft + (weeksLeft === 1 ? ' week' : ' weeks') + ': showing pregnancy.';
+      pick('pregnancy');
+      return;
+    }
+    var months = (now.getFullYear() - born.getFullYear()) * 12 + (now.getMonth() - born.getMonth()) - (now.getDate() < born.getDate() ? 1 : 0);
+    var stage = months < 3 ? 'newborn' : months < 12 ? 'baby' : months < 36 ? 'toddler' : months < 72 ? 'preschool' : months < 156 ? 'school' : months < 228 ? 'teen' : '';
+    var y = Math.floor(months / 12), m = months % 12;
+    var age = months < 1 ? 'under a month' :
+      (y ? y + (y === 1 ? ' year' : ' years') : '') + (y && m ? ' ' : '') + (m ? m + (m === 1 ? ' month' : ' months') : '');
+    var btn = stage && $('.stage-btn[data-stage="' + stage + '"]');
+    if (!btn){ out.textContent = 'About ' + age + ' old: past the ages this guide covers.'; return; }
+    out.textContent = 'About ' + age + ' old: showing ' + btn.dataset.label + '.';
+    pick(stage);
+  });
 }
 
 /* ------------------------------------------------------------ article TOC */

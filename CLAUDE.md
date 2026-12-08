@@ -118,14 +118,23 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   `<!--meta {...} -->` comment (`title`, `summary`, `stages`, `topics`,
   `reviewed`, `sources`, optional `keywords`, `order`, `medical`), then body
   HTML. The first stage is the article's home: on the hub's "All ages" view
-  it shows only there; picking a stage shows every article tagged with it.
+  it shows only there; picking a stage shows every article tagged with it,
+  split into "Mostly for this age" (tagged with at most `FOCUS_MAX_STAGES`
+  stages) and "Across many ages". Card kickers show the stage range
+  ("Toddler – Teen"), not every stage.
+- **Hub age view:** `ol.timeline#stageList` is a dot-on-a-line timeline that
+  fits all 7 stages on a phone (short labels). "All ages" resets it, and a
+  birthday/due-date box (`initAgeFinder` in guide.js, never saved) picks the
+  stage. With one age picked, `#results` gets `.one-stage`: its panel shows
+  previous/next age buttons and "Tools for this age" chips, and the bottom
+  tools strip (`#toolsStrip`) hides. The `#stage=…&topic=…` hash still works.
 - **Citations are `[[key]]` or `[[a,b]]`** in the body, where each key is in
   `sources` (`org`, `title`, `url` (https), `accessed` date, optional `date`
   and `note`). `build_guide.py` numbers them in order of first use and writes
   the Sources list. It fails on an unknown key, an uncited source, an unknown
   stage/topic/tool, or a bad date, so a typo can't ship.
 - **`python3 build_guide.py`** writes `guide/index.html` (hub: search box,
-  age strip, topic chips, cards, tools list), `guide/<slug>.html` and
+  age timeline, topic chips, cards, tools list), `guide/<slug>.html` and
   `guide/search-index.js`, and deletes pages whose source is gone. Those are
   generated: edit `guide/src` and rerun. `--check` validates without writing.
   `guide/guide.css` (guide-only styles on top of `../site.css`), `guide/guide.js`

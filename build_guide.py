@@ -280,6 +280,21 @@ def topic_map(site):
     return dict((t["id"], t) for t in site["topics"])
 
 
+# Articles that cover this many stages or fewer are "mostly for" each of them;
+# wider ones (checkups, vaccines, insurance...) are listed as "across many ages".
+FOCUS_MAX_STAGES = 4
+
+
+def stage_range(site, ids):
+    """'Toddler', or 'Toddler – Teen' for an article that spans several stages."""
+    order = [s["id"] for s in site["stages"]]
+    stages = stage_map(site)
+    ids = sorted(ids, key=order.index)
+    if len(ids) == 1:
+        return stages[ids[0]]["short"]
+    return "%s \u2013 %s" % (stages[ids[0]]["short"], stages[ids[-1]]["short"])
+
+
 def pill(kind, item):
     href = "index.html#%s=%s" % (kind, item["id"])
     return '<a class="pill pill-%s" data-%s="%s" href="%s">%s</a>' % (
@@ -367,7 +382,7 @@ def card(a, site, group=None):
     tool_badge = ""
     if a["tools"]:
         tool_badge = '<span class="badge-tool">Interactive</span>'
-    stage_labels = ", ".join(stages[s]["short"] for s in meta["stages"])
+    stage_labels = stage_range(site, meta["stages"])
     topic_labels = " &middot; ".join(esc(topics[t]["label"]) for t in meta["topics"])
     primary = "" if group is None or group == meta["stages"][0] else ' data-secondary="1"'
     return ('<li class="card" style="--stage:%s" data-slug="%s" data-topics="%s"%s><a href="%s.html">'
@@ -394,19 +409,26 @@ def render_hub(site, articles):
                '<p class="hub-count" id="hubCount" aria-live="polite"></p></div>')
     out.append('</div></section>')
 
-    # Stage timeline
-    out.append('<section class="site-wrap stage-strip" aria-label="Browse by age">')
-    out.append('<p class="strip-h">Browse by age</p><ol class="stages" id="stageList">')
-    out.append('<li><button type="button" class="stage-btn" data-stage="" aria-pressed="true">'
-               '<span class="stage-dot all" aria-hidden="true"></span><span class="stage-name">All ages</span>'
-               '<span class="stage-age">%d articles</span></button></li>' % len(articles))
-    for s in site["stages"]:
+    # The age timeline: one dot per stage on a line, an "All ages" reset and a
+    # birthday box that picks the stage for you. guide.js wires them up.
+    stages = site["stages"]
+    out.append('<section class="site-wrap age-nav" aria-label="Browse by age">')
+    out.append('<div class="age-head"><p class="strip-h">Browse by age</p>'
+               '<button type="button" class="stage-btn stage-all" data-stage="" aria-pressed="true">All ages</button></div>')
+    out.append('<ol class="timeline" id="stageList">')
+    for s in stages:
         n = sum(1 for a in articles if s["id"] in a["meta"]["stages"])
-        out.append('<li><button type="button" class="stage-btn" data-stage="%s" data-label="%s" aria-pressed="false" style="--stage:%s">'
-                   '<span class="stage-dot" aria-hidden="true">%s</span><span class="stage-name">%s</span>'
-                   '<span class="stage-age">%s &middot; %d</span></button></li>'
-                   % (s["id"], esc(s["label"]), s["color"], s["icon"], esc(s["label"]), esc(s["ages"]), n))
+        out.append('<li><button type="button" class="stage-btn" data-stage="%s" data-label="%s" aria-pressed="false" style="--stage:%s" '
+                   'aria-label="%s, %s, %d articles">'
+                   '<span class="stage-dot" aria-hidden="true">%s</span><span class="stage-name" aria-hidden="true">%s</span>'
+                   '<span class="stage-age" aria-hidden="true">%s</span></button></li>'
+                   % (s["id"], esc(s["label"]), s["color"], esc(s["label"]), esc(s["ages"]), n,
+                      s["icon"], esc(s["short"]).replace("Preschool", "Pre&shy;school").replace("Pregnancy", "Preg&shy;nancy"),
+                      esc(s["ages"])))
     out.append('</ol>')
+    out.append('<div class="age-finder"><label for="kidDate">Or enter your child&rsquo;s birthday (or due date)</label>'
+               '<input type="date" id="kidDate" class="date-input">'
+               '<span class="age-finder-out" id="kidDateOut" aria-live="polite"></span></div>')
     out.append('<p class="strip-h">Topic</p><div class="topics" id="topicList" role="group" aria-label="Filter by topic">')
     out.append('<button type="button" class="chip topic-btn" data-topic="" aria-pressed="true">All topics</button>')
     for t in site["topics"]:
@@ -415,26 +437,61 @@ def render_hub(site, articles):
     out.append('</div></section>')
 
     # Results, grouped by stage. JS filters them; without JS everything shows.
+    # With one age picked, its group becomes a panel: steps to the ages either
+    # side, the tools for that age, then articles mostly for it and ones that
+    # cover many ages.
+    tools_for = {}
+    by_tool = {}
+    for a in articles:
+        for t in a["tools"]:
+            by_tool.setdefault(t, a)
+    for t in site["tools"]:
+        if t["id"] in by_tool:
+            for sid in t.get("stages", []):
+                tools_for.setdefault(sid, []).append((t, by_tool[t["id"]]))
     out.append('<section class="site-wrap results" id="results" aria-label="Articles">')
-    for s in site["stages"]:
+    for i, s in enumerate(stages):
         group = [a for a in articles if s["id"] in a["meta"]["stages"]]
         group.sort(key=lambda a: (a["meta"]["stages"][0] != s["id"], a["meta"].get("order", 50), a["meta"]["title"]))
         if not group:
             continue
+        prev_s = stages[i - 1] if i > 0 else None
+        next_s = stages[i + 1] if i + 1 < len(stages) else None
         out.append('<div class="stage-group" data-group="%s" style="--stage:%s">' % (s["id"], s["color"]))
-        out.append('<h2 class="group-h"><span class="stage-dot" aria-hidden="true">%s</span>%s <span class="group-age">%s</span></h2>'
-                   % (s["icon"], esc(s["label"]), esc(s["ages"])))
-        out.append('<p class="group-sum">%s</p>' % esc(s["blurb"]))
-        out.append('<ul class="card-grid">')
-        for a in group:
-            out.append(card(a, site, s["id"]))
-        out.append('</ul></div>')
+        out.append('<div class="group-head"><div class="group-title">'
+                   '<h2 class="group-h"><span class="stage-dot" aria-hidden="true">%s</span>%s <span class="group-age">%s</span></h2>'
+                   '<p class="group-sum">%s</p></div>' % (s["icon"], esc(s["label"]), esc(s["ages"]), esc(s["blurb"])))
+        out.append('<div class="stage-steps">')
+        if prev_s:
+            out.append('<button type="button" class="step-btn" data-go="%s" style="--stage:%s"><span aria-hidden="true">&larr;</span> %s</button>'
+                       % (prev_s["id"], prev_s["color"], esc(prev_s["short"])))
+        if next_s:
+            out.append('<button type="button" class="step-btn" data-go="%s" style="--stage:%s">%s <span aria-hidden="true">&rarr;</span></button>'
+                       % (next_s["id"], next_s["color"], esc(next_s["short"])))
+        out.append('</div></div>')
+        tl = tools_for.get(s["id"], [])
+        if tl:
+            out.append('<div class="group-tools"><p class="sub-h">Tools for this age</p><ul class="tool-chips">')
+            for t, a in tl:
+                out.append('<li><a href="%s.html?stage=%s#tool-%s"><span class="tool-icon" aria-hidden="true">%s</span>%s</a></li>'
+                           % (a["slug"], s["id"], t["id"], t["icon"], esc(t["label"])))
+            out.append('</ul></div>')
+        focus = [a for a in group if len(a["meta"]["stages"]) <= FOCUS_MAX_STAGES]
+        wide = [a for a in group if len(a["meta"]["stages"]) > FOCUS_MAX_STAGES]
+        for kind, title, items in (("focus", "Mostly for this age", focus), ("wide", "Across many ages", wide)):
+            if not items:
+                continue
+            out.append('<div class="card-set"><h3 class="sub-h">%s</h3><ul class="card-grid">' % title)
+            for a in items:
+                out.append(card(a, site, s["id"]))
+            out.append('</ul></div>')
+        out.append('</div>')
     out.append('<div class="search-results" id="searchResults" hidden><ul class="card-grid" id="searchList"></ul></div>')
     out.append('<p class="no-results" id="noResults" hidden>Nothing matches yet. Try a simpler word, or browse by age above.</p>')
     out.append('</section>')
 
     # Tools
-    out.append('<section class="site-wrap tools-strip" aria-labelledby="tools-h"><h2 id="tools-h" class="display">Interactive tools</h2><p class="tools-note" id="toolsNote" aria-live="polite" hidden></p><ul class="tool-grid">')
+    out.append('<section class="site-wrap tools-strip" id="toolsStrip" aria-labelledby="tools-h"><h2 id="tools-h" class="display">Interactive tools</h2><p class="tools-note" id="toolsNote" aria-live="polite" hidden></p><ul class="tool-grid">')
     by_tool = {}
     for a in articles:
         for t in a["tools"]:
@@ -476,7 +533,7 @@ def search_index(site, articles):
             "x": a["text"][:6000],
             "st": m["stages"],
             "tp": m["topics"],
-            "sl": ", ".join(stages[s]["short"] for s in m["stages"]),
+            "sl": stage_range(site, m["stages"]),
             "tl": " · ".join(topics[t]["label"] for t in m["topics"]),
             "c": stages[m["stages"][0]]["color"],
             "i": bool(a["tools"]),

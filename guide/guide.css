@@ -19,25 +19,71 @@ html{scroll-padding-top:16px;}
 .hub-search .search-input{width:min(620px,100%);min-height:50px;font-size:17px;padding:12px 22px;background:var(--panel);box-shadow:var(--shadow-1);}
 .hub-count{margin:8px 0 0;color:var(--ink-soft);font-size:14px;min-height:1.4em;}
 .strip-h{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:600;margin:18px 0 8px;}
-.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;position:relative;}
-.stage-btn{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);cursor:pointer;font:inherit;color:var(--ink);text-align:center;}
-.stage-btn[aria-pressed="true"]{border-color:var(--stage);box-shadow:0 0 0 2px var(--stage) inset;background:color-mix(in srgb, var(--stage) 8%, #fff);}
+/* Age timeline: a line with one dot per stage; the picked one grows and the
+   line fills up to it. Every stage fits on one row, phones included. */
+.age-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px;}
+.age-head .strip-h{margin:0;}
+.stage-all{font:inherit;font-size:13.5px;font-weight:600;min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);color:var(--ink-soft);cursor:pointer;}
+.stage-all:hover{color:var(--ink);border-color:var(--line-strong);}
+.stage-all[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+.timeline{list-style:none;margin:0;padding:6px 0 2px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);}
+.timeline::before{content:"";position:absolute;left:calc(100% / 14);right:calc(100% / 14);top:32px;height:4px;border-radius:2px;background:var(--line);}
+.timeline li{position:relative;min-width:0;}
+.timeline .stage-btn{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 10px;border:0;background:none;cursor:pointer;font:inherit;color:var(--ink);text-align:center;border-radius:var(--r-md);}
+.timeline .stage-btn:hover .stage-dot{transform:scale(1.08);}
+.timeline .stage-btn:focus-visible{outline:2px solid var(--stage);outline-offset:-2px;}
+.timeline .stage-dot{position:relative;z-index:1;box-shadow:0 0 0 4px var(--panel);transition:transform .15s ease, box-shadow .15s ease;}
+.timeline .stage-btn[aria-pressed="true"] .stage-dot{transform:scale(1.18);box-shadow:0 0 0 4px var(--panel), 0 0 0 7px var(--stage);}
+.timeline .stage-btn[aria-pressed="true"] .stage-name{color:var(--stage);}
+.timeline .stage-btn[aria-pressed="true"]::after{content:"";position:absolute;left:50%;bottom:-2px;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-bottom-color:var(--stage);}
+/* With an age picked, the stages before it fade a little so "you are here" reads at a glance. */
+.timeline.picked .stage-btn[aria-pressed="false"] .stage-dot{opacity:.55;}
 .stage-dot{width:36px;height:36px;border-radius:50%;background:var(--stage);display:inline-grid;place-items:center;flex:none;}
 .stage-dot svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.stage-dot.all{background:conic-gradient(#B4467A 0 14%,#2F7E98 0 28%,#B26B12 0 43%,#7A4FB0 0 57%,#3F6B4F 0 71%,#A8552A 0 86%,#2E5D8A 0);}
-.stage-name{font-weight:600;font-size:14px;line-height:1.25;}
-.stage-age{font-size:12.5px;color:var(--ink-soft);}
-@media (max-width:900px){
-  .stages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;}
-  .stages li{flex:0 0 118px;scroll-snap-align:start;}
+.stage-name{margin-top:6px;font-weight:600;font-size:14px;line-height:1.2;hyphens:manual;}
+.stage-age{font-size:12px;color:var(--ink-soft);line-height:1.25;}
+.age-finder{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;font-size:14px;color:var(--ink-soft);}
+.date-input{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);color:var(--ink);}
+.date-input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+.age-finder-out{color:var(--ink);font-weight:600;}
+@media (max-width:640px){
+  .timeline{padding-top:4px;}
+  .timeline::before{top:27px;height:3px;}
+  .timeline .stage-dot{width:30px;height:30px;}
+  .timeline .stage-dot svg{width:17px;height:17px;}
+  .stage-name{font-size:12px;margin-top:4px;}
+  .stage-age{font-size:10.5px;}
+  .age-finder label{flex:1 1 100%;}
 }
 .topics{display:flex;flex-wrap:wrap;gap:6px;}   /* the buttons are the shared .chip */
 .results{margin-top:26px;}
 .stage-group{margin:0 0 30px;}
+.group-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px;margin-bottom:12px;}
 .group-h{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:24px;margin:0;}
 .group-h .stage-dot{width:32px;height:32px;}
 .group-age{font-family:'Inter',sans-serif;font-size:14px;color:var(--ink-soft);font-weight:500;}
-.group-sum{margin:2px 0 12px 42px;color:var(--ink-soft);}
+.group-sum{margin:2px 0 0 42px;color:var(--ink-soft);}
+.sub-h{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:600;margin:0 0 8px;}
+.card-set{margin:0 0 16px;}
+.card-set[hidden]{display:none;}
+/* The panel parts (steps to the next age, tools for this age) only show with one age picked. */
+.stage-steps,.group-tools{display:none;}
+.results.one-stage .stage-steps{display:flex;gap:8px;flex-wrap:wrap;}
+.results.one-stage .group-tools{display:block;margin:0 0 18px;}
+.results.one-stage .stage-group{background:color-mix(in srgb, var(--stage) 5%, var(--panel));border:1px solid color-mix(in srgb, var(--stage) 30%, var(--line));border-radius:var(--r-lg);padding:18px 20px 6px;}
+.step-btn{font:inherit;font-size:13.5px;font-weight:600;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);color:var(--stage);cursor:pointer;white-space:nowrap;}
+.step-btn:hover{border-color:var(--stage);}
+.tool-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;}
+.tool-chips a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 5px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;}
+.tool-chips a:hover{border-color:var(--line-strong);box-shadow:var(--shadow-1);}
+.tool-chips .tool-icon{width:30px;height:30px;border-radius:50%;}
+.tool-chips .tool-icon svg{width:17px;height:17px;}
+@media (max-width:640px){
+  .group-sum{margin-left:0;}
+  .results.one-stage .stage-group{padding:14px 12px 4px;margin-left:-4px;margin-right:-4px;}
+  .group-h{font-size:21px;}
+}
 .card-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
 .card a{display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 16px 12px;border:1px solid var(--line);border-top:4px solid var(--stage);border-radius:var(--r-md);background:var(--panel);color:var(--ink);text-decoration:none;transition:box-shadow .15s, transform .15s;}
 .card a:hover{box-shadow:var(--shadow-2);transform:translateY(-1px);}
