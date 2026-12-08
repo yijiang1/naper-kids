@@ -405,7 +405,7 @@ def render_hub(site, articles):
     out.append('<p class="page-lede">From planning a pregnancy to the teen years: plain-language answers, each one sourced '
                'from pediatric and public health experts, with tools we built to make the numbers easier to see.</p>')
     out.append('<div class="hub-search"><label class="sr-only" for="hubSearch">Search the guide</label>'
-               '<input type="search" id="hubSearch" class="search-input" placeholder="Try &quot;fever&quot;, &quot;car seat&quot;, &quot;solids&quot;, &quot;kindergarten&quot;" autocomplete="off">'
+               '<input type="search" id="hubSearch" class="search-input" placeholder="Try &quot;fever&quot; or &quot;car seat&quot;" autocomplete="off">'
                '<p class="hub-count" id="hubCount" aria-live="polite"></p></div>')
     out.append('</div></section>')
 
