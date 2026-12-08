@@ -128,6 +128,9 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   stage. With one age picked, `#results` gets `.one-stage`: its panel shows
   previous/next age buttons and "Tools for this age" chips, and the bottom
   tools strip (`#toolsStrip`) hides. The `#stage=…&topic=…` hash still works.
+  Under 520px the stage names alternate above and below the line (no
+  wrapping, age ranges hidden); keep phone overrides after the base rules
+  they change, or the base rule wins. Check widths down to 320px.
 - **Citations are `[[key]]` or `[[a,b]]`** in the body, where each key is in
   `sources` (`org`, `title`, `url` (https), `accessed` date, optional `date`
   and `note`). `build_guide.py` numbers them in order of first use and writes
