@@ -56,6 +56,14 @@ html{scroll-padding-top:16px;}
   .stage-age{font-size:10.5px;}
   .age-finder label{flex:1 1 100%;}
 }
+/* Narrow phones (about 360-430px): each stage gets ~48px, so drop the age line
+   (the open panel shows it) and let a long name break rather than overlap. */
+@media (max-width:440px){
+  .timeline .stage-age{display:none;}
+  .timeline .stage-dot{width:28px;height:28px;}
+  .timeline::before{top:24px;}
+  .stage-name{font-size:11px;overflow-wrap:anywhere;}
+}
 .topics{display:flex;flex-wrap:wrap;gap:6px;}   /* the buttons are the shared .chip */
 .results{margin-top:26px;}
 .stage-group{margin:0 0 30px;}
