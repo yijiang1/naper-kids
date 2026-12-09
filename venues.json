@@ -3612,6 +3612,574 @@
       "age": "All ages",
       "season": "summer",
       "indoor": "partly"
+    },
+    {
+      "id": "moser-tower-millennium-carillon",
+      "name": "Moser Tower & Millennium Carillon",
+      "category": "Parks & Playgrounds",
+      "lat": 41.768635,
+      "lng": -88.155009,
+      "address": "443 Aurora Ave, Naperville, IL 60540",
+      "website": "https://napervilleparks.org/location/millenniumcarillon",
+      "note": "A 16-story bell tower on Rotary Hill at the Riverwalk. On a tour, kids can climb 253 steps to the observation deck and see the Chicago skyline on clear days; an elevator also goes up. The bells ring every hour, and free carillon recitals run on summer Tuesday evenings.",
+      "cost": "Tours for a small fee (amount not posted); recitals free",
+      "age": "All ages"
+    },
+    {
+      "id": "north-central-college-riverwalk-park",
+      "name": "North Central College Riverwalk Park",
+      "category": "Parks & Playgrounds",
+      "lat": 41.7701,
+      "lng": -88.1484,
+      "address": "430 S Washington St, Naperville, IL 60540",
+      "website": "https://www.naperville.il.us/613/North-Central-College-Riverwalk-Park",
+      "note": "New riverside park, opened in November 2026, across the river from Fredenhagen Park. Stroller-friendly walkways and two plazas link the Riverwalk to the Moser Covered Bridge. No playground.",
+      "cost": "Free",
+      "age": "All ages",
+      "tags": [
+        "stroller"
+      ]
+    },
+    {
+      "id": "naperville-sledding-hills",
+      "name": "Naperville Park District Sledding Hills",
+      "category": "Parks & Playgrounds",
+      "lat": 41.7689,
+      "lng": -88.1555,
+      "address": "Riverwalk Sled Hill at Rotary Hill, 443 Aurora Ave, Naperville, IL 60540",
+      "website": "https://napervilleparks.org/wintersportsfacilities",
+      "hours": "Open when the ground is frozen with at least 2 in. of snow; unlit hills sunrise to sunset, Rotary Hill lit until 10 PM",
+      "note": "Free sledding hills across town. The pin is the lit Rotary Hill downtown; others are at Arrowhead Park, Brook Crossings, Weigand Riverfront Park and May Watts Park, plus Country Lakes, Gartner and Wolf's Crossing parks. Plastic sleds, tubes and snowboards only.",
+      "cost": "Free",
+      "age": "All ages; kids under 8 need an adult",
+      "season": "winter"
+    },
+    {
+      "id": "nike-sports-complex-ice-rink",
+      "name": "Nike Sports Complex Outdoor Ice Rink",
+      "category": "Skating",
+      "lat": 41.801266,
+      "lng": -88.152848,
+      "address": "288 W Diehl Rd, Naperville, IL 60563",
+      "website": "https://napervilleparks.org/wintersportsfacilities",
+      "hours": "Lit until 10 PM; usually opens on or after Dec 15 once it has been cold enough, through about Feb 15",
+      "note": "Free outdoor skating under lights on Naperville's north side. Opening depends on the weather, usually from mid-December to mid-February.",
+      "cost": "Free",
+      "age": "All ages; kids 8 and under need an adult",
+      "season": {
+        "from": 12,
+        "to": 2
+      }
+    },
+    {
+      "id": "the-fort-fort-hill",
+      "name": "The Fort Indoor Playground (Fort Hill Activity Center)",
+      "category": "Museums & Indoor Play",
+      "lat": 41.7688,
+      "lng": -88.1955,
+      "address": "20 Fort Hill Dr, Naperville, IL 60540",
+      "website": "https://napervilleparks.org/childcare",
+      "hours": "Mon–Fri 12:30–3:30 PM, Sun 8:30 AM–noon",
+      "note": "Inexpensive Park District indoor climbing structure with slides, good for winter afternoons. Someone 16 or older must come along.",
+      "cost": "$5 residents, $7.50 nonresidents",
+      "age": "5–11",
+      "indoor": true
+    },
+    {
+      "id": "playroom-naperville-yard",
+      "name": "The Playroom at Naperville Yard",
+      "category": "Museums & Indoor Play",
+      "lat": 41.79988,
+      "lng": -88.130054,
+      "address": "1607 Legacy Cir, Naperville, IL 60563",
+      "website": "https://naperville.the-yard.com/playroom/",
+      "hours": "Mon–Fri 10 AM–2 PM; closed Dec 21, 2026 to Jan 1, 2027",
+      "note": "Weekday indoor play space with inflatables, a turf field and a two-story slide tower. Closed for the holidays from Dec 21, 2026 to Jan 1, 2027.",
+      "cost": "$10 a visit, 5 visits $45; under 1 free",
+      "age": "Little kids",
+      "indoor": true
+    },
+    {
+      "id": "naper-lights-water-street",
+      "name": "Naper Lights on Water Street",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.770867,
+      "lng": -88.150285,
+      "address": "Water St, Naperville, IL 60540",
+      "website": "https://www.naperville.il.us/DocumentCenter/View/529/2026-Special-Events-Calendar-PDF",
+      "hours": "Evenings, Nov 27 to Dec 31, 2026 (the city's events calendar); a magazine listing gives 4–10 PM",
+      "note": "Free holiday light display along Water Street by the Riverwalk downtown, through Dec 31, 2026. Dates are from the city's events calendar; nightly hours aren't posted officially.",
+      "cost": "Free",
+      "age": "All ages",
+      "season": {
+        "from": 11,
+        "to": 12
+      }
+    },
+    {
+      "id": "holly-jolly-days-naper-settlement",
+      "name": "Holly Jolly Days at Naper Settlement",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.76947,
+      "lng": -88.151444,
+      "address": "523 S Webster St, Naperville, IL 60540",
+      "website": "https://napersettlement.org/hollyjollydays",
+      "hours": "Fri Dec 11, 4–8 PM; Sat Dec 12 and Sun Dec 13, 1–6 PM, 2026",
+      "note": "Three-day holiday event, Dec 11–13, 2026: a blacksmith makes \"reindeer shoes,\" holiday crafts to take home, Christmas stories in the one-room schoolhouse and a Victorian photo stop. Santa won't be there. Register on the event page.",
+      "cost": "$6; under 4 free",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 12
+      }
+    },
+    {
+      "id": "merry-museum-santa-dcm",
+      "name": "Merry Museum with Santa (DuPage Children's Museum)",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.778699,
+      "lng": -88.1476,
+      "address": "301 N Washington St, Naperville, IL 60540",
+      "website": "https://dupagechildrens.org/merry-museum-santa/",
+      "hours": "Fri Dec 11, 2026, 5:30–8 PM",
+      "note": "One-night holiday party on Dec 11, 2026, with the whole museum open: a timed Santa visit, sock skating, cookie decorating with cocoa, ornament making and reindeer games. Buy a timed ticket to see Santa, or an event-only ticket.",
+      "cost": "$22 nonmembers, $10 members; under 1 free but needs a ticket",
+      "age": "Kids",
+      "indoor": true,
+      "season": {
+        "from": 12,
+        "to": 12
+      }
+    },
+    {
+      "id": "naperville-library-winter-reading",
+      "name": "30-Day Winter Reading Challenge (Naperville Public Library)",
+      "category": "Libraries",
+      "lat": 41.773043,
+      "lng": -88.151845,
+      "address": "200 W Jefferson Ave, Naperville, IL 60540",
+      "website": "https://www.naperville-lib.org/351/30-Day-Winter-Reading-Challenge",
+      "hours": "Dec 15, 2026 to Jan 31, 2027; sign up from Dec 15",
+      "note": "Free winter challenge, Dec 15, 2026 to Jan 31, 2027: read on any 30 days to earn prizes, including a free book and a grand-prize drawing. Runs at all three branches; the pin is Nichols Library. A caregiver registers each child.",
+      "cost": "Free",
+      "age": "Kids and teens",
+      "indoor": true,
+      "season": {
+        "from": 12,
+        "to": 1
+      }
+    },
+    {
+      "id": "aurora-festival-of-lights",
+      "name": "Aurora Festival of Lights (Phillips Park)",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.7361,
+      "lng": -88.2928,
+      "address": "Phillips Park, 1000 Ray Moses Dr, Aurora, IL 60505 (enter on Smith Blvd at Fifth Ave)",
+      "website": "https://www.aurora.il.us/Recreation-and-Amenities/Events/Special-Events/Festival-of-Lights",
+      "hours": "Nightly 5–9 PM, Nov 27 to Dec 27, 2026",
+      "note": "Free drive-through light show, about a mile of animated displays with holiday music, now in its 20th year. Runs nightly through Dec 27, 2026.",
+      "cost": "Free (optional donations)",
+      "age": "All ages",
+      "season": {
+        "from": 11,
+        "to": 12
+      }
+    },
+    {
+      "id": "christkindlmarket-aurora",
+      "name": "Christkindlmarket Aurora",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.763809,
+      "lng": -88.308708,
+      "address": "RiverEdge Park, 360 N Broadway, Aurora, IL 60505",
+      "website": "https://paramountaurora.com/events/christkindlmarket/",
+      "hours": "Nov 20 to Dec 24, 2026: Thu 11 AM–7 PM, Fri–Sat 11 AM–9 PM, Sun 11 AM–6 PM; also Dec 21–23, 11 AM–7 PM, and Dec 24, 11 AM–4 PM",
+      "note": "Outdoor German-style holiday market by the Fox River with treats, music and a children's activity tent. Ends Dec 24, 2026.",
+      "cost": "Free admission; some events ticketed",
+      "age": "All ages",
+      "season": {
+        "from": 11,
+        "to": 12
+      }
+    },
+    {
+      "id": "phillips-park-mastodon-gallery",
+      "name": "Phillips Park Visitor Center & Mastodon Gallery",
+      "category": "Museums & Indoor Play",
+      "lat": 41.735665,
+      "lng": -88.293479,
+      "address": "1000 Ray Moses Dr, Aurora, IL 60505",
+      "website": "https://www.aurora.il.us/Recreation-and-Amenities/Parks/Phillips-Park/Phillips-Park-Visitor-Center-Mastodon-Gallery",
+      "hours": "Hours change with the season; call the Parks Department",
+      "note": "Free gallery with real mastodon bones dug up in the park in 1934, including a skull and a 6-foot tusk. In the same park as Phillips Park Zoo, with playgrounds and a splash pad outside.",
+      "cost": "Free",
+      "age": "All ages",
+      "indoor": true
+    },
+    {
+      "id": "slick-city-north-aurora",
+      "name": "Slick City Action Park North Aurora",
+      "category": "Active Play",
+      "lat": 41.795788,
+      "lng": -88.365722,
+      "address": "1830 Towne Center Dr, North Aurora, IL 60542",
+      "website": "https://slickcity.com/il-north-aurora",
+      "note": "Indoor park of giant waterless slides and air courts, with a separate toddler zone and sensory-friendly hours.",
+      "cost": "$27.99 for 90 min, $32.99 for 120 min; junior tickets from $13.99; grip socks $4.99",
+      "age": "4+ (toddler zone for 5 and under)",
+      "indoor": true
+    },
+    {
+      "id": "oswego-holiday-express",
+      "name": "Oswego Holiday Express",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.681978,
+      "lng": -88.325644,
+      "address": "South Point, 810 Preston Ln, Oswego, IL 60543",
+      "website": "https://oswegolandparkdistrict.org/event/oswego-holiday-express-5",
+      "hours": "Dec 11, 12 and 13, 2026; session times sent to ticket holders",
+      "note": "Oswegoland Park District holiday ride, Dec 11–13, 2026: kids come in pajamas and take a shuttle to \"the top of the world\" to meet Mrs. Claus and Santa, with hot cocoa. Everyone needs a ticket.",
+      "cost": "$25 per ticket; $10 off under 2",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 12
+      }
+    },
+    {
+      "id": "montgomery-festival-of-trees",
+      "name": "Montgomery Festival of Trees",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.729295,
+      "lng": -88.341462,
+      "address": "Village Hall, 200 N River St, Montgomery, IL 60538",
+      "website": "https://www.montgomeryil.org/189/Merry-Bright-Holiday-Events",
+      "hours": "Dec 6–28, 2026; indoor trees Mon–Fri 8 AM–4:30 PM, outdoor trees on River St any time",
+      "note": "Free stroll past decorated trees along River Street, some done by local Scout troops, plus indoor trees at Village Hall. Through Dec 28, 2026.",
+      "cost": "Free",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 12
+      }
+    },
+    {
+      "id": "lisle-peppermint-path",
+      "name": "Peppermint Path (Lisle Community Park)",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.790694,
+      "lng": -88.081527,
+      "address": "Lisle Community Park, 1800 Short St, Lisle, IL 60532",
+      "website": "https://www.lisleparkdistrict.org/peppermintpath.html",
+      "hours": "Daily 5–10 PM, Dec 1–31, 2026",
+      "note": "Short, free walk through candy-cane lights and photo spots near the Van Kampen Stage. Park in the Lisle Senior High lot. Through Dec 31, 2026.",
+      "cost": "Free",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 12
+      }
+    },
+    {
+      "id": "sensory-garden-playground-lisle",
+      "name": "Sensory Garden Playground (Play for All)",
+      "category": "Parks & Playgrounds",
+      "lat": 41.812696,
+      "lng": -88.111504,
+      "address": "2751 International Dr, Lisle, IL 60532",
+      "website": "https://playforalldupage.org/",
+      "note": "All-inclusive playground built for kids of all abilities, with a sound garden, fragrance garden and high-back swings, and separate areas for ages 2–5 and 5–12. Run by the Wheaton Park District with WDSRA.",
+      "cost": "Free (donations welcome)",
+      "age": "2–12"
+    },
+    {
+      "id": "museums-at-lisle-station-park",
+      "name": "Museums at Lisle Station Park",
+      "category": "Museums & Indoor Play",
+      "lat": 41.799625,
+      "lng": -88.070971,
+      "address": "921 School St, Lisle, IL 60532",
+      "website": "https://museumsatlislestation.org/contact.html",
+      "hours": "Wed–Sat 10 AM–4 PM; self-guided outdoor tours any time",
+      "note": "Historic train depot, tavern, farmhouse and working blacksmith shop in a park where kids can play. Kids Time craft nights on Feb 5 and Apr 2, 2027 ($5, ages 5–13).",
+      "cost": "Free (suggested donation $5 adults, $2 kids)",
+      "age": "All ages",
+      "indoor": "partly"
+    },
+    {
+      "id": "lisle-winter-wonderment",
+      "name": "Winter Wonderment (Lisle Park District)",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.792074,
+      "lng": -88.085115,
+      "address": "Lisle Recreation Center, 1925 Ohio St, Lisle, IL 60532",
+      "website": "https://www.lisleparkdistrict.org/winterwonderment.html",
+      "hours": "Sat Dec 12, 2026, 3–6 PM",
+      "note": "One afternoon on Dec 12, 2026: cookie making with Mrs. Claus, photos with Santa, an elf craft workshop, a candy cane hunt and reindeer games. Register by 5 PM Dec 11 for the lower price.",
+      "cost": "$20 per child if registered by Dec 11, $25 at the door",
+      "age": "2–10",
+      "indoor": true,
+      "season": {
+        "from": 12,
+        "to": 12
+      }
+    },
+    {
+      "id": "blackwell-mount-hoy-snow-tubing",
+      "name": "Mount Hoy Snow Tubing (Blackwell Forest Preserve)",
+      "category": "Forest Preserves & Trails",
+      "lat": 41.827436,
+      "lng": -88.175856,
+      "address": "Blackwell Forest Preserve, Butterfield Rd entrance west of Winfield Rd, Warrenville, IL 60555",
+      "website": "https://www.dupageforest.org/snow-tubing-faqs",
+      "hours": "Weekends Dec 19, 2026 to Feb 28, 2027, plus Jan 18 and Feb 15, 10 AM–4 PM (rentals end 3:30); needs more than 3 in. of packed snow",
+      "note": "Long tubing run down Mount Hoy, with tubes provided. Open winter weekends when there's enough snow, through Feb 28, 2027. Adults can ride with kids 5 and under.",
+      "cost": "$10 per tube for the day",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 2
+      }
+    },
+    {
+      "id": "wheaton-central-athletic-complex-rinks",
+      "name": "Central Athletic Complex Ice Rinks",
+      "category": "Skating",
+      "lat": 41.8603,
+      "lng": -88.103,
+      "address": "500 S Naperville Rd, Wheaton, IL 60187",
+      "website": "https://wheatonparkdistrict.com/facilities/central-athletic-complex/central-athletic-complex-ice-rinks/",
+      "hours": "When temperatures hold at or below 40°F: weekdays and Sat 11 AM–8 PM, Sun 11 AM–6 PM; weekends, days off school and weekdays after 4 PM need a timed reservation",
+      "note": "Big outdoor rinks for open skating, opening once it's cold enough. Free Ice-A-Palooza skating party here on Feb 6, 2027.",
+      "cost": "Free for Wheaton residents; nonresidents $7 adults, $5 kids",
+      "age": "All ages; kids 12 and under need supervision by someone 16+",
+      "season": {
+        "from": 12,
+        "to": 2
+      }
+    },
+    {
+      "id": "lincoln-marsh-wheaton",
+      "name": "Lincoln Marsh Natural Area",
+      "category": "Forest Preserves & Trails",
+      "lat": 41.8738,
+      "lng": -88.1277,
+      "address": "Harrison St & Pierce Ave, Wheaton, IL 60187",
+      "website": "https://wheatonparkdistrict.com/going-to-lincoln-marsh/",
+      "note": "Wetland with floating boardwalks, the Prairie Patch nature play area, and turtles, frogs and birds to spot. Free Earth Day celebration on Apr 22, 2027.",
+      "cost": "Free",
+      "age": "All ages"
+    },
+    {
+      "id": "clocktower-mini-golf-skate-park",
+      "name": "Clocktower Mini Golf & Skate Park",
+      "category": "Mini Golf & Go-Karts",
+      "lat": 41.864857,
+      "lng": -88.103195,
+      "address": "S Naperville Rd & E Liberty Dr, Wheaton, IL 60187",
+      "website": "https://wheatonparkdistrict.com/facilities/clocktower-commons-mini-golf-skate-park/",
+      "hours": "2027 season opens Mar 26 (spring break daily 12–7 PM); summer Mon–Sat 11 AM–8 PM, Sun 12–8 PM; open through Oct 24",
+      "note": "Inexpensive mini golf next to a free skate park (skates and skateboards, no bikes). Closed for winter; the 2027 season opens Mar 26.",
+      "cost": "Mini golf $6–7 kids 15 and under, $7–8 adults; skate park free",
+      "age": "All ages",
+      "season": {
+        "from": 3,
+        "to": 10
+      }
+    },
+    {
+      "id": "great-midwest-train-show",
+      "name": "Great Midwest Train Show (DuPage County Fairgrounds)",
+      "category": "Museums & Indoor Play",
+      "lat": 41.866619,
+      "lng": -88.133718,
+      "address": "DuPage County Fairgrounds, 2015 Manchester Rd, Wheaton, IL 60187",
+      "website": "https://www.greenbergshows.com/gmtspages/great-midwest-train-show-information",
+      "hours": "Monthly Sundays in 2027: Jan 3, Feb 7, Apr 4, May 2, Jun 6, Aug 1, Sep 12, Oct 3, Nov 7, Dec 5 (March date not posted; no July show)",
+      "note": "Huge model-train show held most months, with a free test track. Next shows Jan 3 and Feb 7, 2027.",
+      "cost": "Adults $8 ($1 less online); kids 11 and under free",
+      "age": "All ages",
+      "indoor": true
+    },
+    {
+      "id": "wheaton-ice-a-palooza",
+      "name": "Ice-A-Palooza (Wheaton Park District)",
+      "category": "Skating",
+      "lat": 41.8606,
+      "lng": -88.1027,
+      "address": "Central Athletic Complex Ice Rinks, 500 S Naperville Rd, Wheaton, IL 60187",
+      "website": "https://wheatonparkdistrict.com/events/ice-a-palooza/",
+      "hours": "Sat Feb 6, 2027, 11 AM–1 PM",
+      "note": "Free outdoor skating party on Feb 6, 2027, with demonstrations, a DJ, crafts, games and a hot cocoa truck.",
+      "cost": "Free",
+      "age": "All ages",
+      "season": {
+        "from": 2,
+        "to": 2
+      }
+    },
+    {
+      "id": "lyman-woods-nature-center",
+      "name": "Lyman Woods Nature Center",
+      "category": "Nature & Zoos",
+      "lat": 41.83062,
+      "lng": -88.0081,
+      "address": "901 31st St, Downers Grove, IL 60515",
+      "website": "https://www.dgparks.org/lyman-woods-nature-center",
+      "hours": "Center daily 9 AM–4 PM (closed Dec 24–27); trails from an hour before sunrise to an hour after sunset",
+      "note": "Oak woods, prairie and marsh trails (2.5 miles), an active observation beehive, changing exhibits and a butterfly garden.",
+      "cost": "Free",
+      "age": "All ages"
+    },
+    {
+      "id": "mccollum-park-downers-grove",
+      "name": "McCollum Park (Adventure Falls Sprayground & Mini Golf)",
+      "category": "Splash Pads & Pools",
+      "lat": 41.7632,
+      "lng": -88.0085,
+      "address": "6801 S Main St, Downers Grove, IL 60516",
+      "website": "https://www.dgparks.org/location/mccollum-park",
+      "hours": "Park dawn to dusk; sprayground and mini golf hours not posted",
+      "note": "Three-zone sprayground for all ages, mini golf, batting cages and a playground renovated in summer 2026. The sprayground and mini golf are summer only.",
+      "cost": "Not posted; check website",
+      "age": "All ages",
+      "season": "summer"
+    },
+    {
+      "id": "prince-pond-ice-rink",
+      "name": "Prince Pond Outdoor Ice Rink",
+      "category": "Skating",
+      "lat": 41.797676,
+      "lng": -88.01533,
+      "address": "4941 Linscott Ave, Downers Grove, IL 60515",
+      "website": "https://www.dgparks.org/winter-recreation",
+      "hours": "About mid-Dec through Feb, 8:30 AM–10 PM daily once the ice is 8 in. thick; a green flag means open",
+      "note": "Free, unsupervised outdoor skating on a pond, open once the ice is thick enough.",
+      "cost": "Free",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 2
+      }
+    },
+    {
+      "id": "downers-grove-victorian-christmas",
+      "name": "Merry & Bright: A Victorian Christmas (Downers Grove Museum)",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.79195,
+      "lng": -88.00517,
+      "address": "Downers Grove Museum, 831 Maple Ave, Downers Grove, IL 60515",
+      "website": "https://www.dgparks.org/calendar/events/merry---bright--a-victorian-christmas",
+      "hours": "Sat Dec 12, 2026, 3–6 PM",
+      "note": "Free holiday afternoon on Dec 12, 2026: a Santa visit, a luminary walk, the decorated Victorian Blodgett House and carolers around a campfire. The museum is open Tue–Thu and Sat the rest of the year.",
+      "cost": "Free",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 12
+      }
+    },
+    {
+      "id": "pelican-harbor-bolingbrook",
+      "name": "Pelican Harbor Indoor/Outdoor Aquatic Park",
+      "category": "Splash Pads & Pools",
+      "lat": 41.694707,
+      "lng": -88.109857,
+      "address": "200 S Lindsey Ln, Bolingbrook, IL 60440",
+      "website": "https://www.bolingbrookparks.org/facilities/pelican-harbor",
+      "note": "Warm indoor zero-depth pool with tumble buckets, a tot slide and an enclosed slide, open year-round. In summer the outdoor side adds a lazy river, speed slides, a sprayground and a sand playground.",
+      "cost": "Open-swim rates not posted; check website",
+      "age": "All ages; enclosed slide 42 in.+",
+      "indoor": "partly"
+    },
+    {
+      "id": "bolingbrook-festival-of-lights",
+      "name": "Bolingbrook Festival of Lights Winter Walk",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.696528,
+      "lng": -88.080687,
+      "address": "Bolingbrook Town Center, 375 W Briarcliff Rd, Bolingbrook, IL 60440",
+      "website": "https://www.bolingbrook.gov/festivaloflights",
+      "hours": "Winter Walk Dec 12 and 13, 2026, 5:30–7:30 PM; lights up through Jan 6, 2027",
+      "note": "Walk-through light display with free Santa photos. Live reindeer on Dec 12 and horse-drawn wagon rides on Dec 13, 2026; the lights stay up through Jan 6, 2027.",
+      "cost": "Free",
+      "age": "All ages",
+      "season": {
+        "from": 12,
+        "to": 1
+      }
+    },
+    {
+      "id": "romeoville-festival-of-lights",
+      "name": "Romeoville Festival of Lights",
+      "category": "Farms & Seasonal Fun",
+      "lat": 41.641812,
+      "lng": -88.112766,
+      "address": "1050 W Romeo Rd, Romeoville, IL 60446",
+      "website": "https://romeoville.org/1202/Festival-of-Lights",
+      "hours": "Nightly 4–11 PM, Nov 19, 2026 to Jan 3, 2027",
+      "note": "Drive-through and walk-through display of 65+ lit pieces, including a 32-foot walk-through castle. Through Jan 3, 2027.",
+      "cost": "Not posted",
+      "age": "All ages",
+      "season": {
+        "from": 11,
+        "to": 1
+      }
+    },
+    {
+      "id": "cypress-cove-woodridge",
+      "name": "Cypress Cove Family Aquatic Park",
+      "category": "Splash Pads & Pools",
+      "lat": 41.73472,
+      "lng": -88.03778,
+      "address": "8301 S Janes Ave, Woodridge, IL 60517",
+      "website": "https://www.woodridgeparks.org/",
+      "note": "The Woodridge Park District's outdoor family water park, open in summer. Season, hours and prices aren't posted on a current official page.",
+      "cost": "Not posted; check website",
+      "age": "All ages",
+      "season": "summer"
+    },
+    {
+      "id": "fullersburg-woods-nature-center",
+      "name": "Fullersburg Woods Nature Education Center",
+      "category": "Nature & Zoos",
+      "lat": 41.823796,
+      "lng": -87.934084,
+      "address": "3609 Spring Rd, Oak Brook, IL 60523",
+      "website": "https://dupageforest.org/fullersburg-woods-nature-education-center",
+      "hours": "Winter (mid-Nov to mid-Apr) Mon–Sat 10 AM–4 PM, closed Sundays",
+      "note": "Forest preserve nature center with a woolly mammoth skeleton, microscopes and nature backpacks to borrow for the trails.",
+      "cost": "Not posted on the official page",
+      "age": "All ages",
+      "indoor": "partly"
+    },
+    {
+      "id": "lake-renwick-heron-rookery",
+      "name": "Lake Renwick Preserve & Heron Rookery",
+      "category": "Forest Preserves & Trails",
+      "lat": 41.59972,
+      "lng": -88.18556,
+      "address": "Renwick Rd east of Route 30, Plainfield, IL 60544",
+      "website": "https://www.reconnectwithnature.org/preserves-trails/preserves/lake-renwick",
+      "hours": "8 AM to sunset; the Heron Rookery section is open Aug 16 to Feb 28 and closed for nesting Mar 1 to Aug 15",
+      "note": "Viewing scopes and gazebos for spotting herons and egrets, easy trails and shoreline fishing. The rookery area closes for nesting from Mar 1 to Aug 15; Copley Nature Park and Turtle Lake access stay open.",
+      "cost": "Free",
+      "age": "All ages"
+    },
+    {
+      "id": "the-playpen-glen-ellyn",
+      "name": "The Playpen",
+      "category": "Museums & Indoor Play",
+      "lat": 41.875335,
+      "lng": -88.067439,
+      "address": "501 Duane St, Glen Ellyn, IL 60137",
+      "website": "https://theplaypenglenellyn.com",
+      "hours": "Mon, Wed, Fri 9 AM–5 PM; Tue 10 AM–5 PM; Thu 9 AM–7 PM; Sat–Sun 9 AM–1 PM",
+      "note": "Indoor playspace built for babies to age 6, with a coffee bar for parents.",
+      "cost": "Not posted; check website",
+      "age": "Babies to 6",
+      "indoor": true
     }
   ],
   "care": [
