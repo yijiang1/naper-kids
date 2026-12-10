@@ -2,7 +2,7 @@
    (colors, fonts, header, nav, intro, chips, search box, footer) is ../site.css;
    this file only adds what the guide needs. */
 :root{
-  --wrap-w: 1180px;
+  --wrap-w: 1680px;   /* same as the map page's --page-w, so every section is equally wide */
   --warn-bg: #FFF4E0;
   --warn-line: #E8C17A;
   --info-bg: #EAF3F7;
@@ -179,6 +179,11 @@ mark{background:#FFE7A8;border-radius:2px;padding:0 1px;}
 /* Tool lists draw their own markers, so they skip the article list indent. */
 .a-body .ms-list,.a-body .checklist,.a-body .timeline-list{padding-left:0;}
 .a-body .ms-list li{margin:0;}
+/* The page is as wide as the map page, but running text keeps a readable line
+   length; tables, tools and diagrams use the full width. */
+.a-summary,.a-body > p,.a-body > ul,.a-body > ol,.a-body > h2,.a-body > h3,
+.a-body > .callout,.a-body > .callout-warn,.a-body > .callout-urgent,.a-body > .note-box,
+.a-body > .takeaways,.g-article > .note-box,.refs-intro{max-width:900px;}
 .a-body table{border-collapse:collapse;width:100%;margin:6px 0 18px;font-size:15px;}
 .a-body th,.a-body td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
 .a-body th{background:var(--bg);font-weight:600;}
