@@ -39,6 +39,10 @@
 @media (max-width: 640px){ :root{ --gutter: 16px; } }
 
 *{box-sizing:border-box;}
+/* Pinch-zoom stays on (people rely on it to read small text). This only stops a
+   quick double tap on a button from zooming the page by accident. The map sets
+   its own touch handling, so double-tap still zooms the map. */
+html{touch-action:manipulation;}
 [hidden]{display:none !important;}
 body{
   margin:0;
