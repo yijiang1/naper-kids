@@ -1551,6 +1551,65 @@ T['recipe-finder'] = function(el){
   update();
 };
 
+/* ================================================= play finder (toys and activities)
+   Toys, things to do together and safety notes by age. Every list comes from
+   the AAP and CDC pages cited in the toys-and-activities article (AAP toy
+   buying tips and safe toys, CDC Positive Parenting Tips, CDC What Counts,
+   16 CFR 1500.19); the examples are written in our own words. */
+var PF_STAGES = [
+  { id: 'newborn', label: 'Newborn', ages: '0 to 3 months', color: '#2F7E98',
+    lede: 'Your face and voice are the best toys right now. Play in short bursts when your baby is awake, alert and calm.',
+    toys: ['Board books to read aloud', 'A soft rattle or cloth toy to look at and touch, always while you watch', 'Your own face up close, plus songs and your voice'],
+    together: ['Read and sing, even in the first weeks', 'Copy your baby\'s coos and sounds back', 'Tummy time on the floor while awake and watched', 'Talk through what you\'re doing during changes and baths'],
+    watch: ['Nothing soft in the crib: no toys, pillows or bumpers', 'No toys small enough to fit in the mouth or big enough to cover the face', 'Hang crib toys out of reach and take them down at 5 months'] },
+  { id: 'baby', label: 'Baby', ages: '3 to 12 months', color: '#B26B12',
+    lede: 'Babies learn by grabbing, mouthing, dropping and finding. Toys that respond when they act on them are a hit.',
+    toys: ['Soft balls and stacking blocks', 'Sturdy plastic toys to bang, shake and chew', 'Board books', 'Cups, bowls and an empty cardboard box'],
+    together: ['Peekaboo and hide a toy under a cloth', 'A safe floor space to crawl, with toys just out of reach', 'Bubbles, and feeling grass or sand outside', 'Name things you see and wait for babble back'],
+    watch: ['The toilet paper roll check: anything that fits through is a choking risk', 'No loose button batteries or small magnets', 'Limit time in swings, saucers and bouncers so your baby can move freely'] },
+  { id: 'toddler', label: 'Toddler', ages: '1 to 3 years', color: '#7A4FB0',
+    lede: 'Toddlers want to do it themselves. Pick toys that build hand skills, words and pretend play, and join in.',
+    toys: ['Shape sorters, chunky puzzles and blocks', 'Containers to fill and dump', 'Pretend play: toy kitchen, dolls, animals, cars', 'Push and pull toys and a ride-on toy', 'Big crayons and paper'],
+    together: ['Read every day and let your child turn the pages', 'Name body parts and things around the house', 'Walks, wagon rides and trips to the park or on the bus', 'Songs with actions and follow the leader', 'Let them help get dressed and tidy up', 'Supervised playdates'],
+    watch: ['Small parts are still a choking risk until 3, including older siblings\' toys', 'Check toys often for broken or loose pieces', 'Skip very loud toys and keep screens to a minimum'] },
+  { id: 'preschool', label: 'Preschool', ages: '3 to 5 years', color: '#3F6B4F',
+    lede: 'Pretend play, art, simple games and lots of moving. Preschoolers need about 3 hours of active play a day.',
+    toys: ['Art supplies: crayons, washable markers, clay, stickers', 'Dress-up clothes and pretend-play sets', 'Simple board and card games', 'Balls, a plastic bat and a tricycle with a helmet', 'Letter and number toys and picture books'],
+    together: ['Library visits and choosing books together', 'Small chores like setting the table', 'Singing, dancing and making up stories', 'Hopping, somersaults and running games', 'Let your child pick the game sometimes'],
+    watch: ['Small balls and marbles carry choking warnings up to age 8', 'Keep uninflated and broken balloons away', 'Check playground equipment and surfaces before play'] },
+  { id: 'school', label: 'School age', ages: '6 to 12 years', color: '#A8552A',
+    lede: 'Hobbies, games with rules and sports take over. Aim for at least 60 minutes of activity a day.',
+    toys: ['Board and card games (the table version over the app)', 'A bike or scooter, with a helmet', 'Jump rope and sports balls', 'Building and craft kits that match their age', 'Books they choose themselves'],
+    together: ['Tag, swimming, martial arts, soccer, tug of war or climbing', 'A team, club or group activity they like', 'Cooking and cleaning up together', 'Talk about money when shopping', 'Read together or side by side every day', 'Volunteer as a family'],
+    watch: ['Helmets for bikes, scooters, skates and skateboards', 'No toys that shoot, including gel blasters', 'Chemistry sets and hobby kits only from age 12'] },
+  { id: 'teen', label: 'Teens', ages: '13 to 18 years', color: '#2E5D8A',
+    lede: 'Teens pick their own interests. Your part is making room for activity and showing up for it.',
+    toys: ['Gear for a sport or hobby they chose', 'Running shoes, a bike, or weights and bands', 'Games the whole family can play'],
+    together: ['A team or individual sport, running, biking, dancing or kayaking', 'Yard work, walking the dog or washing the car', 'Family meals with time to talk', 'Get to know their friends and support positive activities'],
+    watch: ['Helmets for bikes, skateboards, contact sports and ATVs', 'Toys that shoot, like gel blasters, cause eye injuries in teens too'] }
+];
+var PF_MAP = { pregnancy: 'newborn', newborn: 'newborn', baby: 'baby', toddler: 'toddler', preschool: 'preschool', school: 'school', teen: 'teen' };
+T['play-finder'] = function(el){
+  var body = G.toolShell(el, 'play-finder', 'Toys and activities by age', 'Finder');
+  var cur = PF_MAP[URL_STAGE] || 'baby';
+  body.innerHTML = seg('Age', PF_STAGES.map(function(s){ return [s.id, s.label]; }), cur) +
+    '<div class="pf-out" aria-live="polite"></div>';
+  var out = $('.pf-out', body);
+  function list(items){ return '<ul>' + items.map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>'; }
+  function update(){
+    var s = PF_STAGES.filter(function(x){ return x.id === cur; })[0];
+    out.innerHTML = '<div class="pf-card" data-age="' + s.id + '" style="--stage:' + s.color + '">' +
+      '<h3>' + esc(s.label) + ', ' + esc(s.ages) + '</h3><p class="pf-lede">' + esc(s.lede) + '</p>' +
+      '<div class="pf-cols">' +
+        '<div class="pf-col"><h4>Toys that fit</h4>' + list(s.toys) + '</div>' +
+        '<div class="pf-col"><h4>Things to do together</h4>' + list(s.together) + '</div>' +
+        '<div class="pf-col pf-warn"><h4>Watch out for</h4>' + list(s.watch) + '</div>' +
+      '</div><p class="pf-foot">Looking for somewhere to go? Find parks, libraries and splash pads on <a href="../index.html#places">the Naperville map</a>.</p></div>';
+  }
+  bindSeg(body, function(v){ cur = v; update(); });
+  update();
+};
+
 /* ================================================= growing-up quests
    A game mode over the guide: milestones and parent to-dos become
    achievements, and big transitions become step-by-step quests, some with a

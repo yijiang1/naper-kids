@@ -1,0 +1,75 @@
+<!--meta
+{
+  "title": "Toys and activities by age",
+  "summary": "Which toys fit each age from newborn to teen, things to do together, what pediatricians say makes a good toy, and the toy safety rules that matter most, from choking sizes to button batteries.",
+  "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"],
+  "topics": ["development", "safety", "family"],
+  "order": 21,
+  "reviewed": "2026-12-10",
+  "medical": false,
+  "keywords": ["toys", "best toys", "toys by age", "gifts", "birthday", "holiday gifts", "activities", "things to do", "play", "games", "board games", "blocks", "puzzles", "art supplies", "sports", "hobbies", "toy safety", "choking hazard", "small parts", "toilet paper roll test", "balloons", "marbles", "button battery", "magnets", "recalls", "gel blaster", "electronic toys", "educational apps"],
+  "sources": {
+    "aap-toy-tips": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Toy Buying Tips for Babies & Young Children: AAP Report Explained", "url": "https://www.healthychildren.org/English/ages-stages/baby/Pages/What-to-look-for-in-a-Toy.aspx", "accessed": "2026-12-10", "date": "updated November 23, 2021"},
+    "aap-safe-toys": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "How to Buy Safe Toys: A Parent's Guide", "url": "https://www.healthychildren.org/English/safety-prevention/at-home/Pages/How-to-Buy-Safe-Toys.aspx", "accessed": "2026-12-10", "date": "updated November 9, 2026"},
+    "aap-basics": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Ignore the Flashing Screens: The Best Toys Go Back to the Basics", "url": "https://www.healthychildren.org/English/news/Pages/Best-Toys-Go-Back-To-The-Basics.aspx", "accessed": "2026-12-10", "date": "December 3, 2018", "note": "summarizes the AAP clinical report Selecting Appropriate Toys for Young Children in the Digital Era"},
+    "aap-top10": {"org": "American Academy of Pediatrics", "title": "Top 10 Tips for Buying Safe Toys This Season", "url": "https://www.aap.org/en/news-room/news-releases/health--safety-tips/american-academy-of-pediatrics-top-10-tips-for-buying-safe-toys-this-season/", "accessed": "2026-12-10", "date": "December 8, 2021"},
+    "aap-play-ages": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "The Power of Play: How Fun and Games Help Children Thrive", "url": "https://www.healthychildren.org/English/family-life/power-of-play/Pages/The-Power-of-Play-How-Fun-and-Games-Help-Children-Thrive.aspx", "accessed": "2026-12-10", "date": "updated May 3, 2023"},
+    "cpsc-smallparts": {"org": "U.S. Consumer Product Safety Commission (CPSC)", "title": "Small Parts Ban and Choking Hazard Labeling", "url": "https://www.cpsc.gov/Business--Manufacturing/Business-Education/Business-Guidance/Small-Parts-For-Toys-And-Childrens-Products", "accessed": "2026-12-10"},
+    "cfr-1500-19": {"org": "Code of Federal Regulations", "title": "16 CFR 1500.19, Misbranded toys and other articles intended for use by children", "url": "https://www.ecfr.gov/current/title-16/chapter-II/subchapter-C/part-1500/section-1500.19", "accessed": "2026-12-10", "date": "current as of October 22, 2026"},
+    "cpsc-battery": {"org": "U.S. Consumer Product Safety Commission (CPSC)", "title": "Making Families Safer from Button Cell or Coin Battery Dangers: Reese's Law", "url": "https://www.cpsc.gov/Newsroom/News-Releases/2023/Making-Families-Safer-from-Button-Cell-or-Coin-Battery-Dangers-Reeses-Law-Leads-to-New-Federal-Mandatory-Safety-Standard", "accessed": "2026-12-04", "date": "September 11, 2023"},
+    "cpsc-magnets": {"org": "CPSC", "title": "CPSC Approves New Federal Safety Standard for Magnets", "url": "https://www.cpsc.gov/Newsroom/News-Releases/2022/CPSC-Approves-New-Federal-Safety-Standard-for-Magnets-to-Prevent-Deaths-and-Serious-Injuries-from-High-Powered-Magnet-Ingestion", "accessed": "2026-12-04", "date": "September 7, 2022"},
+    "cdc-ppt-infant": {"org": "CDC", "title": "Positive Parenting Tips: Infants (0–1 years)", "url": "https://www.cdc.gov/child-development/positive-parenting-tips/infants.html", "accessed": "2026-12-10", "date": "reviewed February 20, 2026"},
+    "cdc-ppt-1-2": {"org": "CDC", "title": "Positive Parenting Tips: Toddlers (1–2 years old)", "url": "https://www.cdc.gov/child-development/positive-parenting-tips/toddlers-1-2-years.html", "accessed": "2026-12-10", "date": "reviewed February 20, 2026"},
+    "cdc-ppt-2-3": {"org": "CDC", "title": "Positive Parenting Tips: Toddlers (2–3 years old)", "url": "https://www.cdc.gov/child-development/positive-parenting-tips/toddlers-2-3-years.html", "accessed": "2026-12-10", "date": "reviewed January 29, 2026"},
+    "cdc-ppt-3-5": {"org": "CDC", "title": "Positive Parenting Tips: Preschoolers (3–5 years old)", "url": "https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html", "accessed": "2026-12-10", "date": "reviewed February 20, 2026"},
+    "cdc-ppt-9-11": {"org": "CDC", "title": "Positive Parenting Tips for Healthy Child Development: Middle Childhood (9-11 Years of Age)", "url": "https://stacks.cdc.gov/view/cdc/155269", "accessed": "2026-12-10", "date": "April 21, 2015"},
+    "cdc-ppt-12-14": {"org": "CDC", "title": "Positive Parenting Tips for Healthy Child Development: Young Teens (12-14 Years of Age)", "url": "https://stacks.cdc.gov/view/cdc/155274", "accessed": "2026-12-10", "date": "April 21, 2015"},
+    "cdc-counts": {"org": "CDC", "title": "What Counts for Children and Teens", "url": "https://www.cdc.gov/physical-activity-basics/adding-children-adolescents/what-counts.html", "accessed": "2026-12-10", "date": "January 8, 2024"},
+    "odphp-top10": {"org": "Office of Disease Prevention and Health Promotion (HHS)", "title": "Top 10 Things to Know About the Second Edition of the Physical Activity Guidelines for Americans", "url": "https://odphp.health.gov/our-work/physical-activity/current-guidelines/top-10-things-know", "accessed": "2026-12-04", "date": "updated November 19, 2025"}
+  }
+}
+-->
+<div class="takeaways">
+<h2>The short version</h2>
+<ul>
+<li>The best toys are simple ones you play with together. Blocks, balls, books, crayons and pretend-play toys beat flashy electronic ones, and no toy or app is needed to reach a milestone.[[aap-basics,aap-toy-tips]]</li>
+<li>For children under 3, every toy and every part should be too big to fit through a toilet paper roll. Federal law bans small parts in toys made for this age.[[aap-top10,cpsc-smallparts]]</li>
+<li>Keep toys with loose button batteries or small, strong magnets away from children of every age; both can cause serious injury if swallowed.[[aap-safe-toys,cpsc-battery,cpsc-magnets]]</li>
+</ul>
+</div>
+
+<h2>Find toys and activities for your child's age</h2>
+<p>Pick an age to see toys that fit, things to do together and what to watch out for. Each list comes from the AAP and CDC guidance cited below; we chose and wrote the examples.[[aap-toy-tips,aap-play-ages,cdc-ppt-infant,cdc-ppt-1-2,cdc-ppt-2-3,cdc-ppt-3-5,cdc-ppt-9-11,cdc-ppt-12-14,cdc-counts]]</p>
+<div data-tool="play-finder"></div>
+
+<h2>What makes a good toy</h2>
+<p>The AAP's advice on toys comes down to this: a good toy matches what your child can do now and nudges the next skill, and its real value is the time you spend playing with it together.[[aap-toy-tips,aap-basics]]</p>
+<ul>
+<li><strong>Simple beats flashy.</strong> Toys don't need to be expensive, light up or come with an app. Toys that leave room for imagination help more than ones that do everything themselves.[[aap-basics]]</li>
+<li><strong>Everyday things count.</strong> A cardboard box, paper and plain art supplies are fine toys.[[aap-toy-tips]]</li>
+<li><strong>Mix the kinds of play.</strong> The AAP groups good toys into pretend play (dolls, animals, toy food, vehicles), hands and problem solving (blocks, shapes, puzzles, trains), art (crayons, markers, clay, stickers), words and ideas (card and board games, letter toys, books) and moving (balls, push and pull toys, ride-on toys, tricycles).[[aap-toy-tips]]</li>
+<li><strong>Offer a wide range.</strong> Choose toys and books that don't box children in by gender or race stereotypes.[[aap-toy-tips,aap-basics]]</li>
+</ul>
+
+<h3>Electronic toys and apps</h3>
+<p>Electronic toys can't stand in for the back-and-forth with a parent that young children learn from, and most tablet games and apps sold as "educational" mainly drill memory skills like letters and shapes. The AAP prefers the traditional version of card and board games to app versions.[[aap-toy-tips,aap-basics]] For screen time limits at each age, see <a href="screens-and-social-media.html">screens and social media</a>.</p>
+
+<h2>Toy safety at every age</h2>
+<ul class="checklist">
+<li><span class="ok">&#10003;</span><span><strong>Read the age on the box.</strong> It reflects choking risk and whether the toy fits a child's stage, not how clever the child is.[[aap-safe-toys,aap-top10]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Under 3: the toilet paper roll check.</strong> If a toy or a part fits through the tube, it's a choking risk.[[aap-top10]] Toys made for children under 3 can't legally contain small parts, but older siblings' toys can.[[cpsc-smallparts]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Small balls, marbles and balloons.</strong> Balls 1.75 inches (44.4 mm) across or smaller and marbles must carry a choking warning on toys for ages 3 to 8, and every latex balloon must carry one too.[[cfr-1500-19]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Button batteries and magnets.</strong> Skip toys where either can come loose. A swallowed button battery needs the emergency room right away.[[aap-safe-toys,cpsc-battery,cpsc-magnets]] See <a href="home-safety.html">home safety</a> for what to do.</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Soft toys.</strong> Look for tight seams and secure parts, skip bean-like pellet stuffing, and cut off loose ribbons and strings.[[aap-safe-toys,aap-top10]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Sturdy, nontoxic, quiet.</strong> Thin plastic can break into sharp pieces. Look for "nontoxic" on art supplies and toys, a UL mark on electric toys, and avoid very loud toys.[[aap-safe-toys,aap-top10]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Nothing that shoots.</strong> Toys that launch objects, including gel blasters, can cause eye injuries in children and teens.[[aap-safe-toys]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Chemistry sets and hobby kits from 12.</strong> They can cause fires or explosions and contain dangerous chemicals.[[aap-safe-toys,aap-top10]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Crib toys come down early.</strong> Take down mobiles and crib gyms at 5 months or when your baby starts pushing up on hands and knees, whichever comes first.[[aap-safe-toys]]</span></li>
+<li><span class="ok">&#10003;</span><span><strong>Helmets for wheels.</strong> Bikes, skateboards and inline skates need a helmet, and so do contact sports.[[cdc-ppt-9-11,cdc-ppt-12-14]] See <a href="outdoor-and-online-safety.html">staying safe outside</a> for how a helmet should fit.</span></li>
+</ul>
+
+<h2>Recalls and reporting a problem</h2>
+<p>Toys are recalled for lead, choking, fire and other hazards. If one of your toys is recalled, take it away right away, and if your child may have been exposed to lead from a toy, ask the doctor about a blood lead test.[[aap-safe-toys]] You can look up recalls at <a href="https://www.recalls.gov/">Recalls.gov</a> and report an unsafe toy at <a href="https://www.saferproducts.gov/">SaferProducts.gov</a>.[[aap-toy-tips]]</p>
+
+<h2>Beyond toys</h2>
+<p>The federal activity guidelines ask preschoolers for about 3 hours a day of active play and children 6 to 17 for at least 60 minutes of moderate to vigorous activity a day.[[odphp-top10]] For the details, see <a href="healthy-habits.html">healthy habits</a>. For why play and talk matter so much for young children, see <a href="reading-talking-play.html">reading, talking and play</a>, and to find parks, libraries and splash pads near Naperville, browse <a href="../index.html#places">the map</a>.</p>
