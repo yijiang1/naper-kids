@@ -687,7 +687,7 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 @media (max-width:640px){
   [data-age]{--age-art-size:56px;}
   [data-age="teen"]{--age-art-size:44px;}
-  .g-article[data-age] .a-head{padding-right:calc(var(--age-art-size) + 10px);}
+  .g-article[data-age] .a-head{padding-right:calc(var(--age-art-size) + 24px);}
   .g-article[data-age]{border-radius:min(var(--age-r), 20px);}
   .g-article[data-age]::before{height:150px;}
   .a-art{border-width:2px;}
