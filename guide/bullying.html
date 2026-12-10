@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css?v=5bd724e0">
-<link rel="stylesheet" href="guide.css?v=9f58bf00">
+<link rel="stylesheet" href="guide.css?v=b369fa3e">
 </head>
 <body class="g-article-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,15 +27,16 @@
 
 <main id="main" class="site-wrap g-article-layout">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a> <span aria-hidden="true">/</span> <a href="index.html#stage=preschool">Preschool</a></nav>
-<article class="g-article" style="--stage:#3F6B4F">
+<article class="g-article" data-age="all" style="--stage:#3F6B4F">
 <header class="a-head">
+<span class="a-art" aria-hidden="true"><svg viewBox='0 0 24 24'><path d='M4 20V9l8-5 8 5v11M9 20v-6h6v6'/></svg></span>
 <h1 class="display">Bullying: spotting it, stopping it, and what Illinois schools must do</h1>
 <p class="a-summary">What counts as bullying, signs your child is being bullied or bullying others, how to respond, and the rules Illinois schools must follow when you report it.</p>
 <div class="a-meta">
 <a class="pill pill-stage" data-stage="preschool" href="index.html#stage=preschool">Preschool</a><a class="pill pill-stage" data-stage="school" href="index.html#stage=school">School age</a><a class="pill pill-stage" data-stage="teen" href="index.html#stage=teen">Teens</a>
 <a class="pill pill-topic" data-topic="behavior" href="index.html#topic=behavior">Behavior &amp; feelings</a><a class="pill pill-topic" data-topic="safety" href="index.html#topic=safety">Safety</a><a class="pill pill-topic" data-topic="learning" href="index.html#topic=learning">Learning &amp; school</a>
 </div>
-<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 3 min read &middot; 5 sources</p>
+<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 3 min read &middot; 5 sources<span class="a-read" id="aRead" hidden></span></p>
 </header>
 <div class="a-body">
 <div class="takeaways">
@@ -108,6 +109,7 @@
 </ol>
 <p>When you report, write down what happened, when and who was involved, and ask the school for its policy and the timeline it will follow.</p>
 </div>
+<div class="read-mark" id="readMark" data-slug="bullying" hidden></div>
 <section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">Sources</h2>
 <p class="refs-intro">Numbers in the text point to these. Each was read on the date shown; follow the link for the full, current guidance.</p><ol>
 <li id="ref-1"><span class="ref-org">StopBullying.gov (U.S. Department of Health and Human Services).</span> <a href="https://www.stopbullying.gov/bullying/what-is-bullying" rel="noopener">What Is Bullying</a> (reviewed October 7, 2024). Accessed December 4, 2026.</li>
@@ -117,10 +119,10 @@
 <li id="ref-5"><span class="ref-org">StopBullying.gov.</span> <a href="https://www.stopbullying.gov/prevention/on-the-spot" rel="noopener">Respond to Bullying</a> (updated November 17, 2021). Accessed December 4, 2026.</li>
 </ol></section>
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">
-<li class="card" style="--stage:#B26B12" data-slug="screens-and-social-media" data-topics="behavior learning family"><a href="screens-and-social-media.html"><span class="card-kicker">Baby – Teen</span><span class="card-title">Screens and social media, from toddlers to teens</span><span class="card-sum">How much screen time pediatricians and the 2026 federal advisory suggest at each age, the AAP&#x27;s 5 Cs, what the research says about teens and social media, and Illinois&#x27;s new school phone law.</span><span class="card-foot">Behavior &amp; feelings &middot; Learning &amp; school &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#B26B12" data-slug="tantrums-and-discipline" data-topics="behavior"><a href="tantrums-and-discipline.html"><span class="card-kicker">Baby – Teen</span><span class="card-title">Tantrums and discipline that works</span><span class="card-sum">Why tantrums happen, how to respond, and the discipline pediatricians recommend: praise, clear limits, time-in and time-out, and why spanking and yelling backfire.</span><span class="card-foot">Behavior &amp; feelings</span></a></li>
-<li class="card" style="--stage:#B26B12" data-slug="home-safety" data-topics="safety"><a href="home-safety.html"><span class="card-kicker">Baby – Teen</span><span class="card-title">Home safety: water, poisons, falls, burns and guns</span><span class="card-sum">A room-by-room childproofing checklist, how to prevent drowning, what to do if a child swallows medicine or a button battery, and Illinois&#x27;s 2026 safe gun storage law.</span><span class="card-foot">Safety<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#3F6B4F" data-slug="outdoor-and-online-safety" data-topics="safety health"><a href="outdoor-and-online-safety.html"><span class="card-kicker">Preschool – Teen</span><span class="card-title">Bikes, sports, sun and screens: staying safe outside and online</span><span class="card-sum">How to fit a bike helmet, concussion signs that need the ER, sun protection by age, personal safety rules that go beyond stranger danger, and what to do about online exploitation and sextortion.</span><span class="card-foot">Safety &middot; Health &amp; medical</span></a></li>
+<li class="card" data-age="all" style="--stage:#B26B12" data-slug="screens-and-social-media" data-topics="behavior learning family"><a href="screens-and-social-media.html"><span class="card-kicker">Baby – Teen</span><span class="card-title">Screens and social media, from toddlers to teens</span><span class="card-sum">How much screen time pediatricians and the 2026 federal advisory suggest at each age, the AAP&#x27;s 5 Cs, what the research says about teens and social media, and Illinois&#x27;s new school phone law.</span><span class="card-foot">Behavior &amp; feelings &middot; Learning &amp; school &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#B26B12" data-slug="tantrums-and-discipline" data-topics="behavior"><a href="tantrums-and-discipline.html"><span class="card-kicker">Baby – Teen</span><span class="card-title">Tantrums and discipline that works</span><span class="card-sum">Why tantrums happen, how to respond, and the discipline pediatricians recommend: praise, clear limits, time-in and time-out, and why spanking and yelling backfire.</span><span class="card-foot">Behavior &amp; feelings</span></a></li>
+<li class="card" data-age="all" style="--stage:#B26B12" data-slug="home-safety" data-topics="safety"><a href="home-safety.html"><span class="card-kicker">Baby – Teen</span><span class="card-title">Home safety: water, poisons, falls, burns and guns</span><span class="card-sum">A room-by-room childproofing checklist, how to prevent drowning, what to do if a child swallows medicine or a button battery, and Illinois&#x27;s 2026 safe gun storage law.</span><span class="card-foot">Safety<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#3F6B4F" data-slug="outdoor-and-online-safety" data-topics="safety health"><a href="outdoor-and-online-safety.html"><span class="card-kicker">Preschool – Teen</span><span class="card-title">Bikes, sports, sun and screens: staying safe outside and online</span><span class="card-sum">How to fit a bike helmet, concussion signs that need the ER, sun protection by age, personal safety rules that go beyond stranger danger, and what to do about online exploitation and sextortion.</span><span class="card-foot">Safety &middot; Health &amp; medical</span></a></li>
 </ul></section>
 </article>
 <aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>
@@ -138,7 +140,7 @@
   </div>
 </footer>
 <script src="search-index.js"></script>
-<script src="guide.js?v=a1adc136"></script>
+<script src="guide.js?v=9bd1f884"></script>
 <script src="tools.js?v=0399726d"></script>
 </body>
 </html>

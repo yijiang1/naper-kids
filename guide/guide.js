@@ -105,7 +105,7 @@ function initHub(){
       });
       count = res.length;
       $('#searchList').innerHTML = res.map(function(r){
-        return '<li class="card" style="--stage:' + esc(r.c) + '"><a href="' + esc(r.s) + '.html">' +
+        return '<li class="card" data-slug="' + esc(r.s) + '" data-age="' + esc(r.a || 'all') + '" style="--stage:' + esc(r.c) + '"><a href="' + esc(r.s) + '.html">' +
           '<span class="card-kicker">' + esc(r.sl) + '</span>' +
           '<span class="card-title">' + mark(r.t, state.q) + '</span>' +
           '<span class="card-sum">' + mark(r.d, state.q) + '</span>' +
@@ -142,6 +142,7 @@ function initHub(){
     var strip = $('#toolsStrip');
     if (strip) strip.hidden = !!state.stage && !searching;
     renderTools();
+    markReadCards();
   }
 
   // Tools follow the age filter: show only the ones for that age, and link
@@ -229,6 +230,179 @@ function initAgeFinder(pick){
   });
 }
 
+/* ------------------------------------------------------------ reading progress
+   "Mark as read" on each article, a progress ring and achievements on the
+   hub. Saved only in this browser (nk-read), like the growing-up quests: no
+   accounts, nothing sent anywhere. */
+var READ_KEY = 'nk-read';
+var STAGES = window.GUIDE_STAGES || [];
+function readState(){
+  var s = store(READ_KEY);
+  if (!s || typeof s !== 'object' || !s.read || typeof s.read !== 'object') s = { read: {}, seen: [] };
+  if (!Array.isArray(s.seen)) s.seen = [];
+  // Forget articles that no longer exist, so the percentage stays honest.
+  var live = {};
+  INDEX.forEach(function(r){ live[r.s] = 1; });
+  Object.keys(s.read).forEach(function(k){ if (!live[k]) delete s.read[k]; });
+  return s;
+}
+function readCount(s){ return Object.keys(s.read).length; }
+function stageProgress(s){
+  return STAGES.map(function(st){
+    var all = INDEX.filter(function(r){ return r.st.indexOf(st.id) >= 0; });
+    var done = all.filter(function(r){ return s.read[r.s]; }).length;
+    return { id: st.id, label: st.label, color: st.color, done: done, total: all.length };
+  }).filter(function(p){ return p.total > 0; });
+}
+var ACH_ICONS = {
+  first: '<path d="M3 6c3-1.6 6-1.6 9 0v13c-3-1.6-6-1.6-9 0zM12 6c3-1.6 6-1.6 9 0v13c-3-1.6-6-1.6-9 0"/>',
+  five: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  ten: '<path d="M4 4h4v16H4zM9.5 4h4v16h-4zM15 5.2l3.8-1 3.2 15.6-3.8 1z"/>',
+  stage: '<circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+  every: '<path d="M2 12h20"/><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/>',
+  half: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  all: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4.5M17 6h3a3 3 0 0 1-3 4.5M12 14v3.5M8 21h8M9.5 21v-3.5h5V21"/>'
+};
+function achievements(s){
+  var n = readCount(s), total = INDEX.length, sp = stageProgress(s);
+  var bestStage = sp.reduce(function(b, p){ return !b || p.done / p.total > b.done / b.total ? p : b; }, null);
+  var touched = sp.filter(function(p){ return p.done > 0; }).length;
+  return [
+    { id: 'first', name: 'First page', desc: 'Read your first article', have: Math.min(n, 1), need: 1 },
+    { id: 'five', name: 'Curious parent', desc: 'Read 5 articles', have: Math.min(n, 5), need: 5 },
+    { id: 'ten', name: 'Bookworm', desc: 'Read 10 articles', have: Math.min(n, 10), need: 10 },
+    { id: 'stage', name: 'Age expert', desc: 'Read every article for one age' + (bestStage && bestStage.done ? ' (closest: ' + bestStage.label + ')' : ''),
+      have: bestStage ? bestStage.done : 0, need: bestStage ? bestStage.total : 1 },
+    { id: 'every', name: 'Every age', desc: 'Read one article for each age', have: touched, need: sp.length || 1 },
+    { id: 'half', name: 'Halfway there', desc: 'Read half the guide', have: Math.min(n, Math.ceil(total / 2)), need: Math.ceil(total / 2) || 1 },
+    { id: 'all', name: 'Guide graduate', desc: 'Read every article', have: n, need: total || 1 }
+  ];
+}
+function readToast(msg){
+  var t = $('#readToast');
+  if (!t){ t = h('div', { 'class': 'qs-toast', id: 'readToast', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2800);
+}
+// Celebrate each achievement once, the first time it's earned.
+function celebrate(s){
+  var fresh = achievements(s).filter(function(a){ return a.have >= a.need && s.seen.indexOf(a.id) < 0; });
+  fresh.forEach(function(a){ s.seen.push(a.id); });
+  if (fresh.length) readToast('Achievement unlocked: ' + fresh[fresh.length - 1].name + '!');
+  return fresh.length;
+}
+function ring(pct, r, cls){
+  var C = 2 * Math.PI * r;
+  return '<circle cx="30" cy="30" r="' + r + '" class="qs-ring-bg"/>' +
+    '<circle cx="30" cy="30" r="' + r + '" class="qs-ring' + (cls || '') + '" stroke-dasharray="' + (C * Math.min(1, pct)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 30 30)"/>';
+}
+function fmtDay(iso){
+  var p = String(iso).split('-').map(Number);
+  var d = new Date(p[0], p[1] - 1, p[2]);
+  return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function today(){
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function markReadCards(){
+  var s = readState();
+  $$('.card[data-slug]').forEach(function(c){
+    var on = !!s.read[c.dataset.slug];
+    c.classList.toggle('is-read', on);
+    var foot = $('.card-foot', c), tag = $('.read-tag', c);
+    if (on && !tag && foot) foot.insertAdjacentHTML('beforeend', '<span class="read-tag"><span aria-hidden="true">&#10003;</span> Read</span>');
+    if (!on && tag) tag.remove();
+  });
+  var sp = {};
+  stageProgress(s).forEach(function(p){ sp[p.id] = p; });
+  $$('.stage-group[data-group]').forEach(function(g){
+    var p = sp[g.dataset.group], title = $('.group-title', g);
+    if (!p || !title) return;
+    var el = $('.group-read', title);
+    if (!el){ el = h('p', { 'class': 'group-read' }); title.appendChild(el); }
+    el.hidden = !p.done;
+    el.innerHTML = '<span class="group-read-bar" aria-hidden="true"><span style="width:' + Math.round(100 * p.done / p.total) + '%"></span></span>' +
+      p.done + ' of ' + p.total + ' read';
+  });
+}
+
+function initReadTracker(){
+  var box = $('#readingTracker');
+  if (!box || !INDEX.length) return;
+  var confirming = false;
+  function draw(){
+    var s = readState(), n = readCount(s), total = INDEX.length, pct = total ? n / total : 0;
+    var achs = achievements(s), got = achs.filter(function(a){ return a.have >= a.need; }).length;
+    var next = achs.filter(function(a){ return a.have < a.need; })[0];
+    var lead = n ? 'You\'ve read ' + n + ' of ' + total + ' articles.' :
+      'Finish an article and tap Mark as read at the end. Your progress and achievements show up here.';
+    var h2 = '<div class="rd-head"><svg class="rd-ring" viewBox="0 0 60 60" aria-hidden="true">' + ring(pct, 25) +
+      '<text x="30" y="34.5" text-anchor="middle" class="rd-pct">' + Math.round(pct * 100) + '%</text></svg>' +
+      '<div class="rd-who"><h2 id="reading-h" class="display">Your reading</h2><p class="rd-lead">' + esc(lead) + '</p>' +
+      (n ? '<p class="rd-next">' + got + ' of ' + achs.length + ' achievements' +
+        (next ? '. Next: <strong>' + esc(next.name) + '</strong>, ' + esc(next.desc.charAt(0).toLowerCase() + next.desc.slice(1)) + ' (' + next.have + '/' + next.need + ').' : '. You\'ve earned them all!') + '</p>' : '') +
+      '</div></div>';
+    h2 += '<ul class="rd-badges">' + achs.map(function(a){
+      var done = a.have >= a.need, p = a.need ? a.have / a.need : 0;
+      return '<li class="rd-badge' + (done ? ' done' : '') + '" aria-label="' + esc(a.name + ': ' + a.desc + '. ' + (done ? 'Earned' : a.have + ' of ' + a.need)) + '">' +
+        '<svg viewBox="0 0 60 60" aria-hidden="true">' + ring(p, 24) +
+        '<circle cx="30" cy="30" r="17" class="qs-core' + (done ? ' full' : '') + '"/>' +
+        '<g transform="translate(19.2 19.2) scale(.9)" class="qs-ico">' + ACH_ICONS[a.id] + '</g></svg>' +
+        '<span class="qs-badge-name">' + esc(a.name) + '</span>' +
+        '<span class="rd-badge-desc">' + esc(a.desc) + '</span>' +
+        '<span class="qs-badge-n">' + (done ? 'Earned' : a.have + '/' + a.need) + '</span></li>';
+    }).join('') + '</ul>';
+    h2 += '<p class="rd-foot">Saved only in this browser on this device; nothing is sent to us and there are no accounts.' +
+      (n ? ' <button type="button" class="link-btn qs-danger" id="rdClear">' + (confirming ? 'Tap again to clear your reading progress' : 'Start over') + '</button>' : '') + '</p>';
+    box.innerHTML = h2;
+    box.hidden = false;
+    var clr = $('#rdClear', box);
+    if (clr) clr.addEventListener('click', function(){
+      if (!confirming){ confirming = true; draw(); return; }
+      confirming = false;
+      store(READ_KEY, { read: {}, seen: [] });
+      draw(); markReadCards();
+    });
+  }
+  draw();
+  // Another tab (an article) may mark something read; keep the hub in step.
+  window.addEventListener('storage', function(e){ if (e.key === READ_KEY){ draw(); markReadCards(); } });
+}
+
+function initReadMark(){
+  var box = $('#readMark');
+  if (!box || !box.dataset.slug) return;
+  var slug = box.dataset.slug, pill = $('#aRead');
+  function draw(){
+    var s = readState(), when = s.read[slug], n = readCount(s), total = INDEX.length;
+    if (pill){
+      pill.hidden = !when;
+      pill.innerHTML = when ? '<span aria-hidden="true">&#10003;</span> Read' : '';
+    }
+    box.classList.toggle('done', !!when);
+    box.innerHTML = when ?
+      '<p class="rm-h"><span class="rm-check" aria-hidden="true">&#10003;</span> You marked this as read on ' + esc(fmtDay(when)) + '.</p>' +
+        '<p class="rm-sub">' + n + ' of ' + total + ' articles read. <a href="index.html#reading-h">See your progress</a> &middot; ' +
+        '<button type="button" class="link-btn" id="rmUndo">Mark as unread</button></p>' :
+      '<p class="rm-h">Finished reading?</p>' +
+        '<p class="rm-sub">Mark it read to track your progress and earn achievements. Saved only in this browser.</p>' +
+        '<button type="button" class="qs-btn rm-btn" id="rmDo"><span aria-hidden="true">&#10003;</span>&nbsp;Mark as read</button>';
+    box.hidden = false;
+    var b = $('#rmDo', box) || $('#rmUndo', box);
+    b.addEventListener('click', function(){
+      var st = readState();
+      if (st.read[slug]) delete st.read[slug];
+      else { st.read[slug] = today(); celebrate(st) || readToast('Marked as read. ' + readCount(st) + ' of ' + INDEX.length + ' done.'); }
+      store(READ_KEY, st);
+      draw();
+      var nb = $('#rmDo', box) || $('#rmUndo', box); if (nb) nb.focus();
+    });
+  }
+  draw();
+}
+
 /* ------------------------------------------------------------ article TOC */
 function initToc(){
   var links = $$('.toc a');
@@ -276,7 +450,9 @@ function initTools(){
 window.NaperGuide = { TOOLS: TOOLS, TOOL_META: TOOL_META, toolShell: toolShell, h: h, esc: esc, store: store, $: $, $$: $$ };
 
 document.addEventListener('DOMContentLoaded', function(){
+  initReadTracker();
   initHub();
+  initReadMark();
   initToc();
   initTools();
 });

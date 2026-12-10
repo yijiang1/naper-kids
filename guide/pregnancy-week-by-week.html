@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css?v=5bd724e0">
-<link rel="stylesheet" href="guide.css?v=9f58bf00">
+<link rel="stylesheet" href="guide.css?v=b369fa3e">
 </head>
 <body class="g-article-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,15 +27,16 @@
 
 <main id="main" class="site-wrap g-article-layout">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a> <span aria-hidden="true">/</span> <a href="index.html#stage=pregnancy">Planning &amp; pregnancy</a></nav>
-<article class="g-article" style="--stage:#B4467A">
+<article class="g-article" data-age="pregnancy" style="--stage:#B4467A">
 <header class="a-head">
+<span class="a-art" aria-hidden="true"><svg viewBox='0 0 24 24'><path d='M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z'/></svg></span>
 <h1 class="display">Your due date and pregnancy week by week</h1>
 <p class="a-summary">How a due date is worked out, what the trimesters are, and the big milestones in a baby&#x27;s growth from the first heartbeat to full term.</p>
 <div class="a-meta">
 <a class="pill pill-stage" data-stage="pregnancy" href="index.html#stage=pregnancy">Planning &amp; pregnancy</a>
 <a class="pill pill-topic" data-topic="health" href="index.html#topic=health">Health &amp; medical</a><a class="pill pill-topic" data-topic="development" href="index.html#topic=development">Growth &amp; development</a>
 </div>
-<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 3 min read &middot; 7 sources</p>
+<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 3 min read &middot; 7 sources<span class="a-read" id="aRead" hidden></span></p>
 </header>
 <aside class="note-box note-medical" role="note"><strong>General information, not medical advice.</strong> Ask your own doctor or your child's pediatrician about your situation. Emergency? Call 911.</aside>
 <div class="a-body">
@@ -88,6 +89,7 @@
 </ul>
 <p>A baby born before 37 weeks is preterm, and one born at 34 to 36 weeks is late preterm.<sup class="ref"><a href="#ref-5" aria-label="Source 5">5</a></sup></p>
 </div>
+<div class="read-mark" id="readMark" data-slug="pregnancy-week-by-week" hidden></div>
 <section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">Sources</h2>
 <p class="refs-intro">Numbers in the text point to these. Each was read on the date shown; follow the link for the full, current guidance.</p><ol>
 <li id="ref-1"><span class="ref-org">American College of Obstetricians and Gynecologists (ACOG), AIUM and SMFM.</span> <a href="https://www.healthcare.uiowa.edu/familymedicine/fpinfo/OB/OB2017/ACOG%20redating%20gestational%20age.pdf" rel="noopener">Committee Opinion No. 700: Methods for Estimating the Due Date (copy hosted by University of Iowa Family Medicine)</a> (May 2017). Accessed December 4, 2026.</li>
@@ -99,10 +101,10 @@
 <li id="ref-7"><span class="ref-org">Office on Women&#x27;s Health, U.S. Department of Health and Human Services.</span> <a href="https://womenshealth.gov/pregnancy/youre-pregnant-now-what/stages-pregnancy" rel="noopener">Stages of pregnancy</a>. Accessed December 4, 2026.</li>
 </ol></section>
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">
-<li class="card" style="--stage:#A8552A" data-slug="puberty-and-teen-health" data-topics="health development sleep"><a href="puberty-and-teen-health.html"><span class="card-kicker">School age – Teen</span><span class="card-title">Puberty and teen health: changes, vaccines, sleep and vaping</span><span class="card-sum">When puberty usually starts and when to ask the doctor, the HPV and other tween vaccines, why teens need 8 to 10 hours of sleep, and the facts on vaping and Illinois&#x27;s Tobacco 21 law.</span><span class="card-foot">Health &amp; medical &middot; Growth &amp; development &middot; Sleep</span></a></li>
-<li class="card" style="--stage:#B4467A" data-slug="planning-a-pregnancy" data-topics="health family"><a href="planning-a-pregnancy.html"><span class="card-kicker">Pregnancy</span><span class="card-title">Getting ready for pregnancy</span><span class="card-sum">The steps worth taking a few months before you try: folic acid, a checkup, vaccines, and habits that protect a baby from the very first weeks.</span><span class="card-foot">Health &amp; medical &middot; Family &amp; practical</span></a></li>
-<li class="card" style="--stage:#B4467A" data-slug="prenatal-care" data-topics="health feeding"><a href="prenatal-care.html"><span class="card-kicker">Pregnancy</span><span class="card-title">Prenatal care: visits, tests, vaccines and food</span><span class="card-sum">What happens at prenatal checkups and when, the screening tests you&#x27;ll be offered, which vaccines are recommended in pregnancy, healthy weight gain, and the foods to skip.</span><span class="card-foot">Health &amp; medical &middot; Food &amp; feeding<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#B4467A" data-slug="after-birth" data-topics="health family"><a href="after-birth.html"><span class="card-kicker">Pregnancy – Newborn</span><span class="card-title">After the birth: your recovery and mental health</span><span class="card-sum">The year after birth is part of pregnancy care: when to see your provider, warning signs that can&#x27;t wait, baby blues versus postpartum depression, and where to get help in Illinois.</span><span class="card-foot">Health &amp; medical &middot; Family &amp; practical</span></a></li>
+<li class="card" data-age="teen" style="--stage:#A8552A" data-slug="puberty-and-teen-health" data-topics="health development sleep"><a href="puberty-and-teen-health.html"><span class="card-kicker">School age – Teen</span><span class="card-title">Puberty and teen health: changes, vaccines, sleep and vaping</span><span class="card-sum">When puberty usually starts and when to ask the doctor, the HPV and other tween vaccines, why teens need 8 to 10 hours of sleep, and the facts on vaping and Illinois&#x27;s Tobacco 21 law.</span><span class="card-foot">Health &amp; medical &middot; Growth &amp; development &middot; Sleep</span></a></li>
+<li class="card" data-age="pregnancy" style="--stage:#B4467A" data-slug="planning-a-pregnancy" data-topics="health family"><a href="planning-a-pregnancy.html"><span class="card-kicker">Pregnancy</span><span class="card-title">Getting ready for pregnancy</span><span class="card-sum">The steps worth taking a few months before you try: folic acid, a checkup, vaccines, and habits that protect a baby from the very first weeks.</span><span class="card-foot">Health &amp; medical &middot; Family &amp; practical</span></a></li>
+<li class="card" data-age="pregnancy" style="--stage:#B4467A" data-slug="prenatal-care" data-topics="health feeding"><a href="prenatal-care.html"><span class="card-kicker">Pregnancy</span><span class="card-title">Prenatal care: visits, tests, vaccines and food</span><span class="card-sum">What happens at prenatal checkups and when, the screening tests you&#x27;ll be offered, which vaccines are recommended in pregnancy, healthy weight gain, and the foods to skip.</span><span class="card-foot">Health &amp; medical &middot; Food &amp; feeding<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="newborn" style="--stage:#B4467A" data-slug="after-birth" data-topics="health family"><a href="after-birth.html"><span class="card-kicker">Pregnancy – Newborn</span><span class="card-title">After the birth: your recovery and mental health</span><span class="card-sum">The year after birth is part of pregnancy care: when to see your provider, warning signs that can&#x27;t wait, baby blues versus postpartum depression, and where to get help in Illinois.</span><span class="card-foot">Health &amp; medical &middot; Family &amp; practical</span></a></li>
 </ul></section>
 </article>
 <aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>
@@ -120,7 +122,7 @@
   </div>
 </footer>
 <script src="search-index.js"></script>
-<script src="guide.js?v=a1adc136"></script>
+<script src="guide.js?v=9bd1f884"></script>
 <script src="tools.js?v=0399726d"></script>
 </body>
 </html>

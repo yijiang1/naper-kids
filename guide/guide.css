@@ -557,3 +557,139 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
   .qs-allergens{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 @media (prefers-reduced-motion:reduce){.qs-toast,.qs-ring{transition:none;}}
+
+/* ------------------------------------------------------------------------
+   Reading progress (guide.js, saved in this browser as nk-read). Uses the
+   growing-up quests' rings, badges and toast so the two games look alike. */
+.reading{margin-top:18px;margin-bottom:6px;}
+.reading > *{max-width:none;}
+.reading{--stage:#3F6B4F;}
+.reading:not([hidden]){display:block;}
+.reading .rd-head{display:flex;gap:16px;align-items:center;margin:0 0 12px;}
+.rd-ring{flex:none;width:84px;height:84px;}
+.rd-ring .qs-ring-bg,.rd-ring .qs-ring{stroke-width:6;}
+.rd-pct{font-family:var(--font-display);font-weight:600;font-size:15px;fill:var(--ink);}
+.rd-who{min-width:0;}
+.rd-who h2{font-size:24px;margin:0 0 2px;}
+.rd-lead,.rd-next{margin:0;color:var(--ink-soft);font-size:15px;}
+.rd-next{margin-top:2px;}
+.rd-next strong{color:var(--ink);}
+.rd-badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;}
+.rd-badge{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 8px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);text-align:center;}
+.rd-badge svg{width:54px;height:54px;color:var(--stage);}
+.rd-badge:not(.done) svg{opacity:.8;}
+.rd-badge.done{border-color:color-mix(in srgb, var(--stage) 45%, var(--line));background:color-mix(in srgb, var(--stage) 6%, var(--panel));}
+.rd-badge .qs-core.full + .qs-ico{color:#fff;}
+.rd-badge-desc{font-size:12px;color:var(--ink-soft);line-height:1.3;}
+.rd-foot{font-size:13px;color:var(--ink-soft);margin:10px 0 0;}
+@media (max-width:900px){
+  .rd-badges{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:calc(-1 * var(--gutter));padding:0 var(--gutter) 4px 0;scrollbar-width:none;}
+  .rd-badges::-webkit-scrollbar{display:none;}
+  .rd-badge{flex:0 0 118px;scroll-snap-align:start;}
+}
+@media (max-width:640px){
+  .rd-ring{width:68px;height:68px;}
+  .reading .rd-head{gap:12px;align-items:flex-start;}
+  .rd-who h2{font-size:21px;}
+}
+/* Cards and age groups show what's been read. */
+.read-tag{font-size:11.5px;font-weight:600;color:var(--ok);background:#E7F3EA;border-radius:999px;padding:2px 8px;white-space:nowrap;margin-left:auto;}
+.card-foot .badge-tool + .read-tag{margin-left:6px;}
+.card.is-read a{background:color-mix(in srgb, var(--ok) 3%, var(--panel));}
+.card.is-read .card-title{color:color-mix(in srgb, var(--ink) 80%, var(--panel));}
+.group-read{display:flex;align-items:center;gap:8px;margin:6px 0 0 42px;font-size:13px;font-weight:600;color:var(--stage);}
+.group-read[hidden]{display:none;}
+.group-read-bar{display:inline-block;width:90px;height:6px;border-radius:99px;background:color-mix(in srgb, var(--stage) 15%, var(--panel));overflow:hidden;}
+.group-read-bar span{display:block;height:100%;background:var(--stage);border-radius:99px;}
+@media (max-width:640px){.group-read{margin-left:0;}}
+/* Article: "Mark as read" at the end, and a small tick by the dates once read. */
+.read-mark{margin:30px 0 0;padding:18px 20px;border:2px dashed color-mix(in srgb, var(--stage) 40%, var(--line));border-radius:var(--age-r, 14px);background:color-mix(in srgb, var(--stage) 5%, var(--panel));max-width:900px;}
+.read-mark.done{border-style:solid;border-color:color-mix(in srgb, var(--ok) 40%, var(--line));background:#F1F8F2;}
+.rm-h{font-family:var(--age-hfont, var(--font-display));font-weight:600;font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+.rm-sub{margin:0 0 12px;color:var(--ink-soft);font-size:15px;}
+.read-mark.done .rm-sub{margin:0;}
+.rm-check{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-size:15px;flex:none;}
+.rm-btn{background:var(--stage);}
+.a-read{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--ok);background:#E7F3EA;border-radius:999px;padding:1px 9px;}
+.a-read[hidden]{display:none;}
+
+/* ------------------------------------------------------------------------
+   Age looks. Same layout, fonts and colors everywhere; each age stage tunes
+   corner roundness, the heading style, the pattern behind the article title
+   and its icon: bubbly and playful for newborns and babies, a little more
+   grown-up through toddler, preschool and school age (notebook lines), and
+   calm and plain for teens. build_guide.py sets data-age (age_look()). */
+[data-age]{--age-r:16px;--age-hfont:var(--font-display);--age-hweight:600;--age-hspace:0;--age-top:6px;--age-band:none;--age-art-r:50%;--age-art-rot:0deg;--age-art-size:84px;--age-dot-r:50%;}
+[data-age="pregnancy"]{--age-r:26px;--age-top:8px;--age-art-rot:-6deg;
+  --age-band:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--stage) 16%, transparent) 0 9px, transparent 10px) 0 0/58px 58px,
+             radial-gradient(circle at 50% 50%, color-mix(in srgb, #F4A6C1 40%, transparent) 0 4px, transparent 5px) 29px 29px/58px 58px;}
+[data-age="newborn"]{--age-r:30px;--age-top:9px;--age-art-rot:-8deg;--age-art-size:96px;
+  --age-band:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--stage) 22%, transparent) 0 8px, transparent 9px) 0 0/50px 50px,
+             radial-gradient(circle at 50% 50%, color-mix(in srgb, #F2C14E 55%, transparent) 0 4px, transparent 5px) 25px 25px/50px 50px,
+             radial-gradient(circle at 50% 50%, color-mix(in srgb, #F4A6C1 45%, transparent) 0 3px, transparent 4px) 12px 37px/50px 50px;}
+[data-age="baby"]{--age-r:26px;--age-top:8px;--age-art-rot:7deg;--age-art-size:92px;
+  --age-band:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--stage) 20%, transparent) 0 7px, transparent 8px) 0 0/54px 54px,
+             radial-gradient(circle at 50% 50%, color-mix(in srgb, #7FC4D8 45%, transparent) 0 4px, transparent 5px) 27px 27px/54px 54px;}
+[data-age="toddler"]{--age-r:22px;--age-top:7px;--age-art-r:34%;--age-art-rot:-5deg;--age-dot-r:42%;
+  --age-band:linear-gradient(45deg, transparent 46%, color-mix(in srgb, var(--stage) 22%, transparent) 46% 54%, transparent 54%) 0 0/34px 34px,
+             radial-gradient(circle at 50% 50%, color-mix(in srgb, #F2C14E 50%, transparent) 0 3.5px, transparent 4.5px) 17px 17px/34px 34px;}
+[data-age="preschool"]{--age-r:18px;--age-top:6px;--age-art-r:30%;--age-art-rot:3deg;--age-art-size:80px;--age-dot-r:36%;
+  --age-band:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--stage) 18%, transparent) 0 2.5px, transparent 3.5px) 0 0/22px 22px;}
+[data-age="school"]{--age-r:12px;--age-top:5px;--age-art-r:22%;--age-art-size:72px;--age-dot-r:28%;
+  --age-band:linear-gradient(90deg, transparent 0 38px, color-mix(in srgb, #D9534F 30%, transparent) 38px 39.5px, transparent 39.5px),
+             repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, var(--stage) 16%, transparent) 27px 28px);}
+[data-age="teen"]{--age-r:8px;--age-top:3px;--age-hfont:var(--font-body);--age-hweight:700;--age-hspace:-.015em;--age-art-r:10px;--age-art-size:60px;--age-dot-r:22%;}
+[data-age="all"]{--age-r:16px;
+  --age-band:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--stage) 10%, transparent) 0 2px, transparent 3px) 0 0/26px 26px;}
+
+/* The article card */
+.g-article[data-age]{border-radius:var(--age-r);border-top-width:var(--age-top);position:relative;isolation:isolate;}
+.g-article[data-age]::before{content:"";position:absolute;left:0;right:0;top:0;height:210px;z-index:-1;background:var(--age-band);
+  border-radius:calc(var(--age-r) - 2px) calc(var(--age-r) - 2px) 0 0;
+  -webkit-mask-image:linear-gradient(#000 25%, transparent);mask-image:linear-gradient(#000 25%, transparent);pointer-events:none;}
+.g-article[data-age] .a-head{position:relative;padding-right:calc(var(--age-art-size) + 20px);}
+.g-article[data-age] .a-head h1{font-family:var(--age-hfont);font-weight:var(--age-hweight);letter-spacing:var(--age-hspace);}
+.a-art{position:absolute;right:0;top:0;width:var(--age-art-size);height:var(--age-art-size);border-radius:var(--age-art-r);
+  background:color-mix(in srgb, var(--stage) 14%, var(--panel));border:3px solid var(--panel);box-shadow:0 0 0 2px color-mix(in srgb, var(--stage) 30%, transparent);
+  display:grid;place-items:center;transform:rotate(var(--age-art-rot));}
+.a-art svg{width:55%;height:55%;fill:none;stroke:var(--stage);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+/* Little sparkles around the icon for the youngest ages. */
+[data-age="newborn"] .a-art::before,[data-age="newborn"] .a-art::after,
+[data-age="baby"] .a-art::before,[data-age="pregnancy"] .a-art::before,[data-age="toddler"] .a-art::before{
+  content:"\2726";position:absolute;color:#E9AE1F;font-size:20px;line-height:1;top:-8px;left:-10px;transform:rotate(calc(-1 * var(--age-art-rot)));}
+[data-age="newborn"] .a-art::after{content:"\2726";top:auto;left:auto;bottom:-4px;right:-10px;font-size:14px;color:#E58FB0;}
+[data-age="pregnancy"] .a-art::before{content:"\2665";color:#E58FB0;}
+[data-age="teen"] .a-art{background:var(--bg);border:0;box-shadow:inset 0 0 0 1px var(--line);}
+[data-age="teen"] .a-art svg{stroke-width:1.6;}
+/* Section headings */
+.g-article[data-age] .a-body > h2{font-family:var(--age-hfont);font-weight:var(--age-hweight);letter-spacing:var(--age-hspace);}
+[data-age="pregnancy"] .a-body > h2::before,[data-age="newborn"] .a-body > h2::before,[data-age="baby"] .a-body > h2::before,[data-age="toddler"] .a-body > h2::before{
+  content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;vertical-align:.08em;background:var(--stage);border-radius:50%;
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--stage) 18%, transparent);}
+[data-age="toddler"] .a-body > h2::before{border-radius:3px;transform:rotate(12deg);}
+[data-age="newborn"] .a-body > h2,[data-age="baby"] .a-body > h2{text-decoration:underline wavy color-mix(in srgb, var(--stage) 35%, transparent);text-decoration-thickness:2px;text-underline-offset:7px;}
+[data-age="preschool"] .a-body > h2{text-decoration:underline color-mix(in srgb, var(--stage) 30%, transparent);text-decoration-thickness:4px;text-underline-offset:6px;}
+[data-age="school"] .a-body > h2{border-left:5px solid var(--stage);padding-left:12px;}
+[data-age="teen"] .a-body > h2{font-size:23px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+[data-age="teen"] .a-body > h3{text-transform:uppercase;font-size:14.5px;letter-spacing:.06em;color:var(--ink-soft);}
+/* Boxes inside the article follow the age's roundness. */
+.g-article[data-age] .callout,.g-article[data-age] .callout-warn,.g-article[data-age] .callout-urgent,.g-article[data-age] .takeaways,
+.g-article[data-age] .note-box,.g-article[data-age] figure.diagram,.g-article[data-age] .tool{border-radius:max(6px, calc(var(--age-r) - 8px));}
+.g-article[data-age] .pill{border-radius:max(6px, var(--age-r));}
+[data-age="teen"] .takeaways{background:var(--bg);border-color:var(--line);border-left:4px solid var(--stage);}
+/* Hub: cards, age groups and the timeline dots take their age's look. */
+.card[data-age] a{border-radius:var(--age-r);border-top-width:max(3px, calc(var(--age-top) - 2px));}
+.card[data-age] .card-title{font-family:var(--age-hfont);font-weight:var(--age-hweight);letter-spacing:var(--age-hspace);}
+.stage-group[data-age] .group-h{font-family:var(--age-hfont);font-weight:var(--age-hweight);letter-spacing:var(--age-hspace);}
+.stage-group[data-age] .group-h .group-age{font-family:var(--font-body);}
+.results.one-stage .stage-group[data-age]{border-radius:var(--age-r);}
+[data-age] .stage-dot{border-radius:var(--age-dot-r);}
+@media (max-width:640px){
+  [data-age]{--age-art-size:56px;}
+  [data-age="teen"]{--age-art-size:44px;}
+  .g-article[data-age] .a-head{padding-right:calc(var(--age-art-size) + 10px);}
+  .g-article[data-age]{border-radius:min(var(--age-r), 20px);}
+  .g-article[data-age]::before{height:150px;}
+  .a-art{border-width:2px;}
+  .a-art::before{font-size:15px !important;}
+}

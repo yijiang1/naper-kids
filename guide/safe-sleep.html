@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css?v=5bd724e0">
-<link rel="stylesheet" href="guide.css?v=9f58bf00">
+<link rel="stylesheet" href="guide.css?v=b369fa3e">
 </head>
 <body class="g-article-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,15 +27,16 @@
 
 <main id="main" class="site-wrap g-article-layout">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a> <span aria-hidden="true">/</span> <a href="index.html#stage=newborn">Newborn</a></nav>
-<article class="g-article" style="--stage:#2F7E98">
+<article class="g-article" data-age="baby" style="--stage:#2F7E98">
 <header class="a-head">
+<span class="a-art" aria-hidden="true"><svg viewBox='0 0 24 24'><circle cx='12' cy='9' r='4'/><path d='M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5'/></svg></span>
 <h1 class="display">Safe sleep for babies</h1>
 <p class="a-summary">Back to sleep, a bare crib, your room but not your bed: the American Academy of Pediatrics&#x27; safe sleep advice explained, with the reasons behind each step.</p>
 <div class="a-meta">
 <a class="pill pill-stage" data-stage="newborn" href="index.html#stage=newborn">Newborn</a><a class="pill pill-stage" data-stage="baby" href="index.html#stage=baby">Baby</a>
 <a class="pill pill-topic" data-topic="sleep" href="index.html#topic=sleep">Sleep</a><a class="pill pill-topic" data-topic="safety" href="index.html#topic=safety">Safety</a>
 </div>
-<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 4 min read &middot; 7 sources</p>
+<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 4 min read &middot; 7 sources<span class="a-read" id="aRead" hidden></span></p>
 </header>
 <aside class="note-box note-medical" role="note"><strong>General information, not medical advice.</strong> Ask your own doctor or your child's pediatrician about your situation. Emergency? Call 911.</aside>
 <div class="a-body">
@@ -179,6 +180,7 @@
 <h2 id="how-much-newborns-sleep">How much newborns sleep</h2>
 <p>Newborns sleep about 16 to 17 hours a day, often only 1 to 2 hours at a time. Keep nights calm and dark and days more active to help them sort out day from night. From about 4 months, try putting your baby down drowsy but awake so they learn to fall asleep on their own.<sup class="ref"><a href="#ref-7" aria-label="Source 7">7</a></sup> For older babies and children, see <a href="healthy-habits.html#tool-sleep-needs">sleep needs by age</a>.</p>
 </div>
+<div class="read-mark" id="readMark" data-slug="safe-sleep" hidden></div>
 <section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">Sources</h2>
 <p class="refs-intro">Numbers in the text point to these. Each was read on the date shown; follow the link for the full, current guidance.</p><ol>
 <li id="ref-1"><span class="ref-org">American Academy of Pediatrics (HealthyChildren.org).</span> <a href="https://healthychildren.org/English/ages-stages/baby/sleep/Pages/A-Parents-Guide-to-Safe-Sleep.aspx" rel="noopener">How to Keep Your Sleeping Baby Safe: AAP Policy Explained</a> (updated September 11, 2026). Accessed December 4, 2026.</li>
@@ -190,10 +192,10 @@
 <li id="ref-7"><span class="ref-org">American Academy of Pediatrics (HealthyChildren.org).</span> <a href="https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/getting-your-baby-to-sleep.aspx" rel="noopener">Getting Your Baby to Sleep</a> (updated June 4, 2024). Accessed December 4, 2026.</li>
 </ol></section>
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">
-<li class="card" style="--stage:#2F7E98" data-slug="car-seats" data-topics="safety"><a href="car-seats.html"><span class="card-kicker">Newborn – School age</span><span class="card-title">Car seats: the four stages and Illinois law</span><span class="card-sum">Which seat your child needs now, when to move up, how to tell if a seat belt fits, what Illinois law requires, and where to get a free install check in Naperville.</span><span class="card-foot">Safety<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#2F7E98" data-slug="newborn-health" data-topics="health safety"><a href="newborn-health.html"><span class="card-kicker">Newborn – Baby</span><span class="card-title">Newborn health: fever, jaundice, crying and screening</span><span class="card-sum">When a fever in a young baby means calling right away, how to spot jaundice, what Illinois tests every newborn for, and how to cope with crying without ever shaking a baby.</span><span class="card-foot">Health &amp; medical &middot; Safety</span></a></li>
-<li class="card" style="--stage:#B26B12" data-slug="starting-solids" data-topics="feeding health safety"><a href="starting-solids.html"><span class="card-kicker">Baby – Toddler</span><span class="card-title">Starting solid foods</span><span class="card-sum">When babies are ready for solids, which foods to start with, how to introduce peanut and other allergens, what drinks fit each age, and the foods that are choking risks.</span><span class="card-foot">Food &amp; feeding &middot; Health &amp; medical &middot; Safety</span></a></li>
-<li class="card" style="--stage:#B26B12" data-slug="baby-food-recipes" data-topics="feeding safety"><a href="baby-food-recipes.html"><span class="card-kicker">Baby – Toddler</span><span class="card-title">Baby food recipes by age</span><span class="card-sum">Simple homemade recipes from first purees at about 6 months to toddler meals, with the right texture for each age, how to cook and store them safely, and allergen and choking notes.</span><span class="card-foot">Food &amp; feeding &middot; Safety<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#2F7E98" data-slug="car-seats" data-topics="safety"><a href="car-seats.html"><span class="card-kicker">Newborn – School age</span><span class="card-title">Car seats: the four stages and Illinois law</span><span class="card-sum">Which seat your child needs now, when to move up, how to tell if a seat belt fits, what Illinois law requires, and where to get a free install check in Naperville.</span><span class="card-foot">Safety<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="baby" style="--stage:#2F7E98" data-slug="newborn-health" data-topics="health safety"><a href="newborn-health.html"><span class="card-kicker">Newborn – Baby</span><span class="card-title">Newborn health: fever, jaundice, crying and screening</span><span class="card-sum">When a fever in a young baby means calling right away, how to spot jaundice, what Illinois tests every newborn for, and how to cope with crying without ever shaking a baby.</span><span class="card-foot">Health &amp; medical &middot; Safety</span></a></li>
+<li class="card" data-age="toddler" style="--stage:#B26B12" data-slug="starting-solids" data-topics="feeding health safety"><a href="starting-solids.html"><span class="card-kicker">Baby – Toddler</span><span class="card-title">Starting solid foods</span><span class="card-sum">When babies are ready for solids, which foods to start with, how to introduce peanut and other allergens, what drinks fit each age, and the foods that are choking risks.</span><span class="card-foot">Food &amp; feeding &middot; Health &amp; medical &middot; Safety</span></a></li>
+<li class="card" data-age="toddler" style="--stage:#B26B12" data-slug="baby-food-recipes" data-topics="feeding safety"><a href="baby-food-recipes.html"><span class="card-kicker">Baby – Toddler</span><span class="card-title">Baby food recipes by age</span><span class="card-sum">Simple homemade recipes from first purees at about 6 months to toddler meals, with the right texture for each age, how to cook and store them safely, and allergen and choking notes.</span><span class="card-foot">Food &amp; feeding &middot; Safety<span class="badge-tool">Interactive</span></span></a></li>
 </ul></section>
 </article>
 <aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>
@@ -214,7 +216,7 @@
   </div>
 </footer>
 <script src="search-index.js"></script>
-<script src="guide.js?v=a1adc136"></script>
+<script src="guide.js?v=9bd1f884"></script>
 <script src="tools.js?v=0399726d"></script>
 </body>
 </html>

@@ -295,6 +295,16 @@ def stage_range(site, ids):
     return "%s \u2013 %s" % (stages[ids[0]]["short"], stages[ids[-1]]["short"])
 
 
+def age_look(meta, site):
+    """Which age look a page or card gets (guide.css [data-age]): playful for
+    the youngest stages, calmer for teens. A two-stage article takes the older
+    stage's look; one that spans more than two stages gets the neutral 'all'."""
+    if len(meta["stages"]) > 2:
+        return "all"
+    order = [s["id"] for s in site["stages"]]
+    return max(meta["stages"], key=order.index)
+
+
 def pill(kind, item):
     href = "index.html#%s=%s" % (kind, item["id"])
     return '<a class="pill pill-%s" data-%s="%s" href="%s">%s</a>' % (
@@ -315,15 +325,17 @@ def render_article(a, site, articles):
     out.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a>'
                ' <span aria-hidden="true">/</span> <a href="index.html#stage=%s">%s</a></nav>'
                % (first_stage["id"], esc(first_stage["label"])))
-    out.append('<article class="g-article" style="--stage:%s">' % first_stage["color"])
+    out.append('<article class="g-article" data-age="%s" style="--stage:%s">' % (age_look(meta, site), first_stage["color"]))
     out.append('<header class="a-head">')
+    out.append('<span class="a-art" aria-hidden="true">%s</span>' % first_stage["icon"])
     out.append('<h1 class="display">%s</h1>' % esc(meta["title"]))
     out.append('<p class="a-summary">%s</p>' % esc(meta["summary"]))
     out.append('<div class="a-meta">')
     out.append("".join(pill("stage", stages[s]) for s in meta["stages"]))
     out.append("".join(pill("topic", topics[t]) for t in meta["topics"]))
     out.append('</div>')
-    out.append('<p class="a-dates">Last reviewed <time datetime="%s">%s</time> &middot; %d min read &middot; %d sources</p>'
+    out.append('<p class="a-dates">Last reviewed <time datetime="%s">%s</time> &middot; %d min read &middot; %d sources'
+               '<span class="a-read" id="aRead" hidden></span></p>'
                % (meta["reviewed"], fmt_date(meta["reviewed"]), minutes, len(a["refs"])))
     out.append('</header>')
     if meta.get("medical", True):
@@ -332,6 +344,8 @@ def render_article(a, site, articles):
     out.append('<div class="a-body">')
     out.append(a["body"])
     out.append('</div>')
+    # Mark as read: guide.js fills this in and saves it in this browser only.
+    out.append('<div class="read-mark" id="readMark" data-slug="%s" hidden></div>' % a["slug"])
 
     # References
     out.append('<section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">Sources</h2>')
@@ -385,12 +399,12 @@ def card(a, site, group=None):
     stage_labels = stage_range(site, meta["stages"])
     topic_labels = " &middot; ".join(esc(topics[t]["label"]) for t in meta["topics"])
     primary = "" if group is None or group == meta["stages"][0] else ' data-secondary="1"'
-    return ('<li class="card" style="--stage:%s" data-slug="%s" data-topics="%s"%s><a href="%s.html">'
+    return ('<li class="card" data-age="%s" style="--stage:%s" data-slug="%s" data-topics="%s"%s><a href="%s.html">'
             '<span class="card-kicker">%s</span>'
             '<span class="card-title">%s</span>'
             '<span class="card-sum">%s</span>'
             '<span class="card-foot">%s%s</span></a></li>'
-            % (st["color"], a["slug"], " ".join(meta["topics"]), primary, a["slug"], esc(stage_labels), esc(meta["title"]),
+            % (age_look(meta, site), st["color"], a["slug"], " ".join(meta["topics"]), primary, a["slug"], esc(stage_labels), esc(meta["title"]),
                esc(meta["summary"]), topic_labels, tool_badge))
 
 
@@ -408,6 +422,9 @@ def render_hub(site, articles):
                '<input type="search" id="hubSearch" class="search-input" placeholder="Try &quot;fever&quot; or &quot;car seat&quot;" autocomplete="off">'
                '<p class="hub-count" id="hubCount" aria-live="polite"></p></div>')
     out.append('</div></section>')
+    # Reading progress and achievements: guide.js fills this in from what this
+    # browser has marked as read (nothing is sent anywhere).
+    out.append('<section class="site-wrap reading" id="readingTracker" aria-labelledby="reading-h" hidden></section>')
 
     # The age timeline: one dot per stage on a line, an "All ages" reset and a
     # birthday box that picks the stage for you. guide.js wires them up.
@@ -418,11 +435,11 @@ def render_hub(site, articles):
     out.append('<ol class="timeline" id="stageList">')
     for s in stages:
         n = sum(1 for a in articles if s["id"] in a["meta"]["stages"])
-        out.append('<li><button type="button" class="stage-btn" data-stage="%s" data-label="%s" aria-pressed="false" style="--stage:%s" '
+        out.append('<li data-age="%s"><button type="button" class="stage-btn" data-stage="%s" data-label="%s" aria-pressed="false" style="--stage:%s" '
                    'aria-label="%s, %s, %d articles">'
                    '<span class="stage-dot" aria-hidden="true">%s</span><span class="stage-name" aria-hidden="true">%s</span>'
                    '<span class="stage-age" aria-hidden="true">%s</span></button></li>'
-                   % (s["id"], esc(s["label"]), s["color"], esc(s["label"]), esc(s["ages"]), n,
+                   % (s["id"], s["id"], esc(s["label"]), s["color"], esc(s["label"]), esc(s["ages"]), n,
                       s["icon"], esc(s["short"]).replace("Preschool", "Pre&shy;school").replace("Pregnancy", "Preg&shy;nancy"),
                       esc(s["ages"])))
     out.append('</ol>')
@@ -457,7 +474,7 @@ def render_hub(site, articles):
             continue
         prev_s = stages[i - 1] if i > 0 else None
         next_s = stages[i + 1] if i + 1 < len(stages) else None
-        out.append('<div class="stage-group" data-group="%s" style="--stage:%s">' % (s["id"], s["color"]))
+        out.append('<div class="stage-group" data-group="%s" data-age="%s" style="--stage:%s">' % (s["id"], s["id"], s["color"]))
         out.append('<div class="group-head"><div class="group-title">'
                    '<h2 class="group-h"><span class="stage-dot" aria-hidden="true">%s</span>%s <span class="group-age">%s</span></h2>'
                    '<p class="group-sum">%s</p></div>' % (s["icon"], esc(s["label"]), esc(s["ages"]), esc(s["blurb"])))
@@ -537,11 +554,14 @@ def search_index(site, articles):
             "tl": " · ".join(topics[t]["label"] for t in m["topics"]),
             "c": stages[m["stages"][0]]["color"],
             "i": bool(a["tools"]),
+            "a": age_look(m, site),
         })
     return ("// Generated by build_guide.py from guide/src. Don't edit by hand.\n"
             "window.GUIDE_INDEX = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n"
             "window.GUIDE_TOOLS = " + json.dumps(dict((t["id"], {"label": t["label"], "icon": t["icon"]}) for t in site["tools"]),
-                                                 ensure_ascii=False, separators=(",", ":")) + ";\n")
+                                                 ensure_ascii=False, separators=(",", ":")) + ";\n"
+            "window.GUIDE_STAGES = " + json.dumps([{"id": s["id"], "label": s["label"], "color": s["color"]} for s in site["stages"]],
+                                                  ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
 def main():

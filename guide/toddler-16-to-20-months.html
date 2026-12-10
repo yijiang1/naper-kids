@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css?v=5bd724e0">
-<link rel="stylesheet" href="guide.css?v=9f58bf00">
+<link rel="stylesheet" href="guide.css?v=b369fa3e">
 </head>
 <body class="g-article-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,15 +27,16 @@
 
 <main id="main" class="site-wrap g-article-layout">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a> <span aria-hidden="true">/</span> <a href="index.html#stage=toddler">Toddler</a></nav>
-<article class="g-article" style="--stage:#7A4FB0">
+<article class="g-article" data-age="toddler" style="--stage:#7A4FB0">
 <header class="a-head">
+<span class="a-art" aria-hidden="true"><svg viewBox='0 0 24 24'><circle cx='12' cy='5.5' r='2.5'/><path d='M12 9v6M8 12l4-2 4 2M9 21l3-6 3 6'/></svg></span>
 <h1 class="display">16 to 20 months: from baby to toddler</h1>
 <p class="a-summary">What usually changes between 16 and 20 months, from sleep and cups to first word bursts and fearless climbing, how to help, and when to check in with your pediatrician.</p>
 <div class="a-meta">
 <a class="pill pill-stage" data-stage="toddler" href="index.html#stage=toddler">Toddler</a>
 <a class="pill pill-topic" data-topic="development" href="index.html#topic=development">Growth &amp; development</a>
 </div>
-<p class="a-dates">Last reviewed <time datetime="2026-12-09">December 9, 2026</time> &middot; 6 min read &middot; 13 sources</p>
+<p class="a-dates">Last reviewed <time datetime="2026-12-09">December 9, 2026</time> &middot; 6 min read &middot; 13 sources<span class="a-read" id="aRead" hidden></span></p>
 </header>
 <aside class="note-box note-medical" role="note"><strong>General information, not medical advice.</strong> Ask your own doctor or your child's pediatrician about your situation. Emergency? Call 911.</aside>
 <div class="a-body">
@@ -125,6 +126,7 @@
 </ul>
 <p>In Illinois you can also call Early Intervention yourself for a free evaluation before age 3; no referral is needed.<sup class="ref"><a href="#ref-13" aria-label="Source 13">13</a></sup> See <a href="milestones.html#if-you-re-worried-what-to-do">what to do if you're worried</a> for the Naperville-area offices.</p>
 </div>
+<div class="read-mark" id="readMark" data-slug="toddler-16-to-20-months" hidden></div>
 <section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">Sources</h2>
 <p class="refs-intro">Numbers in the text point to these. Each was read on the date shown; follow the link for the full, current guidance.</p><ol>
 <li id="ref-1"><span class="ref-org">American Academy of Pediatrics (HealthyChildren.org).</span> <a href="https://www.healthychildren.org/English/ages-stages/toddler/Pages/Language-Development-1-Year-Olds.aspx" rel="noopener">Language Development at 12 Months: Speech &amp; Communication Milestones for 1-Year-Olds</a> (updated November 10, 2026). Accessed December 9, 2026.</li>
@@ -142,10 +144,10 @@
 <li id="ref-13"><span class="ref-org">Illinois Department of Early Childhood.</span> <a href="https://idec.illinois.gov/forparents/early-intervention" rel="noopener">Early Intervention</a>. Accessed December 4, 2026.</li>
 </ol></section>
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">
-<li class="card" style="--stage:#2F7E98" data-slug="growing-up-quests" data-topics="development family"><a href="growing-up-quests.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Growing-up quests: milestones and big steps as achievements</span><span class="card-sum">A game for each of your children: CDC milestones, checkups and Illinois school steps become achievements you check off, and transitions like the pacifier, the bottle, sleep and potty training become day-by-day quests. Saved only on your device.</span><span class="card-foot">Growth &amp; development &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#2F7E98" data-slug="milestones" data-topics="development"><a href="milestones.html"><span class="card-kicker">Newborn – Preschool</span><span class="card-title">Milestones: what to watch for, and what to do if you&#x27;re worried</span><span class="card-sum">An interactive checklist of the CDC&#x27;s milestones from 2 months to 5 years, the AAP&#x27;s screening schedule, and how to get a free evaluation in Naperville through Early Intervention or your school district.</span><span class="card-foot">Growth &amp; development<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#2F7E98" data-slug="reading-talking-play" data-topics="development learning"><a href="reading-talking-play.html"><span class="card-kicker">Newborn – Preschool</span><span class="card-title">Reading, talking and play: building a young brain</span><span class="card-sum">Why reading aloud from birth, back-and-forth talk and plain old play matter so much, with five easy serve-and-return steps, play ideas by age, and facts for bilingual families.</span><span class="card-foot">Growth &amp; development &middot; Learning &amp; school</span></a></li>
-<li class="card" style="--stage:#7A4FB0" data-slug="toilet-training" data-topics="development behavior"><a href="toilet-training.html"><span class="card-kicker">Toddler – Preschool</span><span class="card-title">Toilet training: signs of readiness and how to start</span><span class="card-sum">When most children are ready, the signs to watch for, and how to keep potty training positive.</span><span class="card-foot">Growth &amp; development &middot; Behavior &amp; feelings</span></a></li>
+<li class="card" data-age="all" style="--stage:#2F7E98" data-slug="growing-up-quests" data-topics="development family"><a href="growing-up-quests.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Growing-up quests: milestones and big steps as achievements</span><span class="card-sum">A game for each of your children: CDC milestones, checkups and Illinois school steps become achievements you check off, and transitions like the pacifier, the bottle, sleep and potty training become day-by-day quests. Saved only on your device.</span><span class="card-foot">Growth &amp; development &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#2F7E98" data-slug="milestones" data-topics="development"><a href="milestones.html"><span class="card-kicker">Newborn – Preschool</span><span class="card-title">Milestones: what to watch for, and what to do if you&#x27;re worried</span><span class="card-sum">An interactive checklist of the CDC&#x27;s milestones from 2 months to 5 years, the AAP&#x27;s screening schedule, and how to get a free evaluation in Naperville through Early Intervention or your school district.</span><span class="card-foot">Growth &amp; development<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#2F7E98" data-slug="reading-talking-play" data-topics="development learning"><a href="reading-talking-play.html"><span class="card-kicker">Newborn – Preschool</span><span class="card-title">Reading, talking and play: building a young brain</span><span class="card-sum">Why reading aloud from birth, back-and-forth talk and plain old play matter so much, with five easy serve-and-return steps, play ideas by age, and facts for bilingual families.</span><span class="card-foot">Growth &amp; development &middot; Learning &amp; school</span></a></li>
+<li class="card" data-age="preschool" style="--stage:#7A4FB0" data-slug="toilet-training" data-topics="development behavior"><a href="toilet-training.html"><span class="card-kicker">Toddler – Preschool</span><span class="card-title">Toilet training: signs of readiness and how to start</span><span class="card-sum">When most children are ready, the signs to watch for, and how to keep potty training positive.</span><span class="card-foot">Growth &amp; development &middot; Behavior &amp; feelings</span></a></li>
 </ul></section>
 </article>
 <aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>
@@ -167,7 +169,7 @@
   </div>
 </footer>
 <script src="search-index.js"></script>
-<script src="guide.js?v=a1adc136"></script>
+<script src="guide.js?v=9bd1f884"></script>
 <script src="tools.js?v=0399726d"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css?v=5bd724e0">
-<link rel="stylesheet" href="guide.css?v=9f58bf00">
+<link rel="stylesheet" href="guide.css?v=b369fa3e">
 </head>
 <body class="g-article-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,15 +27,16 @@
 
 <main id="main" class="site-wrap g-article-layout">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a> <span aria-hidden="true">/</span> <a href="index.html#stage=pregnancy">Planning &amp; pregnancy</a></nav>
-<article class="g-article" style="--stage:#B4467A">
+<article class="g-article" data-age="pregnancy" style="--stage:#B4467A">
 <header class="a-head">
+<span class="a-art" aria-hidden="true"><svg viewBox='0 0 24 24'><path d='M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z'/></svg></span>
 <h1 class="display">Prenatal care: visits, tests, vaccines and food</h1>
 <p class="a-summary">What happens at prenatal checkups and when, the screening tests you&#x27;ll be offered, which vaccines are recommended in pregnancy, healthy weight gain, and the foods to skip.</p>
 <div class="a-meta">
 <a class="pill pill-stage" data-stage="pregnancy" href="index.html#stage=pregnancy">Planning &amp; pregnancy</a>
 <a class="pill pill-topic" data-topic="health" href="index.html#topic=health">Health &amp; medical</a><a class="pill pill-topic" data-topic="feeding" href="index.html#topic=feeding">Food &amp; feeding</a>
 </div>
-<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 5 min read &middot; 18 sources</p>
+<p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 5 min read &middot; 18 sources<span class="a-read" id="aRead" hidden></span></p>
 </header>
 <aside class="note-box note-medical" role="note"><strong>General information, not medical advice.</strong> Ask your own doctor or your child's pediatrician about your situation. Emergency? Call 911.</aside>
 <div class="a-body">
@@ -113,6 +114,7 @@
 <p>This list isn't complete. If something feels wrong, call your provider. In an emergency call 911.</p>
 </div>
 </div>
+<div class="read-mark" id="readMark" data-slug="prenatal-care" hidden></div>
 <section class="refs" aria-labelledby="refs-h"><h2 id="refs-h">Sources</h2>
 <p class="refs-intro">Numbers in the text point to these. Each was read on the date shown; follow the link for the full, current guidance.</p><ol>
 <li id="ref-1"><span class="ref-org">Office on Women&#x27;s Health, HHS.</span> <a href="https://womenshealth.gov/pregnancy/youre-pregnant-now-what/prenatal-care-and-tests" rel="noopener">Prenatal care and tests</a> (updated September 26, 2025). Accessed December 4, 2026.</li>
@@ -135,10 +137,10 @@
 <li id="ref-18"><span class="ref-org">CDC Hear Her campaign.</span> <a href="https://www.cdc.gov/hearher/maternal-warning-signs/index.html" rel="noopener">Urgent Maternal Warning Signs and Symptoms</a> (updated May 15, 2024). Accessed December 4, 2026.</li>
 </ol></section>
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">
-<li class="card" style="--stage:#B26B12" data-slug="starting-solids" data-topics="feeding health safety"><a href="starting-solids.html"><span class="card-kicker">Baby – Toddler</span><span class="card-title">Starting solid foods</span><span class="card-sum">When babies are ready for solids, which foods to start with, how to introduce peanut and other allergens, what drinks fit each age, and the foods that are choking risks.</span><span class="card-foot">Food &amp; feeding &middot; Health &amp; medical &middot; Safety</span></a></li>
-<li class="card" style="--stage:#2F7E98" data-slug="feeding-your-baby" data-topics="feeding health"><a href="feeding-your-baby.html"><span class="card-kicker">Newborn – Baby</span><span class="card-title">Feeding your baby: breast milk and formula</span><span class="card-sum">How often newborns eat, how to tell they&#x27;re getting enough, how much formula babies take as they grow, vitamin D, and the formula safety rules that matter most.</span><span class="card-foot">Food &amp; feeding &middot; Health &amp; medical<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#7A4FB0" data-slug="healthy-habits" data-topics="health sleep feeding"><a href="healthy-habits.html"><span class="card-kicker">Toddler – Teen</span><span class="card-title">Healthy habits: sleep, activity and food</span><span class="card-sum">How much sleep children need at each age, how much active play and exercise counts, and what the 2025-2030 Dietary Guidelines say about added sugar and sugary drinks.</span><span class="card-foot">Health &amp; medical &middot; Sleep &middot; Food &amp; feeding<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" style="--stage:#7A4FB0" data-slug="picky-eating" data-topics="feeding behavior health"><a href="picky-eating.html"><span class="card-kicker">Toddler – School age</span><span class="card-title">Picky eating: what&#x27;s normal and what helps</span><span class="card-sum">Why toddlers and preschoolers get picky, who decides what at the table, how many tries a new food can take, milk and juice limits, choking hazards, and signs to talk to the doctor.</span><span class="card-foot">Food &amp; feeding &middot; Behavior &amp; feelings &middot; Health &amp; medical</span></a></li>
+<li class="card" data-age="toddler" style="--stage:#B26B12" data-slug="starting-solids" data-topics="feeding health safety"><a href="starting-solids.html"><span class="card-kicker">Baby – Toddler</span><span class="card-title">Starting solid foods</span><span class="card-sum">When babies are ready for solids, which foods to start with, how to introduce peanut and other allergens, what drinks fit each age, and the foods that are choking risks.</span><span class="card-foot">Food &amp; feeding &middot; Health &amp; medical &middot; Safety</span></a></li>
+<li class="card" data-age="baby" style="--stage:#2F7E98" data-slug="feeding-your-baby" data-topics="feeding health"><a href="feeding-your-baby.html"><span class="card-kicker">Newborn – Baby</span><span class="card-title">Feeding your baby: breast milk and formula</span><span class="card-sum">How often newborns eat, how to tell they&#x27;re getting enough, how much formula babies take as they grow, vitamin D, and the formula safety rules that matter most.</span><span class="card-foot">Food &amp; feeding &middot; Health &amp; medical<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#7A4FB0" data-slug="healthy-habits" data-topics="health sleep feeding"><a href="healthy-habits.html"><span class="card-kicker">Toddler – Teen</span><span class="card-title">Healthy habits: sleep, activity and food</span><span class="card-sum">How much sleep children need at each age, how much active play and exercise counts, and what the 2025-2030 Dietary Guidelines say about added sugar and sugary drinks.</span><span class="card-foot">Health &amp; medical &middot; Sleep &middot; Food &amp; feeding<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#7A4FB0" data-slug="picky-eating" data-topics="feeding behavior health"><a href="picky-eating.html"><span class="card-kicker">Toddler – School age</span><span class="card-title">Picky eating: what&#x27;s normal and what helps</span><span class="card-sum">Why toddlers and preschoolers get picky, who decides what at the table, how many tries a new food can take, milk and juice limits, choking hazards, and signs to talk to the doctor.</span><span class="card-foot">Food &amp; feeding &middot; Behavior &amp; feelings &middot; Health &amp; medical</span></a></li>
 </ul></section>
 </article>
 <aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>
@@ -158,7 +160,7 @@
   </div>
 </footer>
 <script src="search-index.js"></script>
-<script src="guide.js?v=a1adc136"></script>
+<script src="guide.js?v=9bd1f884"></script>
 <script src="tools.js?v=0399726d"></script>
 </body>
 </html>
