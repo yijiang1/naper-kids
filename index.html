@@ -1570,7 +1570,7 @@ a:hover{color:var(--link-hover);}
     st = st || load();
     var k = current(st), chip = a.querySelector('.nav-kid'), label = a.querySelector('.nav-kids-label');
     if (!chip || !label) return;
-    if (!k){ chip.hidden = true; label.hidden = false; a.removeAttribute('title'); return; }
+    if (!k){ chip.hidden = true; label.hidden = false; a.removeAttribute('title'); a.removeAttribute('aria-label'); return; }
     var lv = level(k);
     chip.innerHTML = '<span class="nav-kid-dot" aria-hidden="true">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' +
       '<span class="nav-kid-name">' + esc(k.name) + '</span><span class="nav-kid-lv">Lv ' + lv + '</span>';
