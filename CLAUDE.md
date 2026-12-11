@@ -147,6 +147,12 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   `guide.css`, `guide.js` or `tools.js`: pages link them with a hash of their
   contents (`tools.js?v=...`) so browsers don't keep a cached old copy, and
   `--check` fails while those hashes are stale.
+- **`guide/ms-anim.js`** holds the small looping drawings for the milestone
+  "How to help" tips, one per tip, lined up with `MS_HELP` in `tools.js`. It is
+  hand-written too, and stamped like the others, but pages only name it in a
+  `<script type="text/x-lazy" id="ms-anim-js">` tag: `tools.js` loads it the
+  first time someone opens a How to help, so other visits don't download it.
+  Rerun `build_guide.py` after editing it.
 - **Tools** are `<div data-tool="id"></div>` in an article body; `tools.js`
   draws them into every `div[data-tool]` (the hub's links to them use
   `data-tool-link`: before Dec 2026 they used `data-tool` too and every tool
@@ -164,7 +170,7 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   NIH, NHTSA, CPSC, FDA, USDA, HHS, Illinois statutes and agencies, the two
   Naperville districts); every factual claim cited; own words, no copied
   passages; every diagram drawn for this site (inline SVG in the article or
-  generated in `tools.js`), never copied from a source. Each page shows
+  generated in `tools.js` or `ms-anim.js`), never copied from a source. Each page shows
   "Last reviewed" and a not-medical-advice note (set `"medical": false` to
   drop the note on non-health pages). When bodies disagree (the 2025-26
   federal vs AAP vaccine schedules), show both and say so, without taking

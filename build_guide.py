@@ -234,7 +234,8 @@ def head(current="guide", **kw):
 # a browser fetches the new file as soon as it changes instead of showing a
 # cached old one next to new pages.
 ASSETS = {"../site.css": ROOT / "site.css", "../kids.js": ROOT / "kids.js", "guide.css": GUIDE / "guide.css",
-          "guide.js": GUIDE / "guide.js", "tools.js": GUIDE / "tools.js"}
+          "guide.js": GUIDE / "guide.js", "tools.js": GUIDE / "tools.js",
+          "ms-anim.js": GUIDE / "ms-anim.js"}
 
 
 def stamp_assets(text):
@@ -268,6 +269,7 @@ FOOT = """<footer class="site-footer">
 <script src="search-index.js"></script>
 <script src="../kids.js"></script>
 <script src="guide.js"></script>
+<script type="text/x-lazy" id="ms-anim-js" src="ms-anim.js"></script>
 <script src="tools.js"></script>
 </body>
 </html>
