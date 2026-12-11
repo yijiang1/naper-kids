@@ -1132,7 +1132,93 @@ function msHelp(id, dom, i){ var h = MS_HELP[id] && MS_HELP[id][dom]; return (h 
 // The "How to help" fold under one milestone.
 function msHelpHtml(id, dom, i){
   var tip = msHelp(id, dom, i);
-  return tip ? '<details class="ms-help"><summary>How to help</summary><p>' + esc(tip) + '</p></details>' : '';
+  return tip ? '<details class="ms-help"><summary>How to help</summary>' + msAnim(id, dom, i) + '<p>' + esc(tip) + '</p></details>' : '';
+}
+/* Small looping drawings for the How to help tips (2-month tips so far).
+   Plain SVG with CSS animation (guide.css, .ms-anim); they only draw while
+   their How to help is open, and stand still for reduced motion. */
+var MA_C = { skinA: '#E8B48F', skinB: '#B97A52', baby: '#F6D2B4', hair: '#3B2A20', shirt: '#3F6B4F', shirtB: '#2F7E98',
+  onesie: '#BFD7E6', blanket: '#F2D8A0', mat: '#D5E6D8', ink: '#2A2420', mouth: '#8A3B2E', pink: '#B4467A', gold: '#E2A60B' };
+function maO(x, y){ return ' style="transform-origin:' + x + 'px ' + y + 'px"'; }
+function maFace(x, y, r, o){
+  o = o || {};
+  var c = MA_C, s = '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (o.skin || c.baby) + '"/>';
+  if (o.baby) s += '<path d="M' + x + ' ' + (y - r) + 'q' + (r * .3) + ' ' + (-r * .35) + ' ' + (r * .35) + ' ' + (r * .1) + '" fill="none" stroke="' + c.hair + '" stroke-width="' + (r * .1) + '" stroke-linecap="round"/>' +
+    '<circle cx="' + (x - r * .55) + '" cy="' + (y + r * .3) + '" r="' + (r * .16) + '" fill="#F08A8A" opacity=".35"/><circle cx="' + (x + r * .55) + '" cy="' + (y + r * .3) + '" r="' + (r * .16) + '" fill="#F08A8A" opacity=".35"/>';
+  else s += '<path d="M' + (x - r) + ' ' + (y - r * .05) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + (y - r * .05) + 'Q' + (x + r * .5) + ' ' + (y - r * .6) + ' ' + x + ' ' + (y - r * .5) + 'Q' + (x - r * .55) + ' ' + (y - r * .55) + ' ' + (x - r) + ' ' + (y - r * .05) + 'Z" fill="' + (o.hair || c.hair) + '"/>';
+  s += '<g' + (o.eyes ? ' class="' + o.eyes + '"' : '') + (o.eyeStyle ? ' style="' + o.eyeStyle + '"' : '') + ' fill="' + c.ink + '"><circle cx="' + (x - r * .35) + '" cy="' + (y + r * .02) + '" r="' + (r * .1) + '"/><circle cx="' + (x + r * .35) + '" cy="' + (y + r * .02) + '" r="' + (r * .1) + '"/></g>';
+  var my = y + r * .42;
+  s += o.coo ? '<ellipse' + (o.mouth ? ' class="' + o.mouth + '"' + maO(x, my) : '') + ' cx="' + x + '" cy="' + my + '" rx="' + (r * .13) + '" ry="' + (r * .16) + '" fill="' + c.mouth + '"/>' :
+    '<path' + (o.mouth ? ' class="' + o.mouth + '"' + maO(x, my) : '') + ' d="M' + (x - r * .3) + ' ' + (my - r * .08) + 'Q' + x + ' ' + (my + r * .22) + ' ' + (x + r * .3) + ' ' + (my - r * .08) + '" fill="none" stroke="' + c.mouth + '" stroke-width="' + (r * .1) + '" stroke-linecap="round"/>';
+  return s;
+}
+function maBubble(x, y, text, cls, tail){
+  var w = text.length * 6.4 + 14;
+  return '<g class="' + cls + '"' + maO(x + tail * w * .4, y + 9) + '><rect x="' + (x - w / 2) + '" y="' + (y - 9) + '" width="' + w + '" height="18" rx="9" fill="#fff" stroke="#CFC8B8"/>' +
+    '<path d="M' + (x + tail * w * .25) + ' ' + (y + 8.5) + 'l' + (tail * 6) + ' 7 l' + (-tail * 1) + ' -7.5z" fill="#fff" stroke="#CFC8B8" stroke-linejoin="round"/>' +
+    '<rect x="' + (x + tail * w * .25 - 4) + '" y="' + (y + 6) + '" width="12" height="3" fill="#fff"/>' +
+    '<text x="' + x + '" y="' + (y + 3.6) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + MA_C.shirt + '" font-family="system-ui,sans-serif">' + text + '</text></g>';
+}
+function maNote(x, y, cls, delay){ return '<text class="' + cls + '" x="' + x + '" y="' + y + '" font-size="13" fill="' + MA_C.pink + '"' + (delay ? ' style="animation-delay:' + delay + 's"' : '') + '>&#9834;</text>'; }
+function maMat(){ return '<rect x="8" y="80" width="144" height="8" rx="4" fill="' + MA_C.mat + '"/>'; }
+var MS_ANIM = { '2m': {
+  social: [
+    // Rock and soothe: the baby rocks in the parent's arms while a song floats up.
+    '<path d="M46 96Q48 50 80 44Q112 50 114 96Z" fill="' + MA_C.shirt + '"/>' + maFace(80, 26, 14, { skin: MA_C.skinA }) +
+      '<g class="ma-rock"' + maO(80, 64) + '><ellipse cx="82" cy="66" rx="28" ry="12" fill="' + MA_C.blanket + '"/>' + maFace(62, 61, 10, { baby: 1 }) +
+      '<path d="M54 74Q82 86 110 68" fill="none" stroke="' + MA_C.skinA + '" stroke-width="7" stroke-linecap="round"/></g>' +
+      maNote(108, 32, 'ma-float') + maNote(118, 40, 'ma-float', -1.3),
+    // Face to face: the baby's eyes settle on the parent's talking face.
+    maFace(52, 48, 21, { skin: MA_C.skinB, mouth: 'ma-talk' }) + '<path class="ma-glow" d="M98 46H76" stroke="' + MA_C.gold + '" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>' +
+      maFace(116, 52, 15, { baby: 1, eyes: 'ma-look', eyeStyle: '--dx:-2.5px' }),
+    // You walk up: the baby lights up and lifts their arms as you arrive.
+    '<ellipse cx="48" cy="80" rx="14" ry="11" fill="' + MA_C.onesie + '"/>' +
+      '<path class="ma-arm" style="--r:60deg;transform-origin:38px 74px" d="M38 74L28 80" stroke="' + MA_C.onesie + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path class="ma-arm" style="--r:-60deg;transform-origin:58px 74px" d="M58 74L68 80" stroke="' + MA_C.onesie + '" stroke-width="6" stroke-linecap="round"/>' +
+      maFace(48, 56, 13, { baby: 1, mouth: 'ma-smile ma-late' }) + '<text class="ma-pop" x="40" y="30" font-size="14" fill="' + MA_C.pink + '">&#9829;</text>' +
+      '<g class="ma-arrive"><path d="M100 96Q102 62 120 58Q138 62 140 96Z" fill="' + MA_C.shirtB + '"/>' + maFace(120, 40, 15, { skin: MA_C.skinA }) + '</g>',
+    // Smile and wait: your smile comes first, the baby's answers it.
+    maFace(56, 48, 19, { skin: MA_C.skinA, mouth: 'ma-smile' }) + maFace(110, 52, 14, { baby: 1, mouth: 'ma-smile ma-late' }) +
+      '<text class="ma-pop" x="128" y="30" font-size="14" fill="' + MA_C.pink + '">&#9829;</text>'
+  ],
+  language: [
+    // Coo, pause, reply: speech bubbles take turns.
+    maFace(42, 60, 15, { baby: 1, coo: 1, mouth: 'ma-cooA' }) + maFace(122, 52, 19, { skin: MA_C.skinB, mouth: 'ma-talkB' }) +
+      maBubble(62, 26, 'ooo', 'ma-turnA', -1) + maBubble(100, 22, 'aah!', 'ma-turnB', 1),
+    // A rattle to one side: the baby turns to find the sound.
+    '<g class="ma-turn"' + maO(68, 70) + '>' + maFace(68, 52, 17, { baby: 1, eyes: 'ma-look', eyeStyle: '--dx:3px' }) + '</g>' +
+      '<g class="ma-shake"' + maO(128, 72) + '><path d="M128 72V54" stroke="#B26B12" stroke-width="3.5" stroke-linecap="round"/><circle cx="128" cy="46" r="9" fill="' + MA_C.gold + '"/>' +
+      '<circle cx="125" cy="44" r="2" fill="#fff" opacity=".7"/></g>' +
+      '<path class="ma-wave" ' + maO(140, 46).trim() + ' d="M142 38q6 8 0 16" fill="none" stroke="' + MA_C.gold + '" stroke-width="2" stroke-linecap="round"/>' +
+      '<path class="ma-wave" style="animation-delay:-.6s;transform-origin:146px 46px" d="M148 33q9 13 0 26" fill="none" stroke="' + MA_C.gold + '" stroke-width="2" stroke-linecap="round"/>'
+  ],
+  cognitive: [
+    // Move and talk: the baby's eyes follow you across the room.
+    '<g class="ma-sweep"><path d="M66 96Q68 50 80 46Q92 50 94 96Z" fill="' + MA_C.shirtB + '" opacity=".9"/>' + maFace(80, 28, 13, { skin: MA_C.skinB, mouth: 'ma-talk' }) + '</g>' +
+      '<rect x="44" y="70" width="72" height="26" rx="8" fill="' + MA_C.blanket + '"/>' + maFace(80, 72, 14, { baby: 1, eyes: 'ma-follow' }),
+    // Something bright at eye level during tummy time.
+    maMat() + '<ellipse cx="98" cy="72" rx="28" ry="9" fill="' + MA_C.onesie + '"/>' + maFace(64, 62, 12, { baby: 1, eyes: 'ma-look', eyeStyle: '--dx:-2px' }) +
+      '<g class="ma-pulse"' + maO(26, 62) + '><circle cx="26" cy="62" r="11" fill="' + MA_C.gold + '"/><path d="M15 62h22M26 51v22" stroke="' + MA_C.pink + '" stroke-width="4"/>' +
+      '<circle cx="26" cy="62" r="11" fill="none" stroke="' + MA_C.shirtB + '" stroke-width="2"/></g>'
+  ],
+  movement: [
+    // Tummy time: the head lifts and rests while you watch.
+    maMat() + '<ellipse cx="96" cy="73" rx="30" ry="9" fill="' + MA_C.onesie + '"/><path d="M70 78L56 79" stroke="' + MA_C.baby + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<g class="ma-lift"' + maO(72, 72) + '>' + maFace(58, 66, 12, { baby: 1 }) + '</g>' + maFace(132, 26, 12, { skin: MA_C.skinA }),
+    // Gentle exercise: legs pedal and arms wave to a song.
+    maMat() + '<ellipse cx="78" cy="70" rx="24" ry="10" fill="' + MA_C.onesie + '"/>' + maFace(48, 66, 12, { baby: 1 }) +
+      '<path class="ma-kick" ' + maO(96, 66).trim() + ' d="M96 66L112 50" stroke="' + MA_C.onesie + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<path class="ma-kick ma-half" ' + maO(98, 70).trim() + ' d="M98 70L118 58" stroke="#A9C8DC" stroke-width="7" stroke-linecap="round"/>' +
+      '<path class="ma-kick ma-half" ' + maO(70, 62).trim() + ' d="M70 62L66 46" stroke="#A9C8DC" stroke-width="5" stroke-linecap="round"/>' +
+      maNote(118, 30, 'ma-float') + maNote(130, 40, 'ma-float', -1.3),
+    // Hands find the mouth.
+    maFace(76, 46, 24, { baby: 1, coo: 1 }) +
+      '<g class="ma-hand" style="--hx:-34px;--hy:-24px"><path d="M150 104L118 82" stroke="' + MA_C.onesie + '" stroke-width="12" stroke-linecap="round"/><circle cx="114" cy="80" r="7" fill="' + MA_C.baby + '" stroke="#E3B08A"/></g>'
+  ]
+} };
+function msAnim(id, dom, i){
+  var a = MS_ANIM[id] && MS_ANIM[id][dom] && MS_ANIM[id][dom][i];
+  return a ? '<svg class="ms-anim" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><rect width="160" height="96" rx="10" fill="#F4F1EA"/>' + a + '</svg>' : '';
 }
 // A link to the CDC's own page of ideas for one age.
 function msCdcLink(id, label){

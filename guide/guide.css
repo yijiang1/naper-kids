@@ -306,6 +306,56 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 .ms-help[open] > summary::before{transform:rotate(45deg);}
 .ms-help > summary:hover{text-decoration:underline;}
 .ms-help p{margin:4px 0 0;color:var(--ink-soft);}
+.ms-anim{display:block;width:100%;max-width:220px;height:auto;margin:6px 0 2px;}
+.ms-anim *{transform-box:view-box;}
+.ma-rock{animation:ma-rock 2.6s ease-in-out infinite alternate;}
+@keyframes ma-rock{from{transform:rotate(-6deg);}to{transform:rotate(6deg);}}
+.ma-float{animation:ma-float 2.6s ease-out infinite;}
+@keyframes ma-float{0%{transform:translateY(6px);opacity:0;}25%{opacity:1;}100%{transform:translateY(-14px);opacity:0;}}
+.ma-talk{animation:ma-talk .45s ease-in-out infinite alternate;}
+@keyframes ma-talk{to{transform:scaleY(.3);}}
+.ma-look{animation:ma-look 3.2s ease-in-out infinite;}
+@keyframes ma-look{0%,20%{transform:none;}40%,90%{transform:translateX(var(--dx));}100%{transform:none;}}
+.ma-glow{animation:ma-glow 1.6s ease-in-out infinite alternate;}
+@keyframes ma-glow{from{opacity:.25;}to{opacity:1;}}
+.ma-arrive{animation:ma-arrive 4s ease-in-out infinite;}
+@keyframes ma-arrive{0%{transform:translateX(70px);}28%,82%{transform:none;}100%{transform:translateX(70px);}}
+.ma-arm{animation:ma-arm 4s ease-in-out infinite;}
+@keyframes ma-arm{0%,32%{transform:none;}46%,82%{transform:rotate(var(--r));}96%,100%{transform:none;}}
+.ma-smile{animation:ma-smile 4s ease-in-out infinite;}
+@keyframes ma-smile{0%,10%{transform:scaleY(.25);}24%,84%{transform:none;}98%,100%{transform:scaleY(.25);}}
+.ma-smile.ma-late{animation-name:ma-smile-late;}
+@keyframes ma-smile-late{0%,36%{transform:scaleY(.25);}50%,84%{transform:none;}98%,100%{transform:scaleY(.25);}}
+.ma-pop{animation:ma-pop 4s ease-out infinite;}
+@keyframes ma-pop{0%,48%{opacity:0;transform:translateY(6px);}58%,80%{opacity:1;transform:none;}92%,100%{opacity:0;transform:translateY(-6px);}}
+.ma-turnA{animation:ma-turnA 4.4s ease-in-out infinite;}
+@keyframes ma-turnA{0%{opacity:0;transform:scale(.4);}8%,34%{opacity:1;transform:none;}42%,100%{opacity:0;transform:scale(.4);}}
+.ma-turnB{animation:ma-turnB 4.4s ease-in-out infinite;}
+@keyframes ma-turnB{0%,54%{opacity:0;transform:scale(.4);}62%,88%{opacity:1;transform:none;}96%,100%{opacity:0;transform:scale(.4);}}
+.ma-cooA{animation:ma-cooA 4.4s ease-in-out infinite;}
+@keyframes ma-cooA{0%,6%,40%,100%{transform:scale(.5);}12%,32%{transform:scale(1.15);}}
+.ma-talkB{animation:ma-talkB 4.4s linear infinite;}
+@keyframes ma-talkB{0%,58%,92%,100%{transform:none;}64%,72%,80%{transform:scaleY(.3);}68%,76%,84%{transform:none;}}
+.ma-shake{animation:ma-shake 3.2s ease-in-out infinite;}
+@keyframes ma-shake{0%,44%,100%{transform:none;}6%,18%,30%{transform:rotate(-16deg);}12%,24%,36%{transform:rotate(16deg);}}
+.ma-wave{animation:ma-wave 3.2s ease-out infinite;}
+@keyframes ma-wave{0%{opacity:0;transform:scale(.6);}10%,34%{opacity:1;transform:none;}48%,100%{opacity:0;transform:scale(1.2);}}
+.ma-turn{animation:ma-turn 3.2s ease-in-out infinite;}
+@keyframes ma-turn{0%,22%{transform:none;}40%,82%{transform:rotate(10deg);}100%{transform:none;}}
+.ma-turn .ma-look{animation-duration:3.2s;--dx:3px;}
+.ma-sweep{animation:ma-sweep 5s ease-in-out infinite alternate;}
+@keyframes ma-sweep{from{transform:translateX(-48px);}to{transform:translateX(48px);}}
+.ma-follow{animation:ma-follow 5s ease-in-out infinite alternate;}
+@keyframes ma-follow{from{transform:translateX(-3px);}to{transform:translateX(3px);}}
+.ma-pulse{animation:ma-pulse 1.2s ease-in-out infinite alternate;}
+@keyframes ma-pulse{to{transform:scale(1.12) rotate(12deg);}}
+.ma-lift{animation:ma-lift 3s ease-in-out infinite;}
+@keyframes ma-lift{0%,12%{transform:none;}40%,70%{transform:rotate(24deg);}96%,100%{transform:none;}}
+.ma-kick{animation:ma-kick .8s ease-in-out infinite alternate;}
+.ma-kick.ma-half{animation-delay:-.8s;}
+@keyframes ma-kick{from{transform:none;}to{transform:rotate(-28deg);}}
+.ma-hand{animation:ma-hand 4s ease-in-out infinite;}
+@keyframes ma-hand{0%,10%{transform:none;}40%,78%{transform:translate(var(--hx),var(--hy));}100%{transform:none;}}
 .ms-cdc{margin:0 0 12px;font-size:13.5px;}
 .qs-group .ms-cdc{margin:-2px 10px 10px;}
 .ms-progress{height:10px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin:6px 0 4px;}
@@ -569,7 +619,7 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
   .qs-list{grid-template-columns:minmax(0,1fr);}
   .qs-allergens{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
-@media (prefers-reduced-motion:reduce){.qs-toast,.qs-ring{transition:none;}}
+@media (prefers-reduced-motion:reduce){.qs-toast,.qs-ring{transition:none;}.ms-anim *{animation:none!important;}}
 
 /* ------------------------------------------------------------------------
    Reading progress (guide.js, saved in this browser as nk-read). Uses the
