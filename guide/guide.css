@@ -293,10 +293,12 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 .ms-list{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;}
 .ms-list li{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);}
 .ms-list li:hover{border-color:var(--line-strong);}
-.ms-list label{display:flex;gap:10px;align-items:flex-start;flex:1;padding:10px 12px;cursor:pointer;font-size:14.5px;line-height:1.4;}
+.ms-list label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;font-size:14.5px;line-height:1.4;}
 .ms-list input{margin-top:1px;width:18px;height:18px;flex:none;accent-color:var(--accent);}
 .ms-list li:has(input:checked){background:#EFF6EC;border-color:#B9D3B0;}
 /* "How to help" under each milestone (My kids and the milestone checklist) */
+/* the fold sits right under its milestone, not at the bottom of a tall card */
+.qs-item:has(.ms-help) label{flex:none;}
 .ms-help{padding:0 12px 9px 40px;margin-top:-4px;font-size:13px;line-height:1.45;}
 .ms-help > summary{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--accent);font-weight:600;list-style:none;min-height:24px;}
 .ms-help > summary::-webkit-details-marker{display:none;}
