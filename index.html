@@ -6373,6 +6373,7 @@ let userPos = null;        // {lat, lng} once "Near me" has been granted
 let userMarker = null;
 let lastFitKey = null;     // which set of venues the map was last fitted to
 let pendingFitBounds = null; // a fit we couldn't do because the map was hidden (mobile list view)
+let instantFit = false;       // fit without the zoom animation (opening a #place link, see openPlaceFromHash)
 let map, markerLayer, markersById = {}, selectedId = null;
 let currentView = 'list';  // phones only: 'list' or 'map'
 let listScrollY = 0;       // where the list was scrolled to when we left it for the map
@@ -7655,7 +7656,9 @@ function fitMapTo(bounds){
     return;
   }
   pendingFitBounds = null;
-  map.fitBounds(bounds, {padding:[30,30], maxZoom:13});
+  // An animated fit finishes a frame or more later, so it would undo a zoom on a
+  // place made straight after it and fold that pin back into a cluster.
+  map.fitBounds(bounds, {padding:[30,30], maxZoom:13, animate: !instantFit});
 }
 
 function placeUserMarker(){
@@ -7796,14 +7799,18 @@ function setMode(next, quiet){
 // Old links still land in the right place: #care (the former "Kids' care" page)
 // opens just the care list, #places just the fun places; no hash shows both.
 // My kids links a visited place as #place=<id>.
-function openPlaceFromHash(){
+function placeIdFromHash(){
   const m = /^#place=([a-z0-9-]+)$/.exec(location.hash);
-  if(!m) return;
-  const id = m[1];
-  if(!placesData.some(v => v.id === id)) return;
+  return m && placesData.some(v => v.id === m[1]) ? m[1] : null;
+}
+function openPlaceFromHash(){
+  const id = placeIdFromHash();
+  if(!id) return;
   history.replaceState(null, '', location.pathname + location.search);
+  instantFit = true;
   if(!filteredVenues().venues.some(v => v.id === id)){ resetFilterState(); applyFilters(); }
   selectVenue(id, true);
+  instantFit = false;
 }
 function modeFromHash(){ return location.hash === '#care' ? 'care' : location.hash === '#places' ? 'places' : 'all'; }
 
@@ -7960,7 +7967,7 @@ function onBreakpointChange(){
 if(mqMobile.addEventListener) mqMobile.addEventListener('change', onBreakpointChange);
 else mqMobile.addListener(onBreakpointChange);   // older Safari
 document.querySelectorAll('#modeSwitch [data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-window.addEventListener('hashchange', () => setMode(modeFromHash(), true));
+window.addEventListener('hashchange', () => { if(placeIdFromHash()) openPlaceFromHash(); else setMode(modeFromHash(), true); });
 document.getElementById('sort').addEventListener('change', (e) => { sortMode = e.target.value; applyFilters(); });
 document.getElementById('btnNearMe').addEventListener('click', locateMe);
 document.getElementById('favChip').addEventListener('click', () => { favOnly = !favOnly; applyFilters(); });
@@ -7982,6 +7989,7 @@ document.getElementById('seasonChip').addEventListener('click', () => { showOutO
   renderAreaChips();
   renderAgeChips();
   applyKidAge();
+  instantFit = !!placeIdFromHash();   // the first fit mustn't still be animating when the place opens
   mode = modeFromHash();
   setMode(mode, true);   // renders the chips and the first list
   refresh();
