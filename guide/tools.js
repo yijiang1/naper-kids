@@ -841,6 +841,303 @@ var MILESTONES = [
 ]
 }
 ];
+/* How to help with each milestone: one everyday idea per item, in the same
+   order as MILESTONES. Our own words, adapted from the "What you can do" and
+   "More parenting tips and activities" lists on each CDC age page
+   (cdc.gov/act-early/milestones, pages reviewed May 16, 2026). */
+var MS_CDC_PAGE = { '2m': '2-months', '4m': '4-months', '6m': '6-months', '9m': '9-months', '12m': '1-year',
+  '15m': '15-months', '18m': '18-months', '24m': '2-years', '30m': '30-months', '36m': '3-years', '48m': '4-years', '60m': '5-years' };
+var MS_HELP = {
+"2m": {
+"social": [
+"When your baby is upset, hold, rock or talk softly to them. You can't spoil a baby this young by picking them up.",
+"Talk face to face during feeds, changes and baths, so your face is the most interesting thing around.",
+"Spend unhurried time cuddling, and greet your baby with a smile and a warm voice when you come back.",
+"Smile and talk to your baby often, and act excited when they smile back. Putting your phone away helps you notice."
+],
+"language": [
+"When your baby coos or gurgles, answer and then pause so they can \"reply\". That back-and-forth is their first conversation.",
+"Shake a rattle off to one side of your baby's head and watch whether they look for the sound."
+],
+"cognitive": [
+"Talk as you move around the room so your baby follows your face and voice.",
+"During awake tummy time, put a bright toy or picture at eye level in front of them."
+],
+"movement": [
+"Give tummy time every day while your baby is awake and you're watching. If they get sleepy, put them on their back in a safe sleep space.",
+"Sing or talk while you gently move your baby's arms and legs, and give them time to kick freely on a play mat.",
+"Let your baby find and suck on their hands and fingers. It's also one of the first ways they learn to calm themselves."
+]
+},
+"4m": {
+"social": [
+"Answer your baby's smiles and sounds right away, so they learn that they can get your attention.",
+"Play games like peek-a-boo and watch for smiles and chuckles that say they're enjoying it.",
+"Notice what your baby likes and dislikes, keep doing what they enjoy, and be cheerful while you hold and talk with them."
+],
+"language": [
+"Talk, read and sing to your baby every day, long before they understand the words.",
+"Copy your baby's sounds and see how long you can keep \"talking\" back and forth.",
+"Call your baby by name, and talk from different sides of them so they turn to find you."
+],
+"cognitive": [
+"Learn your baby's hunger signs, like hands to mouth or turning toward the breast or bottle. Feed only breast milk or formula for now.",
+"Give your baby floor time on a play mat every day, so they have room to discover their hands."
+],
+"movement": [
+"Hold your baby securely under the arms with their feet on your lap and let them bounce gently.",
+"Offer light toys that are easy to hold, like a rattle or a cloth book with bright pictures.",
+"Put toys on a blanket on the floor so your baby can safely reach and kick at them.",
+"Let your baby mouth safe toys to explore them. Keep anything sharp, hot or small enough to choke on away.",
+"Play on the floor together every day, and limit time in swings, strollers and bouncy seats so they can practice moving."
+]
+},
+"6m": {
+"social": [
+"When your baby looks at someone or something, point to it and name it: \"There's Grandma!\"",
+"Put a baby-safe mirror where your baby can see themselves, and talk about what they see.",
+"Learn your baby's moods. When they're happy, keep going; when they're upset, take a break and comfort them."
+],
+"language": [
+"Play back and forth: when your baby makes a sound, copy it and wait for their answer.",
+"Whisper, clap or make funny noises, and see which sounds your baby likes and tries back.",
+"\"Read\" every day by looking at colorful pictures and talking about them, and answer when your baby babbles back."
+],
+"cognitive": [
+"Give your baby safe toys to mouth and explore, and check that nothing is small enough to choke on.",
+"When your baby drops a toy, hand it back. The game teaches cause and effect and invites them to reach again.",
+"Watch for full signs, like closing the mouth or turning away, and stop when they've had enough. Ask the doctor when to start solids."
+],
+"movement": [
+"Put toys just out of reach, on the tummy or the back, so your baby rolls over to get them.",
+"Play on the floor or a play mat every day so your baby can move, push up and explore.",
+"Hold your baby up while they sit, and give them toys to look at as they learn to balance."
+]
+},
+"9m": {
+"social": [
+"Notice how your baby reacts to new people and places, and stay close so they feel safe.",
+"Use words, your face and your voice to name what you think your baby feels: \"You're sad.\"",
+"Use your baby's name often, and celebrate when they turn to you.",
+"Say a quick, cheerful goodbye instead of sneaking away, and tell them when you're back.",
+"Cover your head with a cloth and see if your baby pulls it off."
+],
+"language": [
+"Repeat your baby's sounds and turn them into simple words: \"bababa\" can become \"book\".",
+"Teach simple gestures like waving bye-bye or shaking your head no, or a few baby signs."
+],
+"cognitive": [
+"While your baby watches, hide a toy under a blanket and help them find it.",
+"Dump blocks out of a container and put them back together, or pass a toy back and forth: my turn, your turn."
+],
+"movement": [
+"Baby-proof your home so there are safe places to explore, and stay close as your baby moves around.",
+"Make a game of dropping things: hand the toy back so they can try again.",
+"Let your baby feed themselves soft finger foods, and learn which foods are choking risks.",
+"Put toys on the floor a little out of reach so your baby scoots, crawls or rolls to get them, and cheer when they do."
+]
+},
+"12m": {
+"social": [
+"Sing during everyday routines and play clapping games together. Praise and hug them when they join in."
+],
+"language": [
+"Talk about what you're doing (\"We're washing your hands\") and wave bye-bye whenever someone leaves.",
+"Build on early words: answer \"ta\" with \"Yes, a truck!\" and cheer every try at talking.",
+"Save \"no\" for danger. Otherwise, calmly move your baby to something they can play with, using short, firm words."
+],
+"cognitive": [
+"Play with blocks, pots and pans and other toys that keep little hands busy.",
+"Keep playing hide-the-toy, and read books with flaps to lift."
+],
+"movement": [
+"Put your baby near sturdy furniture they can safely pull up on.",
+"Let your baby push empty boxes or push toys, or hold your hands, to practice walking. Skip baby walkers.",
+"Offer sips of water from an open cup at meals. Stick to water, breast milk or plain milk, with little or no juice.",
+"Let your baby pick up soft, safe pieces of food and feed themselves, and learn which foods are choking hazards."
+]
+},
+"15m": {
+"social": [
+"Sing songs with hand motions, like \"Wheels on the Bus\", and see if your child copies the actions.",
+"When your child shows you something, name it and talk about it together.",
+"Sing children's songs and family favorites, and dance and clap together.",
+"Use a stuffed animal to \"talk\" to your child, and see if they talk or cuddle back.",
+"Praise and hug your child for what you want them to do, and show them how, like petting a dog gently."
+],
+"language": [
+"Repeat your child's words and add to them: \"ba\" becomes \"Ball, yes, that's a ball.\"",
+"Make a picture book of family, friends and pets, and name each one together.",
+"Give your child small jobs, like bringing their shoes, and point as you ask.",
+"When your child points, name the thing, wait a few seconds for a sound, then praise any try: \"Yes! Cup.\""
+],
+"cognitive": [
+"Show how something is used, like putting a hat on your head, then hand it over and see if they copy you.",
+"Stack blocks together and let your child knock them down."
+],
+"movement": [
+"Give your child safe room to practice: move sharp or breakable things away and lock up medicines and cleaners.",
+"Let your child feed themselves and practice with a spoon and an open cup. Mealtimes will be messy."
+]
+},
+"18m": {
+"social": [
+"Stay nearby while your child explores, so they can check in with you and head off again.",
+"When your child points something out, talk about it, and ask simple questions like \"What is that?\"",
+"Keep steady routines for meals, sleep and washing up, so your child knows what comes next.",
+"Read together and describe the pictures in simple words.",
+"Offer simple choices, like \"red shirt or blue shirt?\", and let them help with sleeves and shoes."
+],
+"language": [
+"Add to your child's words: \"Yes, that's a dog. Dogs say woof woof.\" Get down to their eye level when you talk.",
+"Ask for help with small jobs, like \"Put your socks in the basket\", and praise them when they do it."
+],
+"cognitive": [
+"Let your child help with simple chores, like putting toys in a basket, and thank them for helping.",
+"Roll a ball back and forth, push toy cars and put blocks in and out of containers together."
+],
+"movement": [
+"Give your child toys they can safely push or pull.",
+"Give your child chunky crayons and paper, and scribble together.",
+"Let your child drink from a cup without a lid, even when it spills.",
+"Sit with your child at meals and snacks and let them feed themselves.",
+"Let your child practice with a spoon. The mess is part of learning.",
+"Play outside where it's safe to climb and run."
+]
+},
+"24m": {
+"social": [
+"Point out how others feel and suggest something kind, like bringing a teddy to a sad friend.",
+"Visit parks, take walks or ride a bus together, and talk about what you see."
+],
+"language": [
+"Read together and ask \"Where's the bear?\" Let your child point, then praise them.",
+"Say back what your child says, clearly and a little longer: \"or nana\" becomes \"You want more banana.\"",
+"Sing a body-parts song, then pause to see if your child fills in a word or touches the part.",
+"Use gestures yourself, like blowing kisses, nodding yes and shaking your head no."
+],
+"cognitive": [
+"Do simple shape, color or animal puzzles together, naming each piece as it goes in.",
+"Offer cause-and-effect toys, where pushing a button makes something happen.",
+"Let your child play with sand, cups, spoons and a funnel in the tub or sandbox, or dress up in grown-up hats and shoes."
+],
+"movement": [
+"Give your child balls to kick, roll and throw.",
+"Play \"ready, set, go\" outside, pausing before you push the swing or start the race.",
+"Practice on steps at home or the park while you hold their hand.",
+"Praise what you want to see: \"You're using your spoon so well!\" You choose the healthy foods; let them decide how much."
+]
+},
+"30m": {
+"social": [
+"Arrange time with other children at parks or the library, and ask about local play groups.",
+"Make time for free play, where your child follows their own ideas, and cheer when they show you something new.",
+"Sing a clean-up song, and keep the day's routines the same, with a calm bedtime."
+],
+"language": [
+"Read together often, visit the library, and name colors, body parts and pictures in books.",
+"Add action words to what they say: \"Doggie\" becomes \"The doggie is running!\"",
+"Ask simple who, what and where questions about books and stories.",
+"Teach sharing and turn-taking by showing how: \"My turn, your turn.\""
+],
+"cognitive": [
+"Encourage pretend play, like cooking with safe kitchen items, or turning a big box into a car or a house.",
+"Let your child try things in new ways during play before you step in to help.",
+"Play follow the leader: walk, turn, walk backward and tiptoe, then let your child lead.",
+"Name colors as you play and read (\"Can you find the red crayon?\"), along with word pairs like big and small."
+],
+"movement": [
+"Give your child safe containers with lids and play kitchen tools, so their hands practice twisting.",
+"Let your child pick between two or three outfits, and practice taking off loose pants or a jacket.",
+"Play outside, climbing, running and jumping in safe park areas.",
+"Show your child how to turn pages one at a time as you read."
+]
+},
+"36m": {
+"social": [
+"Name your child's feelings and teach calming steps, like deep breaths or hugging a favorite toy. Read or pretend-play about child care before they start.",
+"Make time to play with other children, so your child learns friendship and getting along."
+],
+"language": [
+"Say back what your child says as a longer, grown-up sentence: \"need nana\" becomes \"I want a banana.\"",
+"Answer their questions, and read together, asking about the pictures and what might happen next.",
+"As you read, ask what's happening in the pictures, then ask for more detail.",
+"Practice saying their name and age together.",
+"Teach simple songs and rhymes, like \"Itsy Bitsy Spider\" and \"Twinkle, Twinkle, Little Star\"."
+],
+"cognitive": [
+"Keep a box with paper and crayons, and draw lines and shapes together.",
+"Set a few simple, clear rules, show what to do instead, and praise your child when they follow one."
+],
+"movement": [
+"Squish, pinch and roll playdough together to build hand and finger strength.",
+"Give two- or three-step instructions, like \"Get your shoes and coat\", and let them try dressing themselves.",
+"Let your child help cook, washing vegetables or stirring, and eat together."
+]
+},
+"48m": {
+"social": [
+"Provide dress-up clothes, pots and pans or blocks, and join in the pretend play.",
+"Arrange play with other children at parks or the library, and look into play groups and preschools.",
+"Name other children's feelings and suggest kind responses, like bringing a sad friend a teddy.",
+"Explain briefly why something isn't allowed, then offer two safe choices.",
+"Give simple chores, like bringing in the mail, feeding a pet or wiping the table.",
+"Before you go somewhere new, read a story or pretend-play about it, and praise the behavior you want to see."
+],
+"language": [
+"Talk in complete sentences with grown-up words.",
+"Play favorite songs and take turns copying each other's dance moves.",
+"Use words like first, next and finally, and ask what comes next during play, stories or chores.",
+"Answer \"why\" questions, or find the answer together in a book or by asking another adult."
+],
+"cognitive": [
+"Ask about the colors, shapes and sizes of things you see during the day.",
+"Read together and ask what's happening and what might come next.",
+"Keep crayons and paper within reach, and draw together."
+],
+"movement": [
+"Make active play part of every day: let them choose dancing, outdoor games or a walk.",
+"Eat meals together, and let your child serve themselves or pour water while you watch.",
+"Let your child dress themselves and practice buttons, even when it takes longer.",
+"Playdough, crayons and simple games like tic-tac-toe all build hand control."
+]
+},
+"60m": {
+"social": [
+"Play simple board games, card games or Simon Says to practice rules and taking turns.",
+"Encourage dress-up and pretend play, and enjoy the show.",
+"Let your child do tasks themselves, like making the bed or pouring water, even if it isn't perfect."
+],
+"language": [
+"Ask what they're playing, then follow up with \"Why?\" and \"How?\"",
+"Read aloud and ask about what's happening and what might happen next.",
+"Let your child \"read\" picture books to you by telling the story from the pictures.",
+"Play rhyming games: \"What rhymes with cat?\""
+],
+"cognitive": [
+"Count everyday things together, like stairs, fingers or toys.",
+"Play card and matching games, and name the numbers as you go.",
+"Sing a days-of-the-week song and use words like today, tomorrow and yesterday.",
+"Play attention games like I Spy or Hot and Cold, and keep screens to an hour a day or less.",
+"Keep crayons, paper, paint, child-safe scissors and glue out for projects.",
+"Take trips to the library, and pick books about what your child loves."
+],
+"movement": [
+"Let your child button their own shirt, and don't fix what they can do themselves.",
+"At the playground, practice pumping on the swings and the monkey bars."
+]
+}
+};
+function msHelp(id, dom, i){ var h = MS_HELP[id] && MS_HELP[id][dom]; return (h && h[i]) || ''; }
+// The "How to help" fold under one milestone.
+function msHelpHtml(id, dom, i){
+  var tip = msHelp(id, dom, i);
+  return tip ? '<details class="ms-help"><summary>How to help</summary><p>' + esc(tip) + '</p></details>' : '';
+}
+// A link to the CDC's own page of ideas for one age.
+function msCdcLink(id, label){
+  return MS_CDC_PAGE[id] ? '<p class="ms-cdc"><a href="https://www.cdc.gov/act-early/milestones/' + MS_CDC_PAGE[id] + '.html" target="_blank" rel="noopener">More ways to help at ' + esc(label) + ', from the CDC</a></p>' : '';
+}
 T['milestones'] = function(el){
   var body = G.toolShell(el, 'milestones', 'Milestone checklist', 'Checklist');
   var saved = G.store('naperguide_ms') || {};
@@ -851,7 +1148,7 @@ T['milestones'] = function(el){
     '<div class="age-scroller" role="group" aria-label="Age">' + MILESTONES.map(function(m){
       return '<button type="button" data-age="' + m.id + '" aria-pressed="' + (m.id === cur) + '">' + m.label + '</button>';
     }).join('') + '</div><div id="ms-list"></div><div id="ms-sum" aria-live="polite"></div>' +
-    '<p class="tool-src">Milestones paraphrased from the CDC\'s checklists, which list what at least 3 in 4 children do by each age. Ticks are saved only in this browser. This is not a screening test: your pediatrician does formal screening at checkups.</p>';
+    '<p class="tool-src">Milestones paraphrased from the CDC\'s checklists, which list what at least 3 in 4 children do by each age. The How to help ideas are our own words, adapted from the CDC\'s tips for each age. Ticks are saved only in this browser. This is not a screening test: your pediatrician does formal screening at checkups.</p>';
   function draw(){
     var m = MILESTONES.filter(function(x){ return x.id === cur; })[0];
     var html = '';
@@ -860,9 +1157,10 @@ T['milestones'] = function(el){
       html += '<div class="ms-domain"><h4><i style="background:' + d.color + '"></i>' + d.label + '</h4><ul class="ms-list">' +
         m[d.id].map(function(text, i){
           var key = m.id + ':' + d.id + ':' + i;
-          return '<li><label><input type="checkbox" data-k="' + key + '"' + (checks[key] ? ' checked' : '') + '><span>' + esc(text) + '</span></label></li>';
+          return '<li><label><input type="checkbox" data-k="' + key + '"' + (checks[key] ? ' checked' : '') + '><span>' + esc(text) + '</span></label>' + msHelpHtml(m.id, d.id, i) + '</li>';
         }).join('') + '</ul></div>';
     });
+    html += msCdcLink(m.id, m.label);
     $('#ms-list', body).innerHTML = html;
     $$('#ms-list input', body).forEach(function(i){ i.addEventListener('change', function(){ checks[i.dataset.k] = i.checked; save(); sum(); }); });
     sum();
@@ -2038,14 +2336,15 @@ T['quests'] = function(el){
         MS_DOMAINS.forEach(function(d){
           (g[d.id] || []).forEach(function(t, i){
             var key = 'ms:' + g.id + ':' + d.id + ':' + i; keys.push(key);
-            lis += item(key, '<i class="qs-dom" style="background:' + d.color + '" title="' + esc(d.label) + '"></i>' + esc(t));
+            lis += item(key, '<i class="qs-dom" style="background:' + d.color + '" title="' + esc(d.label) + '"></i>' + esc(t), msHelpHtml(g.id, d.id, i));
           });
         });
         var done = countDone(k, keys);
         html += '<details class="qs-group"' + (g.id === nearest || (!nearest && g === groups[0]) ? ' open' : '') + '><summary><span>By ' + g.label + '</span>' +
-          '<span class="qs-count">' + done + ' of ' + keys.length + '</span></summary><ul class="qs-list">' + lis + '</ul></details>';
+          '<span class="qs-count">' + done + ' of ' + keys.length + '</span></summary><ul class="qs-list">' + lis + '</ul>' + msCdcLink(g.id, g.label) + '</details>';
       });
       html += '<p class="qs-small">Each of these is something most children (at least 3 in 4) do by that age, so plenty of children do some of them later. ' +
+        'Open How to help under any milestone for an everyday way to encourage it. ' +
         'Colors: <span class="qs-key"><i style="background:#B4467A"></i>social</span> <span class="qs-key"><i style="background:#2F7E98"></i>language</span> ' +
         '<span class="qs-key"><i style="background:#B26B12"></i>thinking</span> <span class="qs-key"><i style="background:#3F6B4F"></i>movement</span></p>';
     }
