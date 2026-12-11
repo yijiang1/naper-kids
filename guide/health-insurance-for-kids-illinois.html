@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../site.css?v=4e0d5ec5">
-<link rel="stylesheet" href="guide.css?v=848fd101">
+<link rel="stylesheet" href="../site.css?v=eaa05856">
+<link rel="stylesheet" href="guide.css?v=5448ee32">
 </head>
 <body class="g-article-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -20,6 +20,7 @@
     <nav class="site-nav" id="siteNav" aria-label="Site">
       <a class="nav-item" href="../index.html">Map</a>
       <a class="nav-item" href="../guide/index.html" aria-current="page">Parenting guide</a>
+      <a class="nav-item nav-kids" href="../guide/my-kids.html"><span class="nav-kids-label">My kids</span><span class="nav-kid" hidden></span></a>
     </nav>
     <form class="site-search g-search" action="index.html" role="search"><input type="search" name="q" class="search-input" placeholder="Search the guide" aria-label="Search the parenting guide" autocomplete="off"></form>
   </div>
@@ -38,6 +39,7 @@
 </div>
 <p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 6 min read &middot; 28 sources<span class="a-read" id="aRead" hidden></span></p>
 </header>
+<aside class="kid-box" id="kidBox" aria-label="Your child's quests" hidden></aside>
 <div class="a-body">
 <div class="takeaways">
 <h2 id="the-short-version">The short version</h2>
@@ -145,10 +147,10 @@
 <li id="ref-28"><span class="ref-org">Agency for Healthcare Research and Quality.</span> <a href="https://datatools.ahrq.gov/meps-hc?tab=use-expenditures-and-population&amp;dash=12" rel="noopener">Medical Expenditure Panel Survey: Mean events per person by event type and age groups, United States, 2024</a>. Accessed December 4, 2026. <span class="ref-note">office-based physician visits, ages under 5 and 5 to 17</span></li>
 </ol></section>
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">
-<li class="card" data-age="all" style="--stage:#2F7E98" data-slug="growing-up-quests" data-topics="development family"><a href="growing-up-quests.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Growing-up quests: milestones and big steps as achievements</span><span class="card-sum">A game for each of your children: CDC milestones, checkups and Illinois school steps become achievements you check off, and transitions like the pacifier, the bottle, sleep and potty training become day-by-day quests. Saved only on your device.</span><span class="card-foot">Growth &amp; development &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
 <li class="card" data-age="all" style="--stage:#2F7E98" data-slug="well-child-visits" data-topics="health"><a href="well-child-visits.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Well-child checkups: the schedule and what&#x27;s checked</span><span class="card-sum">When your child should see the pediatrician from the first week to age 21, which screenings happen at which visits, and the exams Illinois schools require.</span><span class="card-foot">Health &amp; medical<span class="badge-tool">Interactive</span></span></a></li>
 <li class="card" data-age="all" style="--stage:#2F7E98" data-slug="vaccines" data-topics="health"><a href="vaccines.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Vaccines: the schedule, the 2026 changes and Illinois school rules</span><span class="card-sum">Which vaccines are due when, why national advice split in 2026 and which schedule Illinois follows, and the shots Illinois schools require for kindergarten, 6th and 12th grade.</span><span class="card-foot">Health &amp; medical<span class="badge-tool">Interactive</span></span></a></li>
 <li class="card" data-age="all" style="--stage:#2F7E98" data-slug="toys-and-activities" data-topics="development safety family"><a href="toys-and-activities.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Toys and activities by age</span><span class="card-sum">Which toys fit each age from newborn to teen, things to do together, what pediatricians say makes a good toy, and the toy safety rules that matter most, from choking sizes to button batteries.</span><span class="card-foot">Growth &amp; development &middot; Safety &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#2F7E98" data-slug="college-savings-illinois" data-topics="family learning"><a href="college-savings-illinois.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Saving for college in Illinois: the Bright Start 529</span><span class="card-sum">How Illinois&#x27;s Bright Start 529 plan works, the state income tax deduction, what the money can pay for without tax, and what changes if you spend it on something else.</span><span class="card-foot">Family &amp; practical &middot; Learning &amp; school</span></a></li>
 </ul></section>
 </article>
 <aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>
@@ -166,7 +168,8 @@
   </div>
 </footer>
 <script src="search-index.js"></script>
-<script src="guide.js?v=9bd1f884"></script>
-<script src="tools.js?v=73a96514"></script>
+<script src="../kids.js?v=48bc6ee6"></script>
+<script src="guide.js?v=54d70c1b"></script>
+<script src="tools.js?v=48f854fc"></script>
 </body>
 </html>

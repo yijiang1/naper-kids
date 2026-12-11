@@ -16,6 +16,8 @@ import pathlib
 
 from site_shell import site_css, site_header
 
+KIDS_JS = pathlib.Path(__file__).parent / "kids.js"
+
 ROOT = pathlib.Path(__file__).parent
 TEMPLATE = ROOT / "index_template.html"
 DATA = ROOT / "venues.json"
@@ -46,7 +48,7 @@ def main():
     if "__VENUES_JSON__" not in template:
         raise SystemExit("index_template.html is missing the __VENUES_JSON__ placeholder")
 
-    for marker in ("__SITE_HEADER__", "/*__SITE_CSS__*/"):
+    for marker in ("__SITE_HEADER__", "/*__SITE_CSS__*/", "/*__KIDS_JS__*/"):
         if marker not in template:
             raise SystemExit("index_template.html is missing the %s placeholder" % marker)
 
@@ -55,7 +57,10 @@ def main():
               '<input type="search" id="search" class="search-input" placeholder="Search by name or vibe\u2026" '
               'aria-label="Search places" enterkeyhint="search" autocomplete="off"></div>')
     header = site_header("map", app=True, search=search)
+    # kids.js (the children saved in this browser, shared with the guide) is
+    # inlined too, so index.html stays one self-contained file.
     output = (template.replace("/*__SITE_CSS__*/", site_css())
+                      .replace("/*__KIDS_JS__*/", KIDS_JS.read_text(encoding="utf-8"))
                       .replace("__SITE_HEADER__", header)
                       .replace("__VENUES_JSON__", venues_json_text))
     OUTPUT.write_text(output, encoding="utf-8")

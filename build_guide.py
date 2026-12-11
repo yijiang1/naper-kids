@@ -48,7 +48,8 @@ TOOL_RE = re.compile(r'data-tool="([a-z0-9-]+)"')
 TAG_RE = re.compile(r"<[^>]+>")
 
 REQUIRED = ("title", "summary", "stages", "topics", "reviewed", "sources")
-OPTIONAL = ("keywords", "order", "illinois", "medical")
+# unlisted: kept out of the hub's lists and "Keep reading" (still searchable).
+OPTIONAL = ("keywords", "order", "illinois", "medical", "unlisted")
 SOURCE_KEYS = ("org", "title", "url", "accessed")
 SOURCE_OPTIONAL = ("note", "date")
 
@@ -223,16 +224,16 @@ GUIDE_SEARCH = ('<form class="site-search g-search" action="index.html" role="se
                 'aria-label="Search the parenting guide" autocomplete="off"></form>')
 
 
-def head(**kw):
+def head(current="guide", **kw):
     """The page head and the shared site header (site_shell.py)."""
-    kw["header"] = site_header("guide", root="../", search=GUIDE_SEARCH)
+    kw["header"] = site_header(current, root="../", search=GUIDE_SEARCH)
     return stamp_assets(HEAD.format(**kw))
 
 
 # The hand-written CSS and JS get a short hash of their contents in the URL, so
 # a browser fetches the new file as soon as it changes instead of showing a
 # cached old one next to new pages.
-ASSETS = {"../site.css": ROOT / "site.css", "guide.css": GUIDE / "guide.css",
+ASSETS = {"../site.css": ROOT / "site.css", "../kids.js": ROOT / "kids.js", "guide.css": GUIDE / "guide.css",
           "guide.js": GUIDE / "guide.js", "tools.js": GUIDE / "tools.js"}
 
 
@@ -265,6 +266,7 @@ FOOT = """<footer class="site-footer">
   </div>
 </footer>
 <script src="search-index.js"></script>
+<script src="../kids.js"></script>
 <script src="guide.js"></script>
 <script src="tools.js"></script>
 </body>
@@ -341,6 +343,9 @@ def render_article(a, site, articles):
     if meta.get("medical", True):
         out.append('<aside class="note-box note-medical" role="note"><strong>General information, not medical advice.</strong> '
                    'Ask your own doctor or your child\'s pediatrician about your situation. Emergency? Call 911.</aside>')
+    # The current child's quest steps and to-dos for this page (tools.js fills it
+    # in from what's saved on this device; hidden with no child saved).
+    out.append('<aside class="kid-box" id="kidBox" aria-label="Your child\'s quests" hidden></aside>')
     out.append('<div class="a-body">')
     out.append(a["body"])
     out.append('</div>')
@@ -364,7 +369,7 @@ def render_article(a, site, articles):
     # Related: same topic, other articles; then same stage.
     related = []
     for b in articles:
-        if b is a:
+        if b is a or b["meta"].get("unlisted"):
             continue
         score = len(set(b["meta"]["topics"]) & set(meta["topics"])) * 2 + \
             len(set(b["meta"]["stages"]) & set(meta["stages"]))
@@ -424,7 +429,8 @@ def render_hub(site, articles):
     out.append('</div></section>')
     # Reading progress and achievements: guide.js fills this in from what this
     # browser has marked as read (nothing is sent anywhere).
-    out.append('<section class="site-wrap reading" id="readingTracker" aria-labelledby="reading-h" hidden></section>')
+    out.append('<section class="site-wrap reading" id="readingTracker" data-kid="1" data-title="Your progress" aria-labelledby="reading-h" hidden></section>')
+    articles = [a for a in articles if not a["meta"].get("unlisted")]
 
     # The age timeline: one dot per stage on a line, an "All ages" reset and a
     # birthday box that picks the stage for you. guide.js wires them up.
@@ -493,6 +499,9 @@ def render_hub(site, articles):
                 out.append('<li><a href="%s.html?stage=%s#tool-%s"><span class="tool-icon" aria-hidden="true">%s</span>%s</a></li>'
                            % (a["slug"], s["id"], t["id"], t["icon"], esc(t["label"])))
             out.append('</ul></div>')
+        if s["id"] != "pregnancy":
+            # "Quests for this age": tools.js fills it from the quests data.
+            out.append('<div class="group-tools group-quests" data-stage="%s" hidden></div>' % s["id"])
         focus = [a for a in group if len(a["meta"]["stages"]) <= FOCUS_MAX_STAGES]
         wide = [a for a in group if len(a["meta"]["stages"]) > FOCUS_MAX_STAGES]
         for kind, title, items in (("focus", "Mostly for this age", focus), ("wide", "Across many ages", wide)):
@@ -530,6 +539,31 @@ def render_hub(site, articles):
                '<li><strong>Our own words and pictures.</strong> Text is written in plain language, and every diagram, chart and tool was made for this site from the cited numbers.</li>'
                '<li><strong>Where experts disagree, we say so.</strong> For example, federal and pediatric vaccine schedules diverged in 2025 and 2026, and the guide shows both.</li>'
                '</ul><p class="hub-updated">Newest review: %s. %d articles.</p></section>' % (fmt_date(newest), len(articles)))
+    out.append('</main>')
+    out.append(stamp_assets(FOOT))
+    return "\n".join(out)
+
+
+def render_kids(site, articles):
+    """My kids: each child's game (the quests tool), today's to-dos, places
+    explored on the map and the parent's reading achievements. Everything on it
+    is drawn by guide.js and tools.js from what's saved in this browser."""
+    out = [head(current="kids", title="My kids | Naper Kids",
+                desc="Each child's milestones, checkups and big steps as a game, plus the places you've explored together. Saved only on your device.",
+                body_class="g-kids-page")]
+    out.append('<main id="main">')
+    out.append('<section class="page-intro"><div class="site-wrap">')
+    out.append('<h1 class="page-title">My kids</h1>')
+    out.append('<p class="page-lede">Milestones, checkups and big steps for each child, as a game you play together, with the places you&rsquo;ve explored. '
+               'Ticks from the guide&rsquo;s articles and the map count here too. <a href="growing-up-quests.html">How the quests work</a></p>')
+    out.append('</div></section>')
+    out.append('<section class="site-wrap kids-today" id="kidsToday" aria-live="polite" hidden></section>')
+    out.append('<section class="site-wrap kids-game"><div data-tool="quests"></div></section>')
+    out.append('<section class="site-wrap kids-explore" id="kidsExplore" hidden></section>')
+    out.append('<section class="site-wrap reading kids-reading" id="readingTracker" data-title="Parent achievements" aria-labelledby="reading-h" hidden></section>')
+    out.append('<section class="site-wrap kids-privacy"><p><strong>Saved only on this device.</strong> Names, birth dates, ticks, logs and places stay in this browser. '
+               'Nothing is sent to us or anyone else, and there are no accounts. Use <strong>Save a backup file</strong> in the game now and then: one file holds '
+               'your children, their quests and places, and your reading.</p></section>')
     out.append('</main>')
     out.append(stamp_assets(FOOT))
     return "\n".join(out)
@@ -582,7 +616,7 @@ def main():
     articles.sort(key=lambda a: ([s["id"] for s in site["stages"]].index(a["meta"]["stages"][0]),
                                  a["meta"].get("order", 50), a["meta"]["title"]))
     if check_only:
-        stale = stale_asset_links([GUIDE / "index.html"] + [GUIDE / (a["slug"] + ".html") for a in articles])
+        stale = stale_asset_links([GUIDE / "index.html", GUIDE / "my-kids.html"] + [GUIDE / (a["slug"] + ".html") for a in articles])
         if stale:
             for e in stale:
                 print("ERROR: " + e)
@@ -594,14 +628,15 @@ def main():
         (GUIDE / (a["slug"] + ".html")).write_text(render_article(a, site, articles), encoding="utf-8")
         written += 1
     (GUIDE / "index.html").write_text(render_hub(site, articles), encoding="utf-8")
+    (GUIDE / "my-kids.html").write_text(render_kids(site, articles), encoding="utf-8")
     (GUIDE / "search-index.js").write_text(search_index(site, articles), encoding="utf-8")
     # Drop pages whose source article was removed or renamed.
-    keep = set(a["slug"] + ".html" for a in articles) | {"index.html"}
+    keep = set(a["slug"] + ".html" for a in articles) | {"index.html", "my-kids.html"}
     for old in GUIDE.glob("*.html"):
         if old.name not in keep:
             old.unlink()
             print("Removed stale %s" % old.name)
-    print("Wrote guide: %d articles + index.html + search-index.js" % written)
+    print("Wrote guide: %d articles + index.html + my-kids.html + search-index.js" % written)
 
 
 if __name__ == "__main__":

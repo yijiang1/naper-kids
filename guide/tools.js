@@ -1854,34 +1854,10 @@ function qsWhen(mo){
   return (y % 1 ? Math.floor(y) + '½' : y) + ' years';
 }
 function qsUid(){ return 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
-function qsClean(raw){
-  // Accept only the shape this tool writes, so an imported file can't add anything else.
-  var out = { v: 1, kids: [], cur: null };
-  if (!raw || !Array.isArray(raw.kids)) return out;
-  raw.kids.forEach(function(k){
-    if (!k || typeof k !== 'object') return;
-    var kid = { id: String(k.id || qsUid()).slice(0, 40), name: String(k.name || 'My child').slice(0, 40),
-      birth: parseIso(k.birth) ? k.birth : '', done: {}, logs: {}, foods: [] };
-    if (k.done && typeof k.done === 'object') Object.keys(k.done).forEach(function(key){
-      if (/^[a-z0-9:_-]{1,80}$/i.test(key) && parseIso(k.done[key])) kid.done[key] = k.done[key];
-    });
-    if (k.logs && typeof k.logs === 'object') Object.keys(k.logs).forEach(function(q){
-      if (!/^[a-z0-9-]{1,40}$/.test(q) || !Array.isArray(k.logs[q])) return;
-      kid.logs[q] = k.logs[q].filter(function(e){ return e && parseIso(e.d); }).slice(0, 400).map(function(e){
-        var m = {};
-        if (e.m && typeof e.m === 'object') Object.keys(e.m).forEach(function(id){
-          var n = Number(e.m[id]); if (/^[a-z0-9-]{1,30}$/.test(id) && isFinite(n)) m[id] = n;
-        });
-        return { d: e.d, m: m, note: String(e.note || '').slice(0, 200) };
-      });
-    });
-    if (Array.isArray(k.foods)) kid.foods = k.foods.filter(function(f){ return f && f.n && parseIso(f.d); }).slice(0, 500)
-      .map(function(f){ return { n: String(f.n).slice(0, 40), d: f.d }; });
-    out.kids.push(kid);
-  });
-  out.cur = raw.cur && out.kids.some(function(k){ return k.id === raw.cur; }) ? raw.cur : (out.kids[0] ? out.kids[0].id : null);
-  return out;
-}
+// The children's saved data lives in ../kids.js (NaperKids), shared with the
+// header, the map and My kids; it also checks the shape of an imported file.
+var NK = window.NaperKids || null;
+function qsClean(raw){ return NK ? NK.clean(raw) : { v: 1, kids: [], cur: null }; }
 
 T['quests'] = function(el){
   var body = G.toolShell(el, 'quests', 'Growing-up quests', 'Game');
@@ -1897,17 +1873,17 @@ T['quests'] = function(el){
     '<div class="qs-tabs">' + seg('View', [['ach', 'Achievements'], ['quests', 'Transition quests']], view) + '</div>' +
     '<div id="qs-main"></div>' +
     '<details class="qs-data" id="qs-data"><summary>Where your progress is saved</summary>' +
-      '<p>Everything you enter here stays in this browser on this device. Nothing is sent to us or anyone else, and there are no accounts. ' +
-      'Clearing your browser data, using a private window or switching devices will lose it, so save a backup file now and then.</p>' +
+      '<p>Everything you enter here, the places you mark on the map and the articles you mark as read stay in this browser on this device. Nothing is sent to us or anyone else, and there are no accounts. ' +
+      'Clearing your browser data, using a private window or switching devices will lose it, so save a backup file now and then. One file holds all of it.</p>' +
       '<div class="qs-btns"><button type="button" class="qs-btn" id="qs-export">Save a backup file</button>' +
       '<label class="qs-btn qs-btn-ghost">Restore from a file<input type="file" id="qs-import" accept="application/json,.json" hidden></label></div>' +
       '<p class="qs-msg" id="qs-datamsg" aria-live="polite"></p></details>' +
     '<div class="qs-toast" id="qs-toast" role="status" aria-live="polite"></div>' +
-    '<p class="tool-src">Milestones are the CDC\'s checklists; checkups, safety steps and transition quests come from the AAP, CDC, AAPD, NHTSA and Illinois law, cited in this article. ' +
+    '<p class="tool-src">Milestones are the CDC\'s checklists; checkups, safety steps and transition quests come from the AAP, CDC, AAPD, NHTSA and Illinois law, cited in <a href="growing-up-quests.html">How the quests work</a>. ' +
     'Every child grows at their own pace. This is a way to celebrate and to notice, not a test: if something worries you, talk with your pediatrician.</p>';
 
   function kid(){ for (var i = 0; i < st.kids.length; i++) if (st.kids[i].id === st.cur) return st.kids[i]; return null; }
-  function save(){ G.store(QS_KEY, st); }
+  function save(){ if (NK) NK.save(st, 'quests'); else G.store(QS_KEY, st); }
   function toast(msg){
     var t = $('#qs-toast', body); t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
     clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2600);
@@ -1930,12 +1906,7 @@ T['quests'] = function(el){
   }
   function countDone(k, keys){ return keys.filter(function(key){ return k && k.done[key]; }).length; }
   function stars(done, total){ if (!total) return 0; var p = done / total; return p >= 1 ? 3 : p >= 2 / 3 ? 2 : p >= 1 / 3 ? 1 : 0; }
-  function totalUnlocked(k){
-    if (!k) return 0;
-    var n = Object.keys(k.done).length + k.foods.length;
-    Object.keys(k.logs).forEach(function(q){ n += k.logs[q].length; });
-    return n;
-  }
+  function totalUnlocked(k){ return NK ? NK.count(k) : 0; }
 
   /* ---------- children */
   function drawKids(){
@@ -1974,7 +1945,7 @@ T['quests'] = function(el){
       var name = $('#qs-name', f).value.trim(), birth = $('#qs-birth', f).value;
       if (!name || !parseIso(birth)) return;
       if (k){ k.name = name; k.birth = birth; }
-      else { var nk = { id: qsUid(), name: name, birth: birth, done: {}, logs: {}, foods: [] }; st.kids.push(nk); st.cur = nk.id; stageSel = ''; }
+      else { var nk = { id: qsUid(), name: name, birth: birth, done: {}, logs: {}, foods: [], visits: {} }; st.kids.push(nk); st.cur = nk.id; stageSel = ''; }
       save(); editing = false; f.hidden = true; drawAll();
       if (!k) toast('Welcome, ' + name + '! Your first quests are ready.');
     };
@@ -2276,32 +2247,243 @@ T['quests'] = function(el){
   bindSeg($('.qs-tabs', body), function(v){ openQuest = ''; setView(v); });
 
   $('#qs-export', body).addEventListener('click', function(){
-    var blob = new Blob([JSON.stringify({ app: 'naper-kids-quests', saved: isoDate(today()), v: 1, kids: st.kids, cur: st.cur }, null, 1)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'naper-kids-quests-' + isoDate(today()) + '.json';
-    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    $('#qs-datamsg', body).textContent = 'Backup saved to your downloads.';
+    if (!NK) return;
+    NK.download();
+    $('#qs-datamsg', body).textContent = 'Backup saved to your downloads. It has your children, their quests and places, and your reading.';
   });
   $('#qs-import', body).addEventListener('change', function(e){
     var file = e.target.files && e.target.files[0], msg = $('#qs-datamsg', body);
-    if (!file) return;
+    if (!file || !NK) return;
     var r = new FileReader();
     r.onload = function(){
-      var raw; try { raw = JSON.parse(r.result); } catch (x) { msg.textContent = 'That file isn\'t a backup from this page.'; return; }
-      var inc = qsClean(raw);
-      if (!inc.kids.length){ msg.textContent = 'No children found in that file.'; return; }
-      inc.kids.forEach(function(nk){
-        var i = st.kids.map(function(k){ return k.id; }).indexOf(nk.id);
-        if (i >= 0) st.kids[i] = nk; else st.kids.push(nk);
-      });
-      st.cur = inc.cur || st.cur; save(); stageSel = ''; drawAll();
-      msg.textContent = 'Restored ' + inc.kids.length + (inc.kids.length === 1 ? ' child' : ' children') + ' from the file.';
+      var raw; try { raw = JSON.parse(r.result); } catch (x) { msg.textContent = 'That file isn\'t a backup from this site.'; return; }
+      var res = NK.restore(raw);
+      if (!res.kids && !res.read){ msg.textContent = 'Nothing to restore in that file.'; return; }
+      st = NK.load(); stageSel = ''; drawAll();
+      msg.textContent = 'Restored ' + (res.kids ? res.kids + (res.kids === 1 ? ' child' : ' children') : '') +
+        (res.kids && res.read ? ' and ' : '') + (res.read ? res.read + (res.read === 1 ? ' read article' : ' read articles') : '') + ' from the file.';
     };
     r.readAsText(file);
     e.target.value = '';
   });
+  // Ticks made elsewhere (the Today list, an article, the map, another tab).
+  if (NK) NK.on(function(source){ if (source !== 'quests' && !editing){ st = NK.load(); drawAll(); } });
+  // Links like #quest-potty open that quest.
+  window.addEventListener('hashchange', function(){
+    if (location.hash.indexOf('#quest-') !== 0) return;
+    openQuest = location.hash.slice(7); setView('quests');
+    var d = $('#quest-' + openQuest, body); if (d) d.scrollIntoView({ block: 'start' });
+  });
 
   drawAll();
 };
+
+/* ================================================= quests across the site
+   The quests tool lives on My kids (my-kids.html). These bits bring the
+   current child into the rest of the guide: a quest box on the articles the
+   quests and to-dos point to, "Quests for this age" chips on the hub, and the
+   Today list and places explored on My kids. All read and write the same
+   saved data (kids.js), so a tick anywhere counts in the game. */
+function qsQuestKeys(q){
+  var keys = q.steps.map(function(s, i){ return 'q:' + q.id + ':' + i; });
+  if (q.foods) QS_ALLERGENS.forEach(function(a, i){ keys.push('al:' + i); });
+  return keys;
+}
+function qsDoneOf(k, keys){ return keys.filter(function(key){ return k && k.done[key]; }).length; }
+function qsToast(msg){
+  var t = document.getElementById('kidToast');
+  if (!t){ t = document.createElement('div'); t.className = 'qs-toast'; t.id = 'kidToast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+}
+function qsCheck(k, key, text, extra){
+  var d = k && k.done[key];
+  return '<li class="qs-item' + (d ? ' done' : '') + '"><label><input type="checkbox" data-kk="' + esc(key) + '"' + (d ? ' checked' : '') + '>' +
+    '<span class="qs-txt">' + text + '</span></label>' + (extra || '') + '</li>';
+}
+// Ticks in any of these lists save straight away and say so.
+function qsBindChecks(root, source, after){
+  $$('input[data-kk]', root).forEach(function(i){
+    i.addEventListener('change', function(){
+      if (!NK) return;
+      var st = NK.load(), k = NK.current(st); if (!k) return;
+      var before = NK.level(k);
+      if (i.checked) k.done[i.dataset.kk] = isoDate(today()); else delete k.done[i.dataset.kk];
+      NK.save(st, source);
+      if (i.checked){
+        var lv = NK.level(k);
+        qsToast(lv > before ? k.name + ' reached level ' + lv + '!' : 'Achievement unlocked for ' + k.name + '!');
+      }
+      if (after) after();
+    });
+  });
+}
+function qsKidSwitch(st, source, redraw){
+  if (st.kids.length < 2) return '';
+  return '<span class="kb-kids" role="group" aria-label="Child">' + st.kids.map(function(k){
+    return '<button type="button" class="kb-kid" data-kb="' + esc(k.id) + '" aria-pressed="' + (k.id === st.cur) + '">' + esc(k.name) + '</button>';
+  }).join('') + '</span>';
+}
+function qsBindSwitch(root, source, redraw){
+  $$('[data-kb]', root).forEach(function(b){
+    b.addEventListener('click', function(e){ e.preventDefault(); NK.setCurrent(b.dataset.kb, source); redraw(); });
+  });
+}
+function qsPageFor(path){ return (path || '').split('#')[0]; }
+
+/* ---------- the quest box on an article */
+function initKidBox(){
+  var box = document.getElementById('kidBox');
+  var mark = document.getElementById('readMark');
+  if (!box || !NK || !mark) return;
+  var page = mark.dataset.slug + '.html';
+  var quests = QS_QUESTS.filter(function(q){ return qsPageFor(q.href) === page; });
+  var tasks = QS_TASKS.filter(function(t){ return qsPageFor(t.href) === page; });
+  if (!quests.length && !tasks.length) return;
+  var wasOpen = false;
+  function draw(){
+    var st = NK.load(), k = NK.current(st), m = k ? qsMonths(k.birth) : null;
+    if (!k || m === null){ box.hidden = true; box.innerHTML = ''; return; }
+    var qs = quests.filter(function(q){ return (m >= q.from - 3 && m <= q.to + 6) || qsDoneOf(k, qsQuestKeys(q)) > 0; });
+    var ts = tasks.filter(function(t){ return (t.at >= m - 6 && t.at <= m + 12) || (k.done['t:' + t.id] && t.at >= m - 24 && t.at <= m + 12); });
+    if (!qs.length && !ts.length){ box.hidden = true; box.innerHTML = ''; return; }
+    var keys = [];
+    qs.forEach(function(q){ keys = keys.concat(qsQuestKeys(q).filter(function(x){ return x.indexOf('al:') < 0; })); });
+    ts.forEach(function(t){ keys.push('t:' + t.id); });
+    var done = qsDoneOf(k, keys);
+    var what = qs.length ? qs.map(function(q){ return q.title; }).join(' and ') : (ts.length === 1 ? 'a to-do' : ts.length + ' to-dos');
+    var html = '<details class="kb"' + (wasOpen ? ' open' : '') + '><summary>' +
+      '<span class="kb-dot" aria-hidden="true">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' +
+      '<span class="kb-sum"><span class="kb-h">' + esc(k.name) + '&rsquo;s quest' + (qs.length || ts.length > 1 ? 's' : '') + ' on this page</span>' +
+      '<span class="kb-sub">' + esc(what) + ' &middot; ' + done + ' of ' + keys.length + ' done</span></span>' +
+      '<span class="ms-progress kb-bar"><span style="width:' + (keys.length ? Math.round(100 * done / keys.length) : 0) + '%"></span></span></summary><div class="kb-body">';
+    html += qsKidSwitch(st);
+    qs.forEach(function(q){
+      html += '<h3 class="kb-qh">' + esc(q.title) + ' <span>usually ' + esc(q.window) + '</span></h3>' +
+        '<ol class="qs-list qs-steps">' + q.steps.map(function(s, i){ return qsCheck(k, 'q:' + q.id + ':' + i, s); }).join('') + '</ol>' +
+        '<p class="qs-small"><a href="my-kids.html#quest-' + q.id + '">' + (q.log || q.foods ? 'Open the full quest, with its day-by-day log, on My kids' : 'Open this quest on My kids') + '</a></p>';
+    });
+    if (ts.length){
+      html += '<h3 class="kb-qh">To-dos for ' + esc(k.name) + '&rsquo;s age</h3><ul class="qs-list">' + ts.map(function(t){
+        var soon = Math.abs(m - t.at) <= 1 && !k.done['t:' + t.id];
+        return qsCheck(k, 't:' + t.id, esc(t.title) + (soon ? ' <span class="qs-soon">around now</span>' : ''));
+      }).join('') + '</ul>';
+    }
+    html += '<p class="kb-foot">Each tick counts toward ' + esc(k.name) + '&rsquo;s level on <a href="my-kids.html">My kids</a>. Saved only on this device.</p></div></details>';
+    box.innerHTML = html; box.hidden = false;
+    var d = $('details', box); d.addEventListener('toggle', function(){ wasOpen = d.open; });
+    qsBindChecks(box, 'kidbox', draw);
+    qsBindSwitch(box, 'kidbox', draw);
+  }
+  draw();
+  NK.on(function(source){ if (source !== 'kidbox') draw(); });
+}
+
+/* ---------- "Quests for this age" on the hub's age panels */
+function initQuestChips(){
+  var slots = $$('.group-quests[data-stage]');
+  if (!slots.length) return;
+  function draw(){
+    var k = NK ? NK.current() : null;
+    slots.forEach(function(el){
+      var s = QS_STAGES.filter(function(x){ return x.id === el.dataset.stage; })[0];
+      if (!s){ el.hidden = true; return; }
+      var qs = QS_QUESTS.filter(function(q){ return q.from < s.to && q.to > s.from; });
+      var tasks = QS_TASKS.filter(function(t){ return t.stage === s.id; });
+      var tdone = k ? tasks.filter(function(t){ return k.done['t:' + t.id]; }).length : 0;
+      var html = '<p class="sub-h">Quests for this age</p><ul class="tool-chips quest-chips">';
+      html += qs.map(function(q){
+        var keys = qsQuestKeys(q), n = qsDoneOf(k, keys);
+        return '<li><a href="my-kids.html?stage=' + s.id + '#quest-' + q.id + '"><span class="tool-icon" aria-hidden="true">' + TOOL_ICON_QUEST + '</span>' + esc(q.title) +
+          (k ? '<span class="qc-n">' + n + '/' + keys.length + '</span>' : '') + '</a></li>';
+      }).join('');
+      html += '<li><a href="my-kids.html?stage=' + s.id + '"><span class="tool-icon" aria-hidden="true">' + TOOL_ICON_QUEST + '</span>' + esc(s.label) + ' achievements' +
+        (k ? '<span class="qc-n">' + tdone + '/' + tasks.length + ' to-dos</span>' : '') + '</a></li>';
+      html += '</ul>';
+      el.innerHTML = html; el.hidden = false;
+    });
+  }
+  draw();
+  if (NK) NK.on(draw);
+}
+var TOOL_ICON_QUEST = "<svg viewBox='0 0 24 24'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'/></svg>";
+
+/* ---------- My kids: Today and places explored */
+function initKidsPage(){
+  var todayEl = document.getElementById('kidsToday'), exEl = document.getElementById('kidsExplore');
+  if (!NK || (!todayEl && !exEl)) return;
+  function drawToday(){
+    if (!todayEl) return;
+    var st = NK.load(), k = NK.current(st), m = k ? qsMonths(k.birth) : null;
+    if (!k || m === null || m < 0){ todayEl.hidden = true; todayEl.innerHTML = ''; return; }
+    var soon = QS_TASKS.filter(function(t){ return Math.abs(m - t.at) <= 1 && !k.done['t:' + t.id]; }).slice(0, 4);
+    var active = QS_QUESTS.filter(function(q){
+      var keys = qsQuestKeys(q), n = qsDoneOf(k, keys);
+      return n < keys.length && ((m >= q.from - 1 && m <= q.to) || n > 0);
+    });
+    var html = '<h2 class="display kt-h">Today for ' + esc(k.name) + '</h2>';
+    if (!soon.length && !active.length){
+      html += '<p class="kt-none">Nothing is due around now. Look ahead in the stages below, or find somewhere to go on the <a href="../index.html">map</a>.</p>';
+    } else {
+      html += '<div class="kt-cols">';
+      if (soon.length) html += '<div class="kt-col"><p class="sub-h">Around now</p><ul class="qs-list">' + soon.map(function(t){
+        return qsCheck(k, 't:' + t.id, esc(t.title), '<a class="qs-more" href="' + t.href + '" aria-label="Read more: ' + esc(t.title) + '">Read more</a>');
+      }).join('') + '</ul></div>';
+      if (active.length) html += '<div class="kt-col"><p class="sub-h">Quests in progress or ready to start</p><ul class="kt-quests">' + active.map(function(q){
+        var keys = qsQuestKeys(q), n = qsDoneOf(k, keys), pct = Math.round(100 * n / keys.length);
+        var next = '';
+        for (var i = 0; i < q.steps.length; i++) if (!k.done['q:' + q.id + ':' + i]){ next = q.steps[i]; break; }
+        return '<li><a href="#quest-' + q.id + '"><strong>' + esc(q.title) + '</strong><span>' + n + ' of ' + keys.length + ' steps' +
+          (next ? ' &middot; next: ' + esc(next.replace(/<[^>]+>/g, '')) : '') + '</span>' +
+          '<span class="ms-progress"><span style="width:' + pct + '%"></span></span></a></li>';
+      }).join('') + '</ul></div>';
+      html += '</div>';
+    }
+    todayEl.innerHTML = html; todayEl.hidden = false;
+    qsBindChecks(todayEl, 'today', drawToday);
+  }
+  function drawExplore(){
+    if (!exEl) return;
+    var k = NK.current();
+    if (!k){ exEl.hidden = true; exEl.innerHTML = ''; return; }
+    var ex = NK.explorer(k), ids = Object.keys(k.visits || {});
+    var got = ex.filter(function(e){ return e.n > 0; }).length;
+    var html = '<h2 class="display">Places explored with ' + esc(k.name) + '</h2>' +
+      '<p class="kx-lead">' + (ids.length ? ids.length + (ids.length === 1 ? ' place' : ' places') + ' so far, ' + got + ' of ' + ex.length + ' explorer badges. ' :
+        'Tap <strong>Been here with ' + esc(k.name) + '</strong> on a place on the map to earn explorer badges. ') +
+      'Each place counts as an achievement. <a href="../index.html">Open the map</a></p>';
+    html += '<ul class="kx-badges">' + ex.map(function(e){
+      var stars = ''; for (var i = 0; i < 3; i++) stars += '<span class="' + (i < e.stars ? 'on' : '') + '">&#9733;</span>';
+      return '<li class="kx-badge' + (e.n ? ' done' : '') + '" aria-label="' + esc(e.label + ': ' + e.n + (e.n === 1 ? ' place' : ' places')) + '">' +
+        '<span class="kx-name">' + esc(e.label) + '</span><span class="qs-stars">' + stars + '</span>' +
+        '<span class="qs-badge-n">' + (e.n ? e.n + (e.n === 1 ? ' place' : ' places') : esc(e.c)) + '</span></li>';
+    }).join('') + '</ul>';
+    if (ids.length){
+      ids.sort(function(a, b){ return k.visits[a].d < k.visits[b].d ? 1 : -1; });
+      html += '<details class="kx-list"><summary>Places you&rsquo;ve been</summary><ul>' + ids.map(function(id){
+        var v = k.visits[id], d = parseIso(v.d);
+        return '<li><a href="../index.html#place=' + encodeURIComponent(id) + '">' + esc(v.n || id) + '</a> <span>' + esc(v.c) + ' &middot; ' + (d ? shortDate(d) : '') + '</span></li>';
+      }).join('') + '</ul></details>';
+    }
+    exEl.innerHTML = html; exEl.hidden = false;
+  }
+  drawToday(); drawExplore();
+  NK.on(function(source){ if (source !== 'today') drawToday(); drawExplore(); });
+}
+
+/* The game used to sit inside the quests article; old links to it go to My kids. */
+function forwardOldQuestLinks(){
+  var mark = document.getElementById('readMark');
+  if (!mark || mark.dataset.slug !== 'growing-up-quests') return;
+  var hsh = location.hash;
+  if (hsh === '#tool-quests' || hsh.indexOf('#quest-') === 0) location.replace('my-kids.html' + location.search + (hsh === '#tool-quests' ? '' : hsh));
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  forwardOldQuestLinks();
+  try { initKidBox(); } catch (e) { if (window.console) console.error('kid box', e); }
+  try { initQuestChips(); } catch (e) { if (window.console) console.error('quest chips', e); }
+  try { initKidsPage(); } catch (e) { if (window.console) console.error('my kids', e); }
+});
 
 })();

@@ -109,6 +109,14 @@ a:hover{color:var(--link-hover);}
 .nav-item:hover{color:var(--ink);background:rgba(255,255,255,.75);}
 .nav-item[aria-current="page"],
 .nav-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
+/* My kids: kids.js swaps the label for the current child's name and level. */
+.nav-kid{display:inline-flex;align-items:center;gap:6px;min-width:0;}
+.nav-kid[hidden],.nav-kids-label[hidden]{display:none;}
+.nav-kid-dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:var(--gold);color:#3b2a06;font:600 12px/1 var(--font-display);}
+.nav-kid-name{overflow:hidden;text-overflow:ellipsis;max-width:9em;}
+.nav-kid-lv{flex:none;padding:2px 7px;border-radius:var(--r-pill);background:rgba(227,168,59,.22);color:#7a5200;font-size:12px;}
+.nav-item[aria-current="page"] .nav-kid-lv{background:rgba(255,255,255,.2);color:#fff;}
 .site-search{margin-left:auto;flex:1 1 200px;max-width:320px;min-width:0;}
 
 /* One search box style for every page. */
@@ -125,7 +133,9 @@ a:hover{color:var(--link-hover);}
 @media (max-width: 800px){
   .site-header-row{gap:10px;}
   .site-nav{order:3;flex:1 1 100%;}
-  .nav-item{flex:1 1 0;min-height:44px;padding:0 6px;font-size:13.5px;}
+  .nav-item{flex:1 1 0;min-height:44px;padding:0 6px;font-size:13.5px;min-width:0;}
+  .nav-kid-name{max-width:5.5em;}
+  .nav-kid-dot{display:none;}
   .site-search{flex:1 1 0;max-width:none;}
   .search-input{font-size:16px;min-height:44px;}   /* 16px stops iOS zooming on focus */
 }
@@ -680,7 +690,23 @@ a:hover{color:var(--link-hover);}
   .card-actions .act:hover{border-color:var(--accent);}
   .card-rating .rating-link{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;}
   .card-rating .rating-link:hover{color:var(--accent);}
-  .card-actions .act-map{display:none;}  /* only the phone's list needs it; on desktop the card is already on the map */
+  .card-actions .act-map{display:none;}
+  /* My kids (kids.js): "Been here with <child>" on places, the first dentist
+     visit on kids' dentists, and the note about the child's age filter. */
+  .kid-row{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--ink-soft);}
+  .kid-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px 0 6px;border:1px dashed #D9B45E;border-radius:999px;
+    background:#FFFBF1;color:#6b4a00;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;}
+  .kid-btn:hover{border-style:solid;}
+  .kid-btn[aria-pressed="true"]{border-style:solid;border-color:#B9D3B0;background:#EFF6EC;color:var(--accent);}
+  .kid-btn .kid-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#3b2a06;font:600 12.5px/1 var(--font-display);}
+  .kid-btn[aria-pressed="true"] .kid-dot{background:var(--accent);color:#fff;}
+  .kid-row a{color:var(--link);font-weight:600;}
+  .kid-age-note{max-width:var(--page-w);margin:8px auto 0;padding:0 20px;}
+  .kid-age-note p{margin:0;font-size:13.5px;color:var(--ink-soft);}
+  .kid-age-note button{font:inherit;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
+  .kid-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:600;font-size:14.5px;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:3000;max-width:calc(100vw - 32px);text-align:center;}
+  .kid-toast.on{opacity:1;transform:translate(-50%,0);}  /* only the phone's list needs it; on desktop the card is already on the map */
 
   /* z-index:0 makes the map its own stacking context, so Leaflet's internal
      z-indexes (up to 1000) can't poke through the sticky bar or filter sheet. */
@@ -1025,6 +1051,8 @@ a:hover{color:var(--link-hover);}
     .site-footer{padding-bottom:96px;}  /* clear the floating switch */
 
     .card-actions .act-map{display:inline-flex;}
+    .kid-btn{min-height:44px;}
+    .kid-age-note{padding:0 16px;}
     body:not(.view-map) .map-empty{display:none !important;}   /* in list view the list says it */
 
     /* The phone's map view, same idea as the desktop's: the area chips float over the
@@ -1217,6 +1245,7 @@ a:hover{color:var(--link-hover);}
     <nav class="site-nav" id="siteNav" aria-label="Site">
       <a class="nav-item" href="index.html" aria-current="page">Map</a>
       <a class="nav-item" href="guide/index.html">Parenting guide</a>
+      <a class="nav-item nav-kids" href="guide/my-kids.html"><span class="nav-kids-label">My kids</span><span class="nav-kid" hidden></span></a>
     </nav>
     <div class="search-wrap"><input type="search" id="search" class="search-input" placeholder="Search by name or vibe…" aria-label="Search places" enterkeyhint="search" autocomplete="off"></div>
   </div>
@@ -1237,6 +1266,9 @@ a:hover{color:var(--link-hover);}
 <div class="care-banner">
   <p>Emergency? Call 911. Reference list only, not medical advice — call ahead to confirm hours, insurance and new patients.</p>
 </div>
+
+<div class="kid-age-note" id="kidAgeNote" hidden><p id="kidAgeText"></p></div>
+<div class="kid-toast" id="kidToast" role="status" aria-live="polite"></div>
 
 <div class="appbar" id="appbar">
   <button class="filters-btn" id="btnFilters" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="filterPanel">
@@ -1327,13 +1359,237 @@ a:hover{color:var(--link-hover);}
   <div class="site-wrap">
   <p class="care-only">Hospital, urgent care and dentist details were copied by hand from each provider's own website on the date shown on its card. Hours, insurance and new-patient status change often, and the local hospitals' pediatric ERs keep different hours from their main ERs — call before you go, and call 911 in an emergency. Insurance lists show what each provider's own website (or its health system's) says it accepts, on the date shown under each one. Whether you're covered depends on your specific plan, not just the insurance company, so check with the office and your insurer. Cost sections link each hospital's own price estimator and show only prices or discounts the provider itself publishes. Star ratings and review counts come from Google and are refreshed weekly; they're one family-to-family signal, not a measure of medical quality. "Pediatric ER" here means the hospital says it is state-approved or designated for children's emergencies; this page isn't a medical referral or a ranking.</p>
   <p class="places-only">Data pulled from Google Places; admission prices, suggested ages, and kids' menus researched and kept up by hand — the age tag is a rough guide based on what's there, not an official rating. Each kids' menu is copied from the restaurant's own site on the date shown, so menus and prices may have changed since.</p>
-  <p>Favorites and "Best age?" votes are saved in this browser only, so they won't show up for anyone opening the page elsewhere.<span class="places-only" id="soundNote"> "Music volume" ratings are anonymous, one per browser per place, and shared with other visitors; they're opinions, and a place can sound different at lunch and at Friday dinner.</span></p>
+  <p>Favorites, "Best age?" votes and the places you mark <a href="guide/my-kids.html">Been here</a> are saved in this browser only, so they won't show up for anyone opening the page elsewhere.<span class="places-only" id="soundNote"> "Music volume" ratings are anonymous, one per browser per place, and shared with other visitors; they're opinions, and a place can sound different at lunch and at Friday dinner.</span></p>
   <p>Hours, openings, and prices change — worth a quick check before you go.<span id="dataDate"></span></p>
   </div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script>
+/* Naper Kids: the children saved in this browser, shared by every page.
+
+   The map page (inlined by build.py) and the guide pages (linked as ../kids.js)
+   both read and write the same localStorage entry, nk-quests, through this
+   file, so a child added on My kids shows in the header, the guide and the
+   map. Nothing here is sent anywhere. Plain ES5 so it runs everywhere the
+   guide does.
+
+   nk-quests: {v:1, kids:[{id, name, birth, done:{key: date}, logs:{quest: [..]},
+   foods:[{n, d}], visits:{venueId: {d, c, n}}}], cur}
+   nk-read (guide.js): {read:{slug: date}, seen:[badge ids]} */
+(function(){
+  'use strict';
+  var KEY = 'nk-quests', READ_KEY = 'nk-read';
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function isoDate(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseIso(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getMonth() === +m[2] - 1 ? d : null;
+  }
+  function today(){ var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function uid(){ return 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function read(key){ try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function write(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+
+  // Accept only the shape this site writes, so an imported file can't add anything else.
+  function clean(raw){
+    var out = { v: 1, kids: [], cur: null };
+    if (!raw || !Array.isArray(raw.kids)) return out;
+    raw.kids.forEach(function(k){
+      if (!k || typeof k !== 'object') return;
+      var kid = { id: String(k.id || uid()).slice(0, 40), name: String(k.name || 'My child').slice(0, 40),
+        birth: parseIso(k.birth) ? k.birth : '', done: {}, logs: {}, foods: [], visits: {} };
+      if (k.done && typeof k.done === 'object') Object.keys(k.done).forEach(function(key){
+        if (/^[a-z0-9:_-]{1,80}$/i.test(key) && parseIso(k.done[key])) kid.done[key] = k.done[key];
+      });
+      if (k.logs && typeof k.logs === 'object') Object.keys(k.logs).forEach(function(q){
+        if (!/^[a-z0-9-]{1,40}$/.test(q) || !Array.isArray(k.logs[q])) return;
+        kid.logs[q] = k.logs[q].filter(function(e){ return e && parseIso(e.d); }).slice(0, 400).map(function(e){
+          var m = {};
+          if (e.m && typeof e.m === 'object') Object.keys(e.m).forEach(function(id){
+            var n = Number(e.m[id]); if (/^[a-z0-9-]{1,30}$/.test(id) && isFinite(n)) m[id] = n;
+          });
+          return { d: e.d, m: m, note: String(e.note || '').slice(0, 200) };
+        });
+      });
+      if (Array.isArray(k.foods)) kid.foods = k.foods.filter(function(f){ return f && f.n && parseIso(f.d); }).slice(0, 500)
+        .map(function(f){ return { n: String(f.n).slice(0, 40), d: f.d }; });
+      // Places visited on the map: venue id -> date, category and name (so My kids
+      // can show them without loading the map's data).
+      if (k.visits && typeof k.visits === 'object') Object.keys(k.visits).slice(0, 1000).forEach(function(id){
+        var v = k.visits[id];
+        if (!/^[a-z0-9-]{1,80}$/.test(id) || !v || !parseIso(v.d)) return;
+        kid.visits[id] = { d: v.d, c: String(v.c || '').slice(0, 60), n: String(v.n || '').slice(0, 120) };
+      });
+      out.kids.push(kid);
+    });
+    out.cur = raw.cur && out.kids.some(function(k){ return k.id === raw.cur; }) ? raw.cur : (out.kids[0] ? out.kids[0].id : null);
+    return out;
+  }
+
+  function load(){ return clean(read(KEY)); }
+  // source names the part of the page that saved, so it can skip redrawing itself.
+  function save(st, source){ var ok = write(KEY, st); paintNav(st); fire(source || ''); return ok; }
+  function current(st){
+    st = st || load();
+    for (var i = 0; i < st.kids.length; i++) if (st.kids[i].id === st.cur) return st.kids[i];
+    return null;
+  }
+  // Whole months old (negative before birth, null with no date).
+  function months(birth, on){
+    var b = parseIso(birth); if (!b) return null;
+    var d = on || today();
+    var m = (d.getFullYear() - b.getFullYear()) * 12 + (d.getMonth() - b.getMonth());
+    if (d.getDate() < b.getDate()) m--;
+    return m;
+  }
+  function ageText(m){
+    if (m === null) return '';
+    if (m < 0) return 'not born yet';
+    if (m < 1) return 'newborn';
+    if (m < 24) return m + (m === 1 ? ' month' : ' months') + ' old';
+    var y = Math.floor(m / 12), r = m % 12;
+    return y + ' years' + (y < 6 && r ? ', ' + r + (r === 1 ? ' month' : ' months') : '') + ' old';
+  }
+  // Achievements unlocked: ticks, foods tried, days logged and places visited.
+  function count(k){
+    if (!k) return 0;
+    var n = Object.keys(k.done).length + k.foods.length + Object.keys(k.visits || {}).length;
+    Object.keys(k.logs).forEach(function(q){ n += k.logs[q].length; });
+    return n;
+  }
+  function level(k){ return 1 + Math.floor(count(k) / 10); }
+
+  /* Explorer badges: one per kind of place on the map, lit by the first visit,
+     with a second and third star at 3 and 10 visits. */
+  var EXPLORE = [
+    { c: 'Parks & Playgrounds', label: 'Playground explorer' },
+    { c: 'Museums & Indoor Play', label: 'Museum explorer' },
+    { c: 'Libraries', label: 'Library explorer' },
+    { c: 'Nature & Zoos', label: 'Animal explorer' },
+    { c: 'Forest Preserves & Trails', label: 'Trail explorer' },
+    { c: 'Farms & Seasonal Fun', label: 'Farm explorer' },
+    { c: 'Splash Pads & Pools', label: 'Splash explorer' },
+    { c: 'Restaurants', label: 'Foodie explorer' },
+    { c: 'Skating', label: 'Skating explorer' },
+    { c: 'Active Play', label: 'Active play explorer' },
+    { c: 'Bowling & Arcades', label: 'Bowling explorer' },
+    { c: 'Mini Golf & Go-Karts', label: 'Mini golf explorer' }
+  ];
+  function explorer(k){
+    var by = {};
+    Object.keys((k && k.visits) || {}).forEach(function(id){ var c = k.visits[id].c; by[c] = (by[c] || 0) + 1; });
+    return EXPLORE.map(function(e){
+      var n = by[e.c] || 0;
+      return { c: e.c, label: e.label, n: n, stars: n >= 10 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0 };
+    });
+  }
+  function toggleVisit(venue){
+    var st = load(), k = current(st);
+    if (!k || !venue || !venue.id) return null;
+    var was = !!k.visits[venue.id];
+    if (was) delete k.visits[venue.id];
+    else k.visits[venue.id] = { d: isoDate(today()), c: String(venue.category || ''), n: String(venue.name || '') };
+    save(st, 'map');
+    return { kid: k, on: !was };
+  }
+  function toggleDone(key, source){
+    var st = load(), k = current(st);
+    if (!k) return null;
+    if (k.done[key]) delete k.done[key]; else k.done[key] = isoDate(today());
+    save(st, source);
+    return { kid: k, on: !!k.done[key] };
+  }
+  function setCurrent(id, source){ var st = load(); if (st.kids.some(function(k){ return k.id === id; })){ st.cur = id; save(st, source); } }
+
+  /* One backup file for everything this site keeps on the device: the
+     children (quests, achievements, logs, foods, places visited) and the
+     guide's reading progress. Older quests-only files still restore. */
+  function backup(){
+    var st = load();
+    return { app: 'naper-kids', saved: isoDate(today()), v: 2, kids: st.kids, cur: st.cur, read: read(READ_KEY) || null };
+  }
+  function cleanRead(r){
+    var out = { read: {}, seen: [] };
+    if (!r || typeof r !== 'object') return out;
+    if (r.read && typeof r.read === 'object') Object.keys(r.read).slice(0, 500).forEach(function(s){
+      if (/^[a-z0-9-]{1,80}$/.test(s) && parseIso(r.read[s])) out.read[s] = r.read[s];
+    });
+    if (Array.isArray(r.seen)) out.seen = r.seen.filter(function(x){ return /^[a-z0-9-]{1,40}$/.test(String(x)); }).slice(0, 100);
+    return out;
+  }
+  // Merges a backup into what's saved: children by id (the file's copy wins),
+  // read articles kept from both, the earlier date where both have one.
+  function restore(raw){
+    var inc = clean(raw), st = load(), res = { kids: inc.kids.length, read: 0 };
+    inc.kids.forEach(function(nk){
+      var i = st.kids.map(function(k){ return k.id; }).indexOf(nk.id);
+      if (i >= 0) st.kids[i] = nk; else st.kids.push(nk);
+    });
+    if (inc.kids.length){ st.cur = inc.cur || st.cur; write(KEY, st); paintNav(st); }
+    if (raw && raw.read){
+      var mine = cleanRead(read(READ_KEY)), theirs = cleanRead(raw.read);
+      Object.keys(theirs.read).forEach(function(s){
+        if (!mine.read[s] || theirs.read[s] < mine.read[s]) mine.read[s] = theirs.read[s];
+      });
+      theirs.seen.forEach(function(x){ if (mine.seen.indexOf(x) < 0) mine.seen.push(x); });
+      res.read = Object.keys(theirs.read).length;
+      write(READ_KEY, mine);
+    }
+    fire('restore');
+    return res;
+  }
+  function download(){
+    var blob = new Blob([JSON.stringify(backup(), null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'naper-kids-backup-' + isoDate(today()) + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* Listeners: pages redraw their kid bits when another part of the page (or
+     another tab) changes what's saved. */
+  var subs = [];
+  function on(fn){ subs.push(fn); }
+  function fire(source){ subs.forEach(function(fn){ try { fn(source); } catch (e) {} }); }
+  window.addEventListener('storage', function(e){
+    if (e.key === KEY || e.key === READ_KEY || e.key === null){ paintNav(); fire('other-tab'); }
+  });
+
+  /* The header's "My kids" item shows the current child's name and level. */
+  function paintNav(st){
+    var a = document.querySelector('.nav-kids'); if (!a) return;
+    st = st || load();
+    var k = current(st), chip = a.querySelector('.nav-kid'), label = a.querySelector('.nav-kids-label');
+    if (!chip || !label) return;
+    if (!k){ chip.hidden = true; label.hidden = false; a.removeAttribute('title'); return; }
+    var lv = level(k);
+    chip.innerHTML = '<span class="nav-kid-dot" aria-hidden="true">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' +
+      '<span class="nav-kid-name">' + esc(k.name) + '</span><span class="nav-kid-lv">Lv ' + lv + '</span>';
+    chip.hidden = false; label.hidden = true;
+    a.title = 'My kids: ' + k.name + ', level ' + lv;
+    a.setAttribute('aria-label', 'My kids: ' + k.name + ', level ' + lv);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ paintNav(); });
+  else paintNav();
+
+  window.NaperKids = {
+    KEY: KEY, READ_KEY: READ_KEY, load: load, save: save, clean: clean, current: current, setCurrent: setCurrent,
+    months: months, ageText: ageText, count: count, level: level, explorer: explorer,
+    toggleVisit: toggleVisit, toggleDone: toggleDone, backup: backup, restore: restore, download: download,
+    on: on, paintNav: paintNav, isoDate: isoDate, parseIso: parseIso, today: today, uid: uid, esc: esc
+  };
+})();
+
+</script>
 <script>
 const VENUES_FALLBACK = {
   "generated_at": "2026-12-08",
@@ -6952,6 +7208,107 @@ function fillEmpty(el){
 // One place's card. The phone list is made of these; on desktop the same card is
 // the content of the map popup (`inPopup`), where there's no card-level click to
 // handle (it's already open) and a disclosure that grows must keep the popup in view.
+/* ---- My kids on the map (kids.js, saved only in this browser) ----
+   Places get "Been here with <child>", which counts toward the child's level
+   and explorer badges on My kids; kids' dentists link to the first-dentist-
+   visit achievement. The age filter starts at the child's age. */
+const NK = window.NaperKids || null;
+const KIDS_PAGE = 'guide/my-kids.html';
+const DENTIST_KEY = 't:b-dentist';
+function kidNow(){ return NK ? NK.current() : null; }
+function kidDot(k){ return `<span class="kid-dot" aria-hidden="true">${esc(k.name.charAt(0).toUpperCase())}</span>`; }
+function shortDay(iso){
+  const d = NK && NK.parseIso(iso);
+  return d ? d.toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
+}
+function kidRowHtml(v){
+  const k = kidNow();
+  if(!k) return '';
+  if(isCare(v)){
+    if(v.category !== 'Pediatric Dentists') return '';
+    const d = k.done[DENTIST_KEY];
+    return `<div class="kid-row"><button type="button" class="kid-btn" data-kid-dentist="1" aria-pressed="${!!d}">${kidDot(k)}${d
+      ? `${esc(k.name)}&rsquo;s first dentist visit &#10003; ${esc(shortDay(d))}`
+      : `Mark ${esc(k.name)}&rsquo;s first dentist visit`}</button>
+      <span>AAP and dentists advise a first visit by age 1. <a href="${KIDS_PAGE}?stage=baby">See it on My kids</a></span></div>`;
+  }
+  const been = k.visits && k.visits[v.id];
+  return `<div class="kid-row"><button type="button" class="kid-btn" data-kid-been="${esc(v.id)}" aria-pressed="${!!been}">${kidDot(k)}${been
+    ? `Been here with ${esc(k.name)} &#10003; ${esc(shortDay(been.d))}`
+    : `Been here with ${esc(k.name)}`}</button></div>`;
+}
+function kidToast(msg){
+  const t = document.getElementById('kidToast');
+  t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function onKidButton(v){
+  if(!NK) return;
+  if(isCare(v)){
+    const r = NK.toggleDone(DENTIST_KEY, 'map');
+    if(r && r.on) kidToast(`Achievement unlocked: ${r.kid.name}'s first dentist visit!`);
+  } else {
+    const before = NK.current();
+    const lvBefore = NK.level(before);
+    const r = NK.toggleVisit(v);
+    if(r && r.on){
+      const badge = NK.explorer(r.kid).find(e => e.c === v.category);
+      const lv = NK.level(r.kid);
+      kidToast(lv > lvBefore ? `${r.kid.name} reached level ${lv}!`
+        : badge && badge.n === 1 ? `New badge for ${r.kid.name}: ${badge.label}!`
+        : badge && (badge.n === 3 || badge.n === 10) ? `${badge.label}: another star for ${r.kid.name}!`
+        : `Added to ${r.kid.name}'s places.`);
+    }
+  }
+  redrawKidRows();
+}
+// Swap just the kid rows, so open popups, menus and the scroll position stay put.
+function redrawKidRows(){
+  document.querySelectorAll('.card[data-id]').forEach(card => {
+    const v = allVenues.find(x => x.id === card.dataset.id) || careData.find(x => x.id === card.dataset.id) || placesData.find(x => x.id === card.dataset.id);
+    const old = card.querySelector('.kid-row');
+    if(!v) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = kidRowHtml(v);
+    const row = tmp.firstElementChild;
+    if(old && row) old.replaceWith(row);
+    else if(old) old.remove();
+    else if(row){ const acts = card.querySelector('.card-actions'); if(acts) acts.after(row); }
+    const btn = card.querySelector('.kid-btn');
+    if(btn) btn.onclick = (e) => { e.stopPropagation(); onKidButton(v); };
+    const a = card.querySelector('.kid-row a');
+    if(a) a.addEventListener('click', e => e.stopPropagation());
+  });
+}
+// Age bands on this page are in years; a baby counts as a toddler here.
+function kidBand(k){
+  const m = k ? NK.months(k.birth) : null;
+  if(m === null || m < 0) return '';
+  const y = Math.floor(m / 12);
+  const b = AGE_BANDS.find(b => y <= b.max && y >= b.min) || (y < 1 ? AGE_BANDS[0] : null);
+  return b ? b.id : '';
+}
+function kidAgeWanted(){ try { return localStorage.getItem('nk-map-kidage') !== 'off'; } catch(e){ return true; } }
+function setKidAgeWanted(on){ try { localStorage.setItem('nk-map-kidage', on ? 'on' : 'off'); } catch(e){ /* this visit only */ } }
+function applyKidAge(){
+  const k = kidNow(), band = kidBand(k);
+  if(band && kidAgeWanted()) activeAgeBands.add(band);
+}
+function drawKidAgeNote(){
+  const box = document.getElementById('kidAgeNote'), p = document.getElementById('kidAgeText');
+  const k = kidNow(), band = kidBand(k);
+  if(!k || !band || inCare()){ box.hidden = true; return; }
+  const b = AGE_BANDS.find(x => x.id === band);
+  const on = activeAgeBands.has(band);
+  p.innerHTML = on
+    ? `Showing places for ${esc(k.name)}&rsquo;s age (${esc(b.label)}). <button type="button" id="kidAgeOff">Show all ages</button>`
+    : `<button type="button" id="kidAgeOn">Show places for ${esc(k.name)}&rsquo;s age</button>`;
+  box.hidden = false;
+  const off = document.getElementById('kidAgeOff'), onBtn = document.getElementById('kidAgeOn');
+  if(off) off.onclick = () => { activeAgeBands.delete(band); setKidAgeWanted(false); applyFilters(); };
+  if(onBtn) onBtn.onclick = () => { activeAgeBands.add(band); setKidAgeWanted(true); applyFilters(); };
+}
+
 function buildCard(v, inPopup){
   const q = document.getElementById('search').value.trim().toLowerCase();
   const card = document.createElement('div');
@@ -6996,6 +7353,7 @@ function buildCard(v, inPopup){
       ${v.website ? `<a class="act" href="${esc(v.website)}" target="_blank" rel="noopener">Website</a>` : ''}
       ${inPopup ? '' : '<button class="act act-map" type="button">On map</button>'}
     </div>
+    ${kidRowHtml(v)}
     ${menuHtml(v, forceMenu)}
     ${isCare(v) ? '' : voteRowHtml(v)}
     ${isCare(v) ? '' : soundRowHtml(v)}
@@ -7021,6 +7379,10 @@ function buildCard(v, inPopup){
     e.stopPropagation();
     toggleFav(v.id);
   };
+  const kidBtn = card.querySelector('.kid-btn');
+  if(kidBtn) kidBtn.onclick = (e) => { e.stopPropagation(); onKidButton(v); };
+  const kidLink = card.querySelector('.kid-row a');
+  if(kidLink) kidLink.addEventListener('click', e => e.stopPropagation());
   // Links and the vote/menu disclosures are their own targets: they must not
   // also trigger the card's click (which used to flip the phone to the map view).
   card.querySelectorAll('.card-actions a, .card-rating a, .vote-wrap, .menu-wrap, .ins-wrap').forEach(el => {
@@ -7413,6 +7775,7 @@ function setMode(next, quiet){
   document.title = t.doc;
   if(changed){
     resetFilterState();
+    if(mode !== 'care') applyKidAge();
     document.getElementById('search').value = '';
     selectedId = null;
     closeFilters();
@@ -7432,6 +7795,16 @@ function setMode(next, quiet){
 
 // Old links still land in the right place: #care (the former "Kids' care" page)
 // opens just the care list, #places just the fun places; no hash shows both.
+// My kids links a visited place as #place=<id>.
+function openPlaceFromHash(){
+  const m = /^#place=([a-z0-9-]+)$/.exec(location.hash);
+  if(!m) return;
+  const id = m[1];
+  if(!placesData.some(v => v.id === id)) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if(!filteredVenues().venues.some(v => v.id === id)){ resetFilterState(); applyFilters(); }
+  selectVenue(id, true);
+}
 function modeFromHash(){ return location.hash === '#care' ? 'care' : location.hash === '#places' ? 'places' : 'all'; }
 
 function showDataDate(){
@@ -7476,6 +7849,7 @@ function refresh(){
   updateChipStates();
   updateAgeChipStates();
   updateTagChipStates();
+  drawKidAgeNote();
   document.getElementById('favChip').classList.toggle('active', favOnly);
   document.getElementById('indoorChip').classList.toggle('active', indoorOnly);
   document.getElementById('quietChip').classList.toggle('active', quietOnly);
@@ -7607,12 +7981,16 @@ document.getElementById('seasonChip').addEventListener('click', () => { showOutO
   initMap();
   renderAreaChips();
   renderAgeChips();
+  applyKidAge();
   mode = modeFromHash();
   setMode(mode, true);   // renders the chips and the first list
   refresh();
   showView('list');   // sets the switch label; on phones also hides the map until asked for
   checkRain();
   loadSoundStats();
+  openPlaceFromHash();
+  // Another page or tab (My kids) changed the children: redraw the kid bits.
+  if(NK) NK.on(source => { if(source !== 'map'){ redrawKidRows(); drawKidAgeNote(); } });
 })();
 </script>
 </body>

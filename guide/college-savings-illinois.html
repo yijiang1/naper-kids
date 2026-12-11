@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../site.css?v=4e0d5ec5">
-<link rel="stylesheet" href="guide.css?v=848fd101">
+<link rel="stylesheet" href="../site.css?v=eaa05856">
+<link rel="stylesheet" href="guide.css?v=5448ee32">
 </head>
 <body class="g-article-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -20,6 +20,7 @@
     <nav class="site-nav" id="siteNav" aria-label="Site">
       <a class="nav-item" href="../index.html">Map</a>
       <a class="nav-item" href="../guide/index.html" aria-current="page">Parenting guide</a>
+      <a class="nav-item nav-kids" href="../guide/my-kids.html"><span class="nav-kids-label">My kids</span><span class="nav-kid" hidden></span></a>
     </nav>
     <form class="site-search g-search" action="index.html" role="search"><input type="search" name="q" class="search-input" placeholder="Search the guide" aria-label="Search the parenting guide" autocomplete="off"></form>
   </div>
@@ -38,6 +39,7 @@
 </div>
 <p class="a-dates">Last reviewed <time datetime="2026-12-04">December 4, 2026</time> &middot; 2 min read &middot; 3 sources<span class="a-read" id="aRead" hidden></span></p>
 </header>
+<aside class="kid-box" id="kidBox" aria-label="Your child's quests" hidden></aside>
 <div class="a-body">
 <div class="takeaways">
 <h2 id="the-short-version">The short version</h2>
@@ -128,9 +130,9 @@
 </ol></section>
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep reading</h2><ul class="card-grid small">
 <li class="card" data-age="all" style="--stage:#B26B12" data-slug="screens-and-social-media" data-topics="behavior learning family"><a href="screens-and-social-media.html"><span class="card-kicker">Baby – Teen</span><span class="card-title">Screens and social media, from toddlers to teens</span><span class="card-sum">How much screen time pediatricians and the 2026 federal advisory suggest at each age, the AAP&#x27;s 5 Cs, what the research says about teens and social media, and Illinois&#x27;s new school phone law.</span><span class="card-foot">Behavior &amp; feelings &middot; Learning &amp; school &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
-<li class="card" data-age="all" style="--stage:#2F7E98" data-slug="growing-up-quests" data-topics="development family"><a href="growing-up-quests.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Growing-up quests: milestones and big steps as achievements</span><span class="card-sum">A game for each of your children: CDC milestones, checkups and Illinois school steps become achievements you check off, and transitions like the pacifier, the bottle, sleep and potty training become day-by-day quests. Saved only on your device.</span><span class="card-foot">Growth &amp; development &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
 <li class="card" data-age="all" style="--stage:#2F7E98" data-slug="health-insurance-for-kids-illinois" data-topics="family health"><a href="health-insurance-for-kids-illinois.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Health insurance for kids in Illinois: All Kids, Get Covered Illinois and job plans</span><span class="card-sum">The three usual ways to cover children in Naperville, what each costs, what changes as kids get older, and a tool that compares them for your children&#x27;s ages.</span><span class="card-foot">Family &amp; practical &middot; Health &amp; medical<span class="badge-tool">Interactive</span></span></a></li>
 <li class="card" data-age="all" style="--stage:#2F7E98" data-slug="toys-and-activities" data-topics="development safety family"><a href="toys-and-activities.html"><span class="card-kicker">Newborn – Teen</span><span class="card-title">Toys and activities by age</span><span class="card-sum">Which toys fit each age from newborn to teen, things to do together, what pediatricians say makes a good toy, and the toy safety rules that matter most, from choking sizes to button batteries.</span><span class="card-foot">Growth &amp; development &middot; Safety &middot; Family &amp; practical<span class="badge-tool">Interactive</span></span></a></li>
+<li class="card" data-age="all" style="--stage:#3F6B4F" data-slug="special-education-illinois" data-topics="learning development family"><a href="special-education-illinois.html"><span class="card-kicker">Preschool – Teen</span><span class="card-title">Special education in Illinois: IEPs, 504 plans and how to ask for help</span><span class="card-sum">How to request a free school evaluation, the deadlines Illinois schools must meet, what an IEP and a 504 plan are, your rights as a parent, and who to call in Naperville 203 and Indian Prairie 204.</span><span class="card-foot">Learning &amp; school &middot; Growth &amp; development &middot; Family &amp; practical</span></a></li>
 </ul></section>
 </article>
 <aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>
@@ -147,7 +149,8 @@
   </div>
 </footer>
 <script src="search-index.js"></script>
-<script src="guide.js?v=9bd1f884"></script>
-<script src="tools.js?v=73a96514"></script>
+<script src="../kids.js?v=48bc6ee6"></script>
+<script src="guide.js?v=54d70c1b"></script>
+<script src="tools.js?v=48f854fc"></script>
 </body>
 </html>

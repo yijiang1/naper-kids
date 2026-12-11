@@ -714,3 +714,80 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 [data-age="teen"].pf-card::before{display:none;}
 [data-age="teen"].pf-card h3{font-size:20px;}
 @media (max-width:820px){.pf-cols{grid-template-columns:1fr;}}
+
+/* ---- Quests across the site (tools.js): the child on the hub, the quest box
+   on articles, "Quests for this age" chips, and the My kids page. ---- */
+.group-quests[hidden]{display:none !important;}
+.quest-chips .qc-n{margin-left:4px;font-size:12px;font-weight:600;color:var(--ink-soft);background:var(--bg);border-radius:var(--r-pill);padding:1px 7px;}
+
+.rd-kid{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--ink);text-decoration:none;}
+a.rd-kid:hover{border-color:var(--line-strong);box-shadow:var(--shadow-1);color:var(--ink);}
+.rd-kid-lv{flex:none;width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 4px #DCE8DA;}
+.rd-kid-lv span{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;}
+.rd-kid-lv strong{font-family:var(--font-display);font-size:22px;}
+.rd-kid-who{flex:1;min-width:0;display:flex;flex-direction:column;}
+.rd-kid-who strong{font-family:var(--font-display);font-size:19px;font-weight:600;}
+.rd-kid-who > span:not(.ms-progress):not(.rd-kid-more){color:var(--ink-soft);font-size:14.5px;}
+.rd-kid-who .ms-progress{max-width:260px;height:8px;}
+.rd-kid-more{font-size:13px;color:var(--ink-soft);font-weight:600;}
+.rd-kid-go{flex:none;font-weight:600;font-size:14.5px;color:var(--link);}
+.rd-kid-empty{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#FFF8E8;border-color:#F0DDB0;}
+.rd-kid-empty p{margin:0;flex:1 1 320px;font-size:15px;}
+.rd-kid-empty .qs-btn{text-decoration:none;}
+@media (max-width: 640px){
+  .rd-kid{flex-wrap:wrap;gap:10px 12px;}
+  .rd-kid-go{flex-basis:100%;}
+}
+
+.kid-box{margin:16px 0 4px;}
+.kid-box[hidden]{display:none;}
+.kb{border:1px solid #F0DDB0;border-radius:var(--r-md);background:#FFFBF1;}
+.kb > summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;flex-wrap:wrap;}
+.kb > summary::-webkit-details-marker{display:none;}
+.kb > summary::after{content:"Show";margin-left:auto;font-size:14px;font-weight:600;color:var(--link);}
+.kb[open] > summary::after{content:"Hide";}
+.kb-dot{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#3b2a06;display:grid;place-items:center;font:600 17px/1 var(--font-display);}
+.kb-sum{display:flex;flex-direction:column;min-width:0;flex:1 1 200px;}
+.kb-h{font-weight:600;font-size:15.5px;}
+.kb-sub{color:var(--ink-soft);font-size:14px;}
+.kb-bar{flex:0 0 120px;margin:0;height:8px;order:3;}
+.kb-body{padding:0 16px 14px;}
+.kb-body .qs-small{margin:4px 0 10px;}
+.kb-qh{font-size:15.5px;margin:10px 0 8px;}
+.kb-qh span{font-weight:400;color:var(--ink-soft);font-size:14px;}
+.kb-foot{font-size:13.5px;color:var(--ink-soft);margin:8px 0 0;}
+.kb-kids{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px;}
+.kb-kid{font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);cursor:pointer;}
+.kb-kid[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+@media (max-width: 640px){
+  .kb-bar{flex-basis:100%;}
+}
+
+.g-kids-page .page-lede a{font-weight:600;}
+.kids-today:not([hidden]){display:block;margin-top:18px;}
+.kids-today{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);padding:16px 18px;box-shadow:var(--shadow-1);}
+.kt-h{font-size:22px;margin:0 0 8px;}
+.kt-none{margin:0;color:var(--ink-soft);}
+.kt-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 20px;}
+.kt-col .sub-h{margin:4px 0 8px;}
+.kt-col .qs-list{grid-template-columns:1fr;}
+.kt-quests{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+.kt-quests a{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink);text-decoration:none;}
+.kt-quests a:hover{border-color:var(--line-strong);}
+.kt-quests a > span:not(.ms-progress){font-size:14px;color:var(--ink-soft);}
+.kt-quests .ms-progress{height:8px;margin:4px 0 0;}
+.kids-game .tool{margin-top:18px;}
+.kids-explore:not([hidden]){display:block;margin:6px 0 18px;}
+.kids-explore h2{font-size:24px;margin:0 0 4px;}
+.kx-lead{margin:0 0 12px;color:var(--ink-soft);font-size:15px;}
+.kx-badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+.kx-badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);text-align:center;}
+.kx-badge:not(.done){opacity:.62;}
+.kx-badge.done{background:#FFFBF1;border-color:#F0DDB0;}
+.kx-name{font-weight:600;font-size:14px;line-height:1.25;}
+.kx-list{margin-top:12px;}
+.kx-list summary{cursor:pointer;font-weight:600;}
+.kx-list ul{margin:8px 0 0;padding-left:20px;}
+.kx-list li span{color:var(--ink-soft);font-size:14px;}
+.kids-reading{margin-top:10px;}
+.kids-privacy p{margin:18px 0 28px;color:var(--ink-soft);font-size:14.5px;max-width:860px;}

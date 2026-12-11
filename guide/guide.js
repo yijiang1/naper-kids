@@ -81,12 +81,25 @@ function initHub(){
   }
   readHash();
   input.value = state.q;
+  // With a child saved on My kids and nothing picked in the address, open on
+  // that child's age. Picking "All ages" afterwards is remembered as #all.
+  var kidStage = '', NK = window.NaperKids, kid = NK && NK.current();
+  if (kid){
+    var km = NK.months(kid.birth);
+    if (km !== null) kidStage = km < 0 ? 'pregnancy' : km < 3 ? 'newborn' : km < 12 ? 'baby' : km < 36 ? 'toddler' : km < 72 ? 'preschool' : km < 156 ? 'school' : km < 228 ? 'teen' : '';
+  }
+  if (kidStage && !location.hash && !state.q){
+    state.stage = kidStage;
+    var kd = $('#kidDate'), ko = $('#kidDateOut'), kb = $('.stage-btn[data-stage="' + kidStage + '"]');
+    if (kd && kid.birth) kd.value = kid.birth;
+    if (ko && kb) ko.textContent = 'Showing ' + kid.name + '\u2019s age: ' + kb.dataset.label + '.';
+  }
 
   function writeHash(){
     var hp = new URLSearchParams();
     if (state.stage) hp.set('stage', state.stage);
     if (state.topic) hp.set('topic', state.topic);
-    var hs = hp.toString();
+    var hs = hp.toString() || (kidStage ? 'all' : '');
     var url = location.pathname + (state.q ? '?q=' + encodeURIComponent(state.q) : '') + (hs ? '#' + hs : '');
     history.replaceState(null, '', url);
   }
@@ -340,7 +353,7 @@ function initReadTracker(){
       'Finish an article and tap Mark as read at the end. Your progress and achievements show up here.';
     var h2 = '<div class="rd-head"><svg class="rd-ring" viewBox="0 0 60 60" aria-hidden="true">' + ring(pct, 25) +
       '<text x="30" y="34.5" text-anchor="middle" class="rd-pct">' + Math.round(pct * 100) + '%</text></svg>' +
-      '<div class="rd-who"><h2 id="reading-h" class="display">Your reading</h2><p class="rd-lead">' + esc(lead) + '</p>' +
+      '<div class="rd-who"><h2 id="reading-h" class="display">' + esc(box.dataset.title || 'Your reading') + '</h2><p class="rd-lead">' + esc(lead) + '</p>' +
       (n ? '<p class="rd-next">' + got + ' of ' + achs.length + ' achievements' +
         (next ? '. Next: <strong>' + esc(next.name) + '</strong>, ' + esc(next.desc.charAt(0).toLowerCase() + next.desc.slice(1)) + ' (' + next.have + '/' + next.need + ').' : '. You\'ve earned them all!') + '</p>' : '') +
       '</div></div>';
@@ -356,6 +369,7 @@ function initReadTracker(){
     }).join('') + '</ul>';
     h2 += '<p class="rd-foot">Saved only in this browser on this device; nothing is sent to us and there are no accounts.' +
       (n ? ' <button type="button" class="link-btn qs-danger" id="rdClear">' + (confirming ? 'Tap again to clear your reading progress' : 'Start over') + '</button>' : '') + '</p>';
+    if (box.dataset.kid) h2 = kidRow() + h2;
     box.innerHTML = h2;
     box.hidden = false;
     var clr = $('#rdClear', box);
@@ -366,7 +380,21 @@ function initReadTracker(){
       draw(); markReadCards();
     });
   }
+  // On the hub the panel also shows the child saved on My kids, if any.
+  function kidRow(){
+    var NK = window.NaperKids, st = NK ? NK.load() : null, k = NK && NK.current(st);
+    if (!NK) return '';
+    if (!k) return '<div class="rd-kid rd-kid-empty"><p><strong>Make it a game for your child.</strong> Add them on My kids and the guide opens on their age, ' +
+      'with their quests, milestones and to-dos to tick off. Saved only on this device.</p><a class="qs-btn" href="my-kids.html">Add your child</a></div>';
+    var m = NK.months(k.birth), n = NK.count(k), lv = NK.level(k);
+    var others = st.kids.length > 1 ? ' <span class="rd-kid-more">+' + (st.kids.length - 1) + ' more</span>' : '';
+    return '<a class="rd-kid" href="my-kids.html"><span class="rd-kid-lv" aria-hidden="true"><span>Level</span><strong>' + lv + '</strong></span>' +
+      '<span class="rd-kid-who"><strong>' + esc(k.name) + '</strong>' + others + '<span>' + esc(NK.ageText(m)) + ' &middot; ' + n + (n === 1 ? ' achievement' : ' achievements') + '</span>' +
+      '<span class="ms-progress"><span style="width:' + ((n % 10) * 10) + '%"></span></span></span>' +
+      '<span class="rd-kid-go">Open My kids <span aria-hidden="true">&rarr;</span></span></a>';
+  }
   draw();
+  if (window.NaperKids) window.NaperKids.on(draw);
   // Another tab (an article) may mark something read; keep the hub in step.
   window.addEventListener('storage', function(e){ if (e.key === READ_KEY){ draw(); markReadCards(); } });
 }
