@@ -1135,90 +1135,245 @@ function msHelpHtml(id, dom, i){
   return tip ? '<details class="ms-help"><summary>How to help</summary>' + msAnim(id, dom, i) + '<p>' + esc(tip) + '</p></details>' : '';
 }
 /* Small looping drawings for the How to help tips (2-month tips so far).
-   Plain SVG with CSS animation (guide.css, .ms-anim); they only draw while
-   their How to help is open, and stand still for reduced motion. */
-var MA_C = { skinA: '#E8B48F', skinB: '#B97A52', baby: '#F6D2B4', hair: '#3B2A20', shirt: '#3F6B4F', shirtB: '#2F7E98',
-  onesie: '#BFD7E6', blanket: '#F2D8A0', mat: '#D5E6D8', ink: '#2A2420', mouth: '#8A3B2E', pink: '#B4467A', gold: '#E2A60B' };
-function maO(x, y){ return ' style="transform-origin:' + x + 'px ' + y + 'px"'; }
-function maFace(x, y, r, o){
+   Plain SVG drawn by the helpers below and moved by CSS (guide.css, .ms-anim):
+   .mv/.lp/.sh move between --f and --t, .fa/.fb swap two states, .fl floats,
+   .t1/.t2 take turns. They only draw while their How to help is open, and
+   stand still for reduced motion (.rm-hide/.rm-show pick the still frame). */
+var MA = { wall: '#F6F0E6', floor: '#EADFCB', line: '#DDD0B8', ink: '#2B2320', lip: '#9A4A3C', blush: '#F2A39A',
+  baby: '#F8D9C2', babyS: '#EDBFA0', babyH: '#9B7658', adA: '#E7B48F', adAS: '#D29B74', adB: '#A8724D', adBS: '#8E5D3C',
+  hairA: '#3A2A20', hairB: '#1E1916', green: '#46765A', greenS: '#3A634B', teal: '#2F7E98', tealS: '#276B81',
+  jeans: '#46546A', onesie: '#CFE3EF', onesieS: '#B3CFE0', yellow: '#F3DC9E', yellowS: '#E2C57F', mat: '#D9E8DC', matS: '#C3D9C8',
+  pink: '#B4467A', gold: '#E2A60B', goldS: '#C38B08', red: '#D95D4A', white: '#fff' };
+function maVars(o){ var s = ''; for (var k in o) s += (k.charAt(0) === '-' ? k : 'transform-origin') + ':' + o[k] + ';'; return ' style="' + s + '"'; }
+function maG(cls, vars, inner){ return '<g class="' + cls + '"' + (vars ? maVars(vars) : '') + '>' + inner + '</g>'; }
+function maAt(x, y, s, inner){ return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + inner + '</g>'; }
+function maRoom(o){
   o = o || {};
-  var c = MA_C, s = '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (o.skin || c.baby) + '"/>';
-  if (o.baby) s += '<path d="M' + x + ' ' + (y - r) + 'q' + (r * .3) + ' ' + (-r * .35) + ' ' + (r * .35) + ' ' + (r * .1) + '" fill="none" stroke="' + c.hair + '" stroke-width="' + (r * .1) + '" stroke-linecap="round"/>' +
-    '<circle cx="' + (x - r * .55) + '" cy="' + (y + r * .3) + '" r="' + (r * .16) + '" fill="#F08A8A" opacity=".35"/><circle cx="' + (x + r * .55) + '" cy="' + (y + r * .3) + '" r="' + (r * .16) + '" fill="#F08A8A" opacity=".35"/>';
-  else s += '<path d="M' + (x - r) + ' ' + (y - r * .05) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + (y - r * .05) + 'Q' + (x + r * .5) + ' ' + (y - r * .6) + ' ' + x + ' ' + (y - r * .5) + 'Q' + (x - r * .55) + ' ' + (y - r * .55) + ' ' + (x - r) + ' ' + (y - r * .05) + 'Z" fill="' + (o.hair || c.hair) + '"/>';
-  s += '<g' + (o.eyes ? ' class="' + o.eyes + '"' : '') + (o.eyeStyle ? ' style="' + o.eyeStyle + '"' : '') + ' fill="' + c.ink + '"><circle cx="' + (x - r * .35) + '" cy="' + (y + r * .02) + '" r="' + (r * .1) + '"/><circle cx="' + (x + r * .35) + '" cy="' + (y + r * .02) + '" r="' + (r * .1) + '"/></g>';
-  var my = y + r * .42;
-  s += o.coo ? '<ellipse' + (o.mouth ? ' class="' + o.mouth + '"' + maO(x, my) : '') + ' cx="' + x + '" cy="' + my + '" rx="' + (r * .13) + '" ry="' + (r * .16) + '" fill="' + c.mouth + '"/>' :
-    '<path' + (o.mouth ? ' class="' + o.mouth + '"' + maO(x, my) : '') + ' d="M' + (x - r * .3) + ' ' + (my - r * .08) + 'Q' + x + ' ' + (my + r * .22) + ' ' + (x + r * .3) + ' ' + (my - r * .08) + '" fill="none" stroke="' + c.mouth + '" stroke-width="' + (r * .1) + '" stroke-linecap="round"/>';
+  var y = o.floor || 116, s = '<rect width="240" height="150" rx="12" fill="' + MA.wall + '"/>';
+  if (o.win != null) s += '<g transform="translate(' + o.win + ' 16)"><rect x="-4" y="-3" width="60" height="5" rx="2" fill="#C9B79C"/><rect width="52" height="44" rx="2" fill="#DDEBF3" stroke="#fff" stroke-width="3"/>' +
+    '<path d="M26 0V44M0 22H52" stroke="#fff" stroke-width="2"/><path d="M-3 2Q4 22 -1 50H9Q12 24 8 2Z" fill="#E9C9B4"/><path d="M55 2Q48 22 53 50H43Q40 24 44 2Z" fill="#E9C9B4"/></g>';
+  if (o.plant != null) s += '<g transform="translate(' + o.plant + ' ' + (y - 30) + ')"><path d="M8 18C-2 10 0 2 6 6C4 -4 12 -2 11 6C16 -2 22 2 16 10C22 8 22 16 13 18Z" fill="#6E9C78"/><path d="M2 18H22L19 32H5Z" fill="#C98F6B"/></g>';
+  s += '<path d="M0 ' + y + 'H240V138Q240 150 228 150H12Q0 150 0 138Z" fill="' + MA.floor + '"/><path d="M0 ' + y + 'H240" stroke="' + MA.line + '" stroke-width="1.5"/>';
   return s;
 }
-function maBubble(x, y, text, cls, tail){
-  var w = text.length * 6.4 + 14;
-  return '<g class="' + cls + '"' + maO(x + tail * w * .4, y + 9) + '><rect x="' + (x - w / 2) + '" y="' + (y - 9) + '" width="' + w + '" height="18" rx="9" fill="#fff" stroke="#CFC8B8"/>' +
-    '<path d="M' + (x + tail * w * .25) + ' ' + (y + 8.5) + 'l' + (tail * 6) + ' 7 l' + (-tail * 1) + ' -7.5z" fill="#fff" stroke="#CFC8B8" stroke-linejoin="round"/>' +
-    '<rect x="' + (x + tail * w * .25 - 4) + '" y="' + (y + 6) + '" width="12" height="3" fill="#fff"/>' +
-    '<text x="' + x + '" y="' + (y + 3.6) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + MA_C.shirt + '" font-family="system-ui,sans-serif">' + text + '</text></g>';
+// A baby's head, facing you, in a 40 x 40 box (centre 20, 21).
+function maBabyHead(o){
+  o = o || {};
+  var ink = MA.ink, s = '<ellipse cx="5.6" cy="22" rx="3.2" ry="4.2" fill="' + MA.babyS + '"/><ellipse cx="34.4" cy="22" rx="3.2" ry="4.2" fill="' + MA.babyS + '"/>' +
+    '<circle cx="20" cy="21" r="15" fill="' + MA.baby + '"/><path d="M8 26Q20 40 32 26Q27 34 20 34.5Q13 34 8 26Z" fill="' + MA.babyS + '" opacity=".55"/>' +
+    '<path d="M13 8.5q2.5-4.5 6-1.5M18.5 7q3-5.5 6.5-.5M24 8q2.5-3 4.5.5" fill="none" stroke="' + MA.babyH + '" stroke-width="1" stroke-linecap="round"/>' +
+    '<circle cx="10.5" cy="26.5" r="2.8" fill="' + MA.blush + '" opacity=".45"/><circle cx="29.5" cy="26.5" r="2.8" fill="' + MA.blush + '" opacity=".45"/>' +
+    '<path d="M18.8 25.2q1.2 1.1 2.4 0" fill="none" stroke="' + MA.babyS + '" stroke-width=".9" stroke-linecap="round"/>';
+  if (o.eyes !== 'cry') s += '<path d="M11.5 16.4q3-1.7 6 0M22.5 16.4q3-1.7 6 0" fill="none" stroke="#D2A584" stroke-width=".7" stroke-linecap="round"/>';
+  s += maBabyEyes(o.eyes || 'open', o.look, o.eyeCls) + maBabyMouth(o.mouth || 'smile', o.mouthCls);
+  if (o.eyes === 'cry') s += '<path d="M10.5 25q-1 2.4.4 3.2q1.4-.8.4-3.2" fill="#9ED0EA"/>';
+  return s;
 }
-function maNote(x, y, cls, delay){ return '<text class="' + cls + '" x="' + x + '" y="' + y + '" font-size="13" fill="' + MA_C.pink + '"' + (delay ? ' style="animation-delay:' + delay + 's"' : '') + '>&#9834;</text>'; }
-function maMat(){ return '<rect x="8" y="80" width="144" height="8" rx="4" fill="' + MA_C.mat + '"/>'; }
+function maBabyEyes(kind, look, cls){
+  var ink = MA.ink, s, l = look || [0, 0];
+  if (kind === 'open') s = [14.5, 25.5].map(function(x){ return '<ellipse cx="' + x + '" cy="21" rx="2.8" ry="3.1" fill="#fff"/><circle cx="' + (x + l[0]) + '" cy="' + (21.3 + l[1]) + '" r="2.1" fill="' + ink + '"/><circle cx="' + (x + l[0] + .8) + '" cy="' + (20.4 + l[1]) + '" r=".75" fill="#fff"/>'; }).join('');
+  else if (kind === 'happy') s = '<path d="M12 22q2.5-3 5 0M23 22q2.5-3 5 0" fill="none" stroke="' + ink + '" stroke-width="1.1" stroke-linecap="round"/>';
+  else if (kind === 'shut') s = '<path d="M12 21.5q2.5 2 5 0M23 21.5q2.5 2 5 0" fill="none" stroke="' + ink + '" stroke-width="1" stroke-linecap="round"/>';
+  else s = '<path d="M12.5 19.3l4 1.9-4 1.9M27.5 19.3l-4 1.9 4 1.9" fill="none" stroke="' + ink + '" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>';
+  return cls ? '<g class="' + cls + '">' + s + '</g>' : s;
+}
+function maBabyMouth(kind, cls){
+  var s, c = cls ? ' class="' + cls + '"' : '';
+  if (kind === 'smile') s = '<path' + c + ' d="M16.5 28.6q3.5 3.2 7 0" fill="none" stroke="' + MA.lip + '" stroke-width="1.2" stroke-linecap="round"/>';
+  else if (kind === 'grin') s = '<path' + c + ' d="M15.8 28q4.2 6.4 8.4 0z" fill="' + MA.lip + '"/>';
+  else if (kind === 'o') s = '<ellipse' + c + ' cx="20" cy="30" rx="1.9" ry="2.3" fill="' + MA.lip + '"/>';
+  else s = '<path' + c + ' d="M15 31.5q5-6.5 10 0q-5 3.2-10 0z" fill="' + MA.lip + '"/>';
+  return s;
+}
+// A baby's head seen from the side, facing right, in a 40 x 40 box.
+function maBabyProfile(o){
+  o = o || {};
+  return '<circle cx="18" cy="20" r="14" fill="' + MA.baby + '"/><circle cx="27.5" cy="25" r="7" fill="' + MA.baby + '"/><circle cx="32.6" cy="21.6" r="2" fill="' + MA.baby + '"/>' +
+    '<path d="M8 10q4-6 11-6M12 7q3-4 9-3" fill="none" stroke="' + MA.babyH + '" stroke-width="1" stroke-linecap="round"/>' +
+    '<ellipse cx="15" cy="21" rx="3" ry="3.8" fill="' + MA.babyS + '"/><circle cx="26" cy="26" r="2.6" fill="' + MA.blush + '" opacity=".45"/>' +
+    (o.eyes === 'happy' ? '<path d="M26.5 18.5q2 -2.4 4 0" fill="none" stroke="' + MA.ink + '" stroke-width="1.1" stroke-linecap="round"/>' :
+      '<ellipse cx="29.2" cy="18.6" rx="1.4" ry="2" fill="' + MA.ink + '"/><circle cx="29.7" cy="17.9" r=".5" fill="#fff"/>') +
+    (o.mouth === 'o' ? '<ellipse' + (o.mouthCls ? ' class="' + o.mouthCls + '"' : '') + ' cx="32" cy="28" rx="1.2" ry="1.8" fill="' + MA.lip + '"/>' :
+      '<path d="M30 27.6q1.8 1.4 3-.3" fill="none" stroke="' + MA.lip + '" stroke-width="1.1" stroke-linecap="round"/>');
+}
+// A grown-up's head, facing you, in a 50 x 60 box (face centre 25, 26).
+function maAdultHead(o){
+  o = o || {};
+  var sk = o.skin || MA.adA, sh = o.shade || MA.adAS, hr = o.hair || MA.hairA, l = o.look || [0, 0], s = '';
+  if (o.style === 'long') s += '<path d="M7 28C5 10 15 3 25 3C36 3 45 10 43 28L45 48Q34 52 25 50Q15 52 5 48Z" fill="' + hr + '"/>';
+  s += '<path d="M19.5 40h11v15h-11z" fill="' + sh + '"/><ellipse cx="9.2" cy="28" rx="3.2" ry="4.6" fill="' + sh + '"/><ellipse cx="40.8" cy="28" rx="3.2" ry="4.6" fill="' + sh + '"/>' +
+    '<path d="M25 6C37 6 41 15 41 26C41 38 34 46 25 46C16 46 9 38 9 26C9 15 13 6 25 6Z" fill="' + sk + '"/>' +
+    '<path d="M12 33Q16 45 25 46Q34 45 38 33Q35 42 25 43Q15 42 12 33Z" fill="' + sh + '" opacity=".5"/>';
+  if (o.style === 'long') s += '<path d="M9 26C8 11 16 5 26 5C35 5 42 12 41 26C38 15 32 11 24 11C20 16 14 18 10 19Z" fill="' + hr + '"/>';
+  else if (o.style === 'curly') s += '<g fill="' + hr + '"><circle cx="12" cy="17" r="5"/><circle cx="17" cy="10" r="6"/><circle cx="25" cy="7.5" r="6.5"/><circle cx="33" cy="10" r="6"/><circle cx="38" cy="17" r="5"/><circle cx="10" cy="23" r="3.4"/><circle cx="40" cy="23" r="3.4"/></g>';
+  else s += '<path d="M9 25C8 12 15 4 26 4C36 4 43 11 41 25C39 17 35 13 29 12.5C24 15.5 17 15.5 12 16.5C10 19 9.5 22 9 25Z" fill="' + hr + '"/>';
+  s += '<path d="M14.5 20.5q4-2.6 8 0M27.5 20.5q4-2.6 8 0" fill="none" stroke="' + hr + '" stroke-width="1.4" stroke-linecap="round"/>';
+  var eyes = o.eyes === 'smile' ? '<path d="M15.8 26.5q3-3.4 6 0M28.2 26.5q3-3.4 6 0" fill="none" stroke="' + MA.ink + '" stroke-width="1.3" stroke-linecap="round"/>' :
+    [18.8, 31.2].map(function(x){ return '<ellipse cx="' + x + '" cy="25.5" rx="3.1" ry="2.4" fill="#fff"/><circle cx="' + (x + l[0]) + '" cy="' + (25.6 + l[1]) + '" r="1.75" fill="' + MA.ink + '"/><circle cx="' + (x + l[0] + .6) + '" cy="' + (25 + l[1]) + '" r=".55" fill="#fff"/>'; }).join('');
+  s += o.eyeCls ? '<g class="' + o.eyeCls + '">' + eyes + '</g>' : eyes;
+  s += '<path d="M25.2 26.5q-2.2 5.8-.3 7.3q1.4.4 2.5-.4" fill="none" stroke="' + sh + '" stroke-width="1.1" stroke-linecap="round"/>' +
+    '<circle cx="14.5" cy="33" r="3" fill="' + MA.blush + '" opacity=".25"/><circle cx="35.5" cy="33" r="3" fill="' + MA.blush + '" opacity=".25"/>';
+  var mc = o.mouthCls ? ' class="' + o.mouthCls + '"' : '';
+  if (o.mouth === 'talk') s += '<path' + mc + ' d="M20.5 36.2q4.5-1.2 9 0q-.6 5-4.5 5t-4.5-5z" fill="' + MA.lip + '"/>';
+  else if (o.mouth === 'grin') s += '<g' + mc + '><path d="M19 35.5q6-1.2 12 0q-1.5 7-6 7t-6-7z" fill="' + MA.lip + '"/><path d="M19.6 35.6q5.4-1 10.8 0l-.4 1.6q-5-.8-10 0z" fill="#fff"/></g>';
+  else if (o.mouth === 'o') s += '<ellipse' + mc + ' cx="25" cy="38" rx="2.6" ry="3" fill="' + MA.lip + '"/>';
+  else s += '<path' + mc + ' d="M20 36.4q5 4.4 10 0" fill="none" stroke="' + MA.lip + '" stroke-width="1.5" stroke-linecap="round"/>';
+  return s;
+}
+// Shoulders and chest under a head drawn with maAdultHead (same 50 x 60 box, reaching y 100).
+function maTorso(shirt, shade){
+  return '<path d="M-6 100Q-8 62 12 55Q18 52 25 53Q32 52 38 55Q58 62 56 100Z" fill="' + shirt + '"/><path d="M18.5 53.5Q25 61 31.5 53.5" fill="none" stroke="' + shade + '" stroke-width="2"/>' +
+    '<path d="M4 72Q6 86 5 100M46 72Q44 86 45 100" fill="none" stroke="' + shade + '" stroke-width="1.4" opacity=".6"/>';
+}
+// A small hand: palm and thumb at 0,0 pointing right, then turned and scaled.
+function maHand(x, y, ang, s, skin, shade){
+  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + ang + ') scale(' + s + ')"><path d="M-6-4.5Q2-6.5 7-3.6Q9.5-1.4 7 1.4Q2 4.6-6 4.6Z" fill="' + skin + '"/>' +
+    '<path d="M1.5-3.4q5-3.6 6.2-.4" fill="none" stroke="' + shade + '" stroke-width="1"/><path d="M2 .2h5.2M1.8 2.6h4.4" stroke="' + shade + '" stroke-width=".7" stroke-linecap="round"/></g>';
+}
+function maNote(x, y, delay, size){ return '<text class="fl"' + maVars({ '--dl': (delay || 0) + 's' }) + ' x="' + x + '" y="' + y + '" font-size="' + (size || 15) + '" fill="' + MA.pink + '" font-family="system-ui,sans-serif">&#9835;</text>'; }
+function maBubble(x, y, text, cls, tail){
+  var w = text.length * 7 + 16;
+  return '<g class="' + cls + '"' + maVars({ o: (x + tail * w * .3) + 'px ' + (y + 11) + 'px' }) + '><path d="M' + (x - w / 2 + 10) + ' ' + (y - 10) + 'h' + (w - 20) + 'a10 10 0 0 1 0 20h' + (-(w / 2 - 10) + tail * w * .2 + 5) + 'l' + (tail * 5) + ' 7l' + (-tail * 1) + ' -7h' + (-(w / 2 + tail * w * .2 - 6)) + 'a10 10 0 0 1 0-20z" fill="#fff" stroke="#CDBFA8"/>' +
+    '<text x="' + x + '" y="' + (y + 4.2) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + MA.greenS + '" font-family="system-ui,sans-serif">' + text + '</text></g>';
+}
+// A baby lying on their back on the floor, side view, head to the left at x, y.
+function maBabyOnBack(x, y, o){
+  o = o || {};
+  var on = o.onesie || MA.onesie, os = o.onesieS || MA.onesieS, s = '';
+  var legs = '<path d="M' + (x + 44) + ' ' + (y + 6) + 'q10-2 13-14" fill="none" stroke="' + on + '" stroke-width="10" stroke-linecap="round"/><path d="M' + (x + 57) + ' ' + (y - 8) + 'q4-6 8-10" fill="none" stroke="' + MA.baby + '" stroke-width="6.5" stroke-linecap="round"/>';
+  var legs2 = '<path d="M' + (x + 42) + ' ' + (y + 9) + 'q12 2 18-8" fill="none" stroke="' + os + '" stroke-width="10" stroke-linecap="round"/><path d="M' + (x + 60) + ' ' + (y + 1) + 'q5-4 10-3" fill="none" stroke="' + MA.babyS + '" stroke-width="6.5" stroke-linecap="round"/>';
+  s += o.kick ? maG('mv', { o: (x + 44) + 'px ' + (y + 8) + 'px', '--t': 'rotate(-22deg)', '--d': '.75s', '--dl': '-.75s' }, legs2) : legs2;
+  s += '<ellipse cx="' + (x + 30) + '" cy="' + (y + 4) + '" rx="22" ry="11.5" fill="' + on + '"/><path d="M' + (x + 14) + ' ' + (y + 13) + 'Q' + (x + 30) + ' ' + (y + 18) + ' ' + (x + 48) + ' ' + (y + 11) + '" fill="none" stroke="' + os + '" stroke-width="3"/>' +
+    '<circle cx="' + (x + 33) + '" cy="' + (y - 4) + '" r="1" fill="' + os + '"/><circle cx="' + (x + 33) + '" cy="' + (y + 1) + '" r="1" fill="' + os + '"/>';
+  s += o.kick ? maG('mv', { o: (x + 44) + 'px ' + (y + 6) + 'px', '--t': 'rotate(-22deg)', '--d': '.75s' }, legs) : legs;
+  var arm = '<path d="M' + (x + 22) + ' ' + (y - 3) + 'q2-12 9-17" fill="none" stroke="' + on + '" stroke-width="7" stroke-linecap="round"/><circle cx="' + (x + 32) + '" cy="' + (y - 21) + '" r="3.8" fill="' + MA.baby + '"/>';
+  s += o.wave ? maG('mv', { o: (x + 22) + 'px ' + (y - 2) + 'px', '--f': 'rotate(-14deg)', '--t': 'rotate(16deg)', '--d': o.wave + 's' }, arm) : arm;
+  s += '<g transform="translate(' + (x - 16) + ' ' + (y - 24) + ') rotate(' + (o.tilt || -82) + ' 20 21)">' + maBabyProfile({ eyes: o.eyes, mouth: o.mouth, mouthCls: o.mouthCls }) + '</g>';
+  return s;
+}
+// A baby on their tummy, propped on forearms, facing left; the head lifts with .lp when lift is set.
+function maBabyTummy(x, y, o){
+  o = o || {};
+  var head = '<g transform="translate(' + (x - 34) + ' ' + (y - 30) + ') scale(.95)">' + maBabyHead({ eyes: o.eyes || 'open', look: o.look || [-.8, -.2], mouth: o.mouth || 'smile' }) + '</g>';
+  var s = '<path d="M' + (x + 30) + ' ' + (y + 4) + 'q14 2 22-4" fill="none" stroke="' + MA.onesieS + '" stroke-width="9" stroke-linecap="round"/><ellipse cx="' + (x + 56) + '" cy="' + (y - 1) + '" rx="5" ry="3.4" fill="' + MA.baby + '"/>' +
+    '<ellipse cx="' + (x + 14) + '" cy="' + (y - 2) + '" rx="27" ry="11" fill="' + MA.onesie + '"/><path d="M' + (x - 8) + ' ' + (y + 6) + 'Q' + (x + 14) + ' ' + (y + 12) + ' ' + (x + 38) + ' ' + (y + 5) + '" fill="none" stroke="' + MA.onesieS + '" stroke-width="3"/>' +
+    '<path d="M' + (x - 2) + ' ' + (y - 6) + 'q-6 8-16 10" fill="none" stroke="' + MA.onesie + '" stroke-width="7.5" stroke-linecap="round"/><ellipse cx="' + (x - 20) + '" cy="' + (y + 4.5) + '" rx="4.5" ry="3" fill="' + MA.baby + '"/>';
+  s += o.lift ? maG('lp', { o: (x - 4) + 'px ' + (y - 2) + 'px', '--f': 'rotate(-24deg) translateY(7px)', '--t': 'none', '--d': '3.6s' }, head) : head;
+  return s;
+}
+// A baby sitting back in a bouncer seat, facing you, head centre near x, y.
+function maBouncer(x, y, o){
+  o = o || {};
+  var s = '<path d="M' + (x - 26) + ' ' + (y + 52) + 'Q' + x + ' ' + (y + 60) + ' ' + (x + 26) + ' ' + (y + 52) + '" fill="none" stroke="#9AA3AD" stroke-width="3"/>' +
+    '<path d="M' + (x - 24) + ' ' + (y + 46) + 'Q' + (x - 30) + ' ' + (y - 4) + ' ' + x + ' ' + (y - 18) + 'Q' + (x + 30) + ' ' + (y - 4) + ' ' + (x + 24) + ' ' + (y + 46) + 'Z" fill="#E4D2E4"/>' +
+    '<path d="M' + (x - 20) + ' ' + (y + 44) + 'Q' + (x - 24) + ' ' + (y + 2) + ' ' + x + ' ' + (y - 11) + 'Q' + (x + 24) + ' ' + (y + 2) + ' ' + (x + 20) + ' ' + (y + 44) + 'Z" fill="#F1E5F1"/>' +
+    '<path d="M' + (x - 15) + ' ' + (y + 44) + 'Q' + (x - 17) + ' ' + (y + 16) + ' ' + x + ' ' + (y + 13) + 'Q' + (x + 17) + ' ' + (y + 16) + ' ' + (x + 15) + ' ' + (y + 44) + 'Z" fill="' + MA.yellow + '"/>' +
+    '<path d="M' + (x - 9) + ' ' + (y + 44) + 'q-3 6 0 10M' + (x + 9) + ' ' + (y + 44) + 'q3 6 0 10" fill="none" stroke="' + MA.yellow + '" stroke-width="7" stroke-linecap="round"/>' +
+    '<circle cx="' + (x - 9) + '" cy="' + (y + 56) + '" r="3.6" fill="' + MA.baby + '"/><circle cx="' + (x + 9) + '" cy="' + (y + 56) + '" r="3.6" fill="' + MA.baby + '"/>' +
+    '<path d="M' + (x - 13) + ' ' + (y + 30) + 'h26" stroke="#B9A6C9" stroke-width="2.5"/>';
+  var armL = '<path d="M' + (x - 12) + ' ' + (y + 20) + 'q-9 4-9 13" fill="none" stroke="' + MA.yellow + '" stroke-width="6" stroke-linecap="round"/><circle cx="' + (x - 21) + '" cy="' + (y + 34) + '" r="3.4" fill="' + MA.baby + '"/>';
+  var armR = '<path d="M' + (x + 12) + ' ' + (y + 20) + 'q9 4 9 13" fill="none" stroke="' + MA.yellow + '" stroke-width="6" stroke-linecap="round"/><circle cx="' + (x + 21) + '" cy="' + (y + 34) + '" r="3.4" fill="' + MA.baby + '"/>';
+  if (o.arms) { armL = maG(o.arms, { o: (x - 12) + 'px ' + (y + 20) + 'px', '--t': 'rotate(70deg)', '--d': o.armD || '4s' }, armL); armR = maG(o.arms, { o: (x + 12) + 'px ' + (y + 20) + 'px', '--t': 'rotate(-70deg)', '--d': o.armD || '4s' }, armR); }
+  s += armL + armR;
+  var head = '<g transform="translate(' + (x - 18) + ' ' + (y - 19) + ') scale(.9)">' + (o.head || maBabyHead(o)) + '</g>';
+  s += o.headCls ? maG(o.headCls, o.headVars, head) : head;
+  return s;
+}
 var MS_ANIM = { '2m': {
   social: [
-    // Rock and soothe: the baby rocks in the parent's arms while a song floats up.
-    '<path d="M46 96Q48 50 80 44Q112 50 114 96Z" fill="' + MA_C.shirt + '"/>' + maFace(80, 26, 14, { skin: MA_C.skinA }) +
-      '<g class="ma-rock"' + maO(80, 64) + '><ellipse cx="82" cy="66" rx="28" ry="12" fill="' + MA_C.blanket + '"/>' + maFace(62, 61, 10, { baby: 1 }) +
-      '<path d="M54 74Q82 86 110 68" fill="none" stroke="' + MA_C.skinA + '" stroke-width="7" stroke-linecap="round"/></g>' +
-      maNote(108, 32, 'ma-float') + maNote(118, 40, 'ma-float', -1.3),
-    // Face to face: the baby's eyes settle on the parent's talking face.
-    maFace(52, 48, 21, { skin: MA_C.skinB, mouth: 'ma-talk' }) + '<path class="ma-glow" d="M98 46H76" stroke="' + MA_C.gold + '" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>' +
-      maFace(116, 52, 15, { baby: 1, eyes: 'ma-look', eyeStyle: '--dx:-2.5px' }),
-    // You walk up: the baby lights up and lifts their arms as you arrive.
-    '<ellipse cx="48" cy="80" rx="14" ry="11" fill="' + MA_C.onesie + '"/>' +
-      '<path class="ma-arm" style="--r:60deg;transform-origin:38px 74px" d="M38 74L28 80" stroke="' + MA_C.onesie + '" stroke-width="6" stroke-linecap="round"/>' +
-      '<path class="ma-arm" style="--r:-60deg;transform-origin:58px 74px" d="M58 74L68 80" stroke="' + MA_C.onesie + '" stroke-width="6" stroke-linecap="round"/>' +
-      maFace(48, 56, 13, { baby: 1, mouth: 'ma-smile ma-late' }) + '<text class="ma-pop" x="40" y="30" font-size="14" fill="' + MA_C.pink + '">&#9829;</text>' +
-      '<g class="ma-arrive"><path d="M100 96Q102 62 120 58Q138 62 140 96Z" fill="' + MA_C.shirtB + '"/>' + maFace(120, 40, 15, { skin: MA_C.skinA }) + '</g>',
-    // Smile and wait: your smile comes first, the baby's answers it.
-    maFace(56, 48, 19, { skin: MA_C.skinA, mouth: 'ma-smile' }) + maFace(110, 52, 14, { baby: 1, mouth: 'ma-smile ma-late' }) +
-      '<text class="ma-pop" x="128" y="30" font-size="14" fill="' + MA_C.pink + '">&#9829;</text>'
+    // Rock and soothe: the crying face settles as you rock and sing.
+    maRoom({ win: 168, floor: 122 }) + '<path d="M58 150V64Q58 48 74 48H166Q182 48 182 64V150Z" fill="#C7B293"/><path d="M50 150V100Q50 92 60 92H72V150ZM168 150V92H180Q190 92 190 100V150Z" fill="#B49D7C"/>' +
+      maG('mv', { o: '120px 150px', '--f': 'rotate(-4deg)', '--t': 'rotate(4deg)', '--d': '2.4s' },
+        maAt(95, 24, 1, maTorso(MA.green, MA.greenS) + maAdultHead({ style: 'long', look: [-1.2, 1.3], mouth: 'talk', mouthCls: 'tk' })) +
+        '<path d="M80 98Q78 86 96 84H150Q168 86 162 104Q156 118 136 116H96Q80 114 80 98Z" fill="' + MA.yellow + '"/><path d="M100 88Q124 96 150 88M104 108Q126 114 150 106" fill="none" stroke="' + MA.yellowS + '" stroke-width="2"/>' +
+        '<g transform="translate(74 71) rotate(-14 20 21) scale(.92)">' + maG('fa rm-hide', { '--d': '8s' }, maBabyHead({ eyes: 'cry', mouth: 'cry' })) + maG('fb rm-show', { '--d': '8s' }, maBabyHead({ eyes: 'shut', mouth: 'smile' })) + '</g>' +
+        '<path d="M70 108Q88 126 130 120Q152 116 160 106" fill="none" stroke="' + MA.adA + '" stroke-width="9" stroke-linecap="round"/>' +
+        maG('lp', { '--t': 'translateY(-3px)', '--d': '1.2s' }, maHand(146, 92, -18, 1.2, MA.adA, MA.adAS))) +
+      maNote(188, 76, 0) + maNote(200, 90, -1.4, 12),
+    // Face to face: you talk while changing, and the baby's eyes settle on yours.
+    maRoom({ plant: 18, floor: 120 }) + '<rect x="30" y="104" width="150" height="46" rx="4" fill="#D7C2A2"/><rect x="34" y="96" width="142" height="12" rx="6" fill="' + MA.mat + '"/><path d="M40 102h130" stroke="' + MA.matS + '" stroke-width="1.5" stroke-dasharray="3 5"/>' +
+      maBabyOnBack(50, 84, { wave: 1.6, mouth: 'o', mouthCls: 'tk1', tilt: -58 }) +
+      '<g transform="translate(150 8) rotate(-16 25 100)">' + maTorso(MA.teal, MA.tealS) + maAdultHead({ skin: MA.adB, shade: MA.adBS, hair: MA.hairB, style: 'curly', look: [-1.8, 1.4], mouth: 'talk', mouthCls: 'tk' }) + '</g>' +
+      '<path d="M150 74Q130 84 112 88" fill="none" stroke="' + MA.teal + '" stroke-width="9" stroke-linecap="round"/>' + maHand(106, 89, 172, 1.2, MA.adB, MA.adBS),
+    // You walk up: the baby lights up, kicks and lifts their arms.
+    maRoom({ win: 20, floor: 118 }) + '<ellipse cx="64" cy="134" rx="46" ry="9" fill="' + MA.mat + '"/>' +
+      maBouncer(64, 66, { arms: 'lp', armD: '4.4s', head: maG('fa rm-hide', { '--d': '4.4s' }, maBabyHead({ eyes: 'open', look: [1, 0], mouth: 'o' })) + maG('fb rm-show', { '--d': '4.4s' }, maBabyHead({ eyes: 'happy', mouth: 'grin' })) }) +
+      '<text class="fb rm-show"' + maVars({ '--d': '4.4s' }) + ' x="90" y="50" font-size="16" fill="' + MA.pink + '">&#9829;</text>' +
+      maG('lp', { '--f': 'translateX(80px)', '--t': 'none', '--d': '4.4s' },
+        maG('mv', { o: '172px 112px', '--f': 'rotate(12deg)', '--t': 'rotate(-12deg)', '--d': '.5s' }, '<path d="M172 112V146" stroke="' + MA.jeans + '" stroke-width="11" stroke-linecap="round"/><ellipse cx="168" cy="147" rx="7.5" ry="3.2" fill="#5B4636"/>') +
+        maG('mv', { o: '184px 112px', '--f': 'rotate(-12deg)', '--t': 'rotate(12deg)', '--d': '.5s' }, '<path d="M184 112V146" stroke="#3D4A5E" stroke-width="11" stroke-linecap="round"/><ellipse cx="180" cy="147" rx="7.5" ry="3.2" fill="#4A382B"/>') +
+        maAt(153, 20, .95, maTorso(MA.teal, MA.tealS) + maAdultHead({ look: [-1.6, .6], mouth: 'grin', eyes: 'smile' })) +
+        '<path d="M157 76Q146 92 142 104" fill="none" stroke="' + MA.teal + '" stroke-width="9" stroke-linecap="round"/>' + maHand(140, 108, 120, 1.1, MA.adA, MA.adAS)),
+    // Smile and wait: your smile comes first, the baby's answers it. The phone stays face down.
+    maRoom({ floor: 124 }) + '<rect x="0" y="118" width="240" height="32" rx="0" fill="#D9C4A4"/><path d="M0 118H240" stroke="#C7AF8C" stroke-width="2"/>' +
+      
+      maAt(26, 18, 1.35, maTorso(MA.green, MA.greenS) + maG('fa rm-hide', { '--d': '4.4s' }, maAdultHead({ style: 'long', look: [1.4, .4], mouth: 'smile' })) + maG('fb rm-show', { '--d': '4.4s', '--dl': '.6s' }, maAdultHead({ style: 'long', eyes: 'smile', mouth: 'grin' }))) +
+      '<rect x="104" y="128" width="32" height="8" rx="2.5" fill="#3D4148" transform="rotate(-5 120 132)"/><rect x="106" y="129" width="28" height="2" rx="1" fill="#5A6069" transform="rotate(-5 120 132)"/>' +
+      maBouncer(164, 54, { head: maG('fa rm-hide', { '--d': '4.4s', '--dl': '-.9s' }, maBabyHead({ eyes: 'open', look: [-1.1, 0], mouth: 'smile' })) + maG('fb rm-show', { '--d': '4.4s', '--dl': '-.9s' }, maBabyHead({ eyes: 'happy', mouth: 'grin' })) }) +
+      '<text class="fb rm-show"' + maVars({ '--d': '4.4s', '--dl': '-.9s' }) + ' x="190" y="36" font-size="16" fill="' + MA.pink + '">&#9829;</text>'
   ],
   language: [
-    // Coo, pause, reply: speech bubbles take turns.
-    maFace(42, 60, 15, { baby: 1, coo: 1, mouth: 'ma-cooA' }) + maFace(122, 52, 19, { skin: MA_C.skinB, mouth: 'ma-talkB' }) +
-      maBubble(62, 26, 'ooo', 'ma-turnA', -1) + maBubble(100, 22, 'aah!', 'ma-turnB', 1),
-    // A rattle to one side: the baby turns to find the sound.
-    '<g class="ma-turn"' + maO(68, 70) + '>' + maFace(68, 52, 17, { baby: 1, eyes: 'ma-look', eyeStyle: '--dx:3px' }) + '</g>' +
-      '<g class="ma-shake"' + maO(128, 72) + '><path d="M128 72V54" stroke="#B26B12" stroke-width="3.5" stroke-linecap="round"/><circle cx="128" cy="46" r="9" fill="' + MA_C.gold + '"/>' +
-      '<circle cx="125" cy="44" r="2" fill="#fff" opacity=".7"/></g>' +
-      '<path class="ma-wave" ' + maO(140, 46).trim() + ' d="M142 38q6 8 0 16" fill="none" stroke="' + MA_C.gold + '" stroke-width="2" stroke-linecap="round"/>' +
-      '<path class="ma-wave" style="animation-delay:-.6s;transform-origin:146px 46px" d="M148 33q9 13 0 26" fill="none" stroke="' + MA_C.gold + '" stroke-width="2" stroke-linecap="round"/>'
+    // Coo, pause, reply: the baby coos, you answer, and you both wait for the next turn.
+    maRoom({ win: 92, floor: 120 }) + maBouncer(60, 60, { head: maBabyHead({ eyes: 'open', look: [1.2, -.3], mouth: 'o', mouthCls: 'tk1' }) }) +
+      maAt(150, 30, 1.25, maTorso(MA.teal, MA.tealS) + maAdultHead({ skin: MA.adB, shade: MA.adBS, hair: MA.hairB, style: 'curly', look: [-1.6, .5], mouth: 'talk', mouthCls: 'tk2' })) +
+      maBubble(72, 28, 'ooo', 't1', -1) + maBubble(168, 18, 'aah?', 't2', 1),
+    // A rattle off to one side: the baby turns to find the sound.
+    maRoom({ floor: 100 }) + '<rect x="24" y="64" width="160" height="82" rx="10" fill="' + MA.mat + '"/><path d="M34 74h140M34 136h140" stroke="' + MA.matS + '" stroke-width="2" stroke-dasharray="4 6"/>' +
+      '<path d="M90 122q-14 4-18 16M120 122q14 4 18 16" fill="none" stroke="' + MA.onesie + '" stroke-width="8" stroke-linecap="round"/><circle cx="71" cy="140" r="4.5" fill="' + MA.baby + '"/><circle cx="139" cy="140" r="4.5" fill="' + MA.baby + '"/>' +
+      '<rect x="84" y="96" width="42" height="40" rx="16" fill="' + MA.onesie + '"/><path d="M84 104q-10 4-14 14M126 104q10 4 14 14" fill="none" stroke="' + MA.onesie + '" stroke-width="7" stroke-linecap="round"/><circle cx="69" cy="120" r="3.8" fill="' + MA.baby + '"/><circle cx="141" cy="120" r="3.8" fill="' + MA.baby + '"/>' +
+      maG('lp', { o: '105px 98px', '--t': 'rotate(16deg)', '--d': '3.4s' }, '<g transform="translate(83 58) scale(1.1)">' + maBabyHead({ eyes: 'open', look: [1.2, -.2], mouth: 'o' }) + '</g>') +
+      '<path d="M226 150Q206 128 196 104" fill="none" stroke="' + MA.teal + '" stroke-width="12" stroke-linecap="round"/>' +
+      maG('sh', { o: '192px 100px', '--t': 'rotate(14deg)', '--f': 'rotate(-12deg)', '--d': '3.4s' },
+        '<path d="M192 100L174 74" stroke="' + MA.red + '" stroke-width="5" stroke-linecap="round"/><circle cx="168" cy="65" r="11" fill="' + MA.gold + '"/><circle cx="168" cy="65" r="11" fill="none" stroke="' + MA.goldS + '" stroke-width="2"/>' +
+        '<circle cx="164" cy="62" r="2.2" fill="#fff" opacity=".8"/><circle cx="171" cy="68" r="1.8" fill="' + MA.red + '"/><circle cx="166" cy="70" r="1.6" fill="' + MA.teal + '"/><circle cx="173" cy="61" r="1.4" fill="' + MA.pink + '"/>' +
+        maHand(194, 102, -125, 1.4, MA.adA, MA.adAS)) +
+      maG('sh', { o: '160px 50px', '--t': 'scale(1.15)', '--f': 'scale(.9)', '--d': '3.4s' }, '<path d="M150 46q-6-8-2-16M142 50q-11-12-4-26" fill="none" stroke="' + MA.goldS + '" stroke-width="2.4" stroke-linecap="round"/>')
   ],
   cognitive: [
-    // Move and talk: the baby's eyes follow you across the room.
-    '<g class="ma-sweep"><path d="M66 96Q68 50 80 46Q92 50 94 96Z" fill="' + MA_C.shirtB + '" opacity=".9"/>' + maFace(80, 28, 13, { skin: MA_C.skinB, mouth: 'ma-talk' }) + '</g>' +
-      '<rect x="44" y="70" width="72" height="26" rx="8" fill="' + MA_C.blanket + '"/>' + maFace(80, 72, 14, { baby: 1, eyes: 'ma-follow' }),
+    // Move and talk: you walk across the room talking, and the baby's eyes and head follow.
+    maRoom({ win: 160, floor: 112 }) +
+      maG('mv', { '--f': 'translateX(-70px)', '--t': 'translateX(60px)', '--d': '5s' },
+        maG('mv', { o: '110px 108px', '--f': 'rotate(14deg)', '--t': 'rotate(-14deg)', '--d': '.5s' }, '<path d="M110 108L110 146" stroke="' + MA.jeans + '" stroke-width="9" stroke-linecap="round"/><ellipse cx="106" cy="147" rx="7" ry="3.2" fill="#5B4636"/>') +
+        maG('mv', { o: '120px 108px', '--f': 'rotate(-14deg)', '--t': 'rotate(14deg)', '--d': '.5s' }, '<path d="M120 108L120 146" stroke="#3D4A5E" stroke-width="9" stroke-linecap="round"/><ellipse cx="116" cy="147" rx="7" ry="3.2" fill="#4A382B"/>') +
+        maAt(92, 16, .82, maTorso(MA.green, MA.greenS) + maAdultHead({ style: 'long', look: [0, 1.4], mouth: 'talk', mouthCls: 'tk' })) +
+        '<path d="M97 66Q92 86 96 100M133 66Q138 86 134 100" fill="none" stroke="' + MA.green + '" stroke-width="7" stroke-linecap="round"/>' + maHand(97, 103, 95, .9, MA.adA, MA.adAS) + maHand(133, 103, 85, .9, MA.adA, MA.adAS)) +
+      maBouncer(118, 90, { headCls: 'mv', headVars: { o: '118px 110px', '--f': 'rotate(-10deg)', '--t': 'rotate(10deg)', '--d': '5s' }, head: maBabyHead({ eyes: 'open', look: [0, -.9], mouth: 'smile' }) }),
     // Something bright at eye level during tummy time.
-    maMat() + '<ellipse cx="98" cy="72" rx="28" ry="9" fill="' + MA_C.onesie + '"/>' + maFace(64, 62, 12, { baby: 1, eyes: 'ma-look', eyeStyle: '--dx:-2px' }) +
-      '<g class="ma-pulse"' + maO(26, 62) + '><circle cx="26" cy="62" r="11" fill="' + MA_C.gold + '"/><path d="M15 62h22M26 51v22" stroke="' + MA_C.pink + '" stroke-width="4"/>' +
-      '<circle cx="26" cy="62" r="11" fill="none" stroke="' + MA_C.shirtB + '" stroke-width="2"/></g>'
+    maRoom({ win: 160, floor: 100 }) + '<path d="M10 120Q120 104 230 120V146H10Z" fill="' + MA.mat + '"/><path d="M24 134h196" stroke="' + MA.matS + '" stroke-width="2" stroke-dasharray="3 6"/>' +
+      maBabyTummy(130, 122, { look: [-1.3, 0], mouth: 'o' }) +
+      maG('mv', { o: '58px 126px', '--f': 'rotate(-5deg)', '--t': 'rotate(5deg)', '--d': '1.6s' },
+        '<path d="M36 126L44 84H72L80 126Z" fill="#fff" stroke="#C9C1B4"/><path d="M58 84V126" stroke="#C9C1B4"/>' +
+        '<circle cx="48" cy="104" r="8.5" fill="' + MA.ink + '"/><circle cx="48" cy="104" r="5.5" fill="#fff"/><circle cx="48" cy="104" r="2.6" fill="' + MA.ink + '"/>' +
+        '<path d="M62 92h11M62 99h12M62 106h13M62 113h14M62 120h15" stroke="' + MA.ink + '" stroke-width="3.2"/><circle cx="48" cy="104" r="1" fill="' + MA.red + '"/>')
   ],
   movement: [
-    // Tummy time: the head lifts and rests while you watch.
-    maMat() + '<ellipse cx="96" cy="73" rx="30" ry="9" fill="' + MA_C.onesie + '"/><path d="M70 78L56 79" stroke="' + MA_C.baby + '" stroke-width="5" stroke-linecap="round"/>' +
-      '<g class="ma-lift"' + maO(72, 72) + '>' + maFace(58, 66, 12, { baby: 1 }) + '</g>' + maFace(132, 26, 12, { skin: MA_C.skinA }),
-    // Gentle exercise: legs pedal and arms wave to a song.
-    maMat() + '<ellipse cx="78" cy="70" rx="24" ry="10" fill="' + MA_C.onesie + '"/>' + maFace(48, 66, 12, { baby: 1 }) +
-      '<path class="ma-kick" ' + maO(96, 66).trim() + ' d="M96 66L112 50" stroke="' + MA_C.onesie + '" stroke-width="7" stroke-linecap="round"/>' +
-      '<path class="ma-kick ma-half" ' + maO(98, 70).trim() + ' d="M98 70L118 58" stroke="#A9C8DC" stroke-width="7" stroke-linecap="round"/>' +
-      '<path class="ma-kick ma-half" ' + maO(70, 62).trim() + ' d="M70 62L66 46" stroke="#A9C8DC" stroke-width="5" stroke-linecap="round"/>' +
-      maNote(118, 30, 'ma-float') + maNote(130, 40, 'ma-float', -1.3),
-    // Hands find the mouth.
-    maFace(76, 46, 24, { baby: 1, coo: 1 }) +
-      '<g class="ma-hand" style="--hx:-34px;--hy:-24px"><path d="M150 104L118 82" stroke="' + MA_C.onesie + '" stroke-width="12" stroke-linecap="round"/><circle cx="114" cy="80" r="7" fill="' + MA_C.baby + '" stroke="#E3B08A"/></g>'
+    // Tummy time with you lying close: the head lifts, rests, and lifts again.
+    maRoom({ win: 24, floor: 96 }) + '<path d="M0 116Q120 102 240 116V146H0Z" fill="' + MA.mat + '"/>' +
+      maBabyTummy(70, 124, { lift: 1 }) +
+      '<path d="M176 126Q178 104 204 102H240V138Q240 140 238 140H182Q176 138 176 126Z" fill="' + MA.green + '"/><path d="M196 104Q206 112 222 108" fill="none" stroke="' + MA.greenS + '" stroke-width="1.6"/>' +
+      maAt(150, 62, .85, maAdultHead({ style: 'long', look: [-1.8, .8], mouth: 'grin' })) +
+      '<path d="M158 118Q168 108 186 112" fill="none" stroke="' + MA.green + '" stroke-width="9" stroke-linecap="round"/>' + maHand(160, 106, -150, 1.15, MA.adA, MA.adAS) + maHand(182, 104, -40, 1.15, MA.adA, MA.adAS),
+    // Gentle exercise: legs kick and arms wave under a play gym while you sing.
+    maRoom({ win: 168, floor: 104 }) + '<path d="M0 126Q120 112 240 126V150H0Z" fill="' + MA.mat + '"/>' +
+      '<path d="M44 132Q60 44 120 40Q180 44 196 132" fill="none" stroke="#D9A77C" stroke-width="5"/>' +
+      [[90, 52, '#E2A60B', 0], [120, 44, '#2F7E98', -.6], [150, 52, '#B4467A', -1.2]].map(function(t){
+        return maG('mv', { o: t[0] + 'px ' + (t[1] - 10) + 'px', '--f': 'rotate(-10deg)', '--t': 'rotate(10deg)', '--d': '1.8s', '--dl': t[3] + 's' }, '<path d="M' + t[0] + ' ' + (t[1] - 10) + 'V' + (t[1] + 10) + '" stroke="#B9A88F" stroke-width="1.4"/><circle cx="' + t[0] + '" cy="' + (t[1] + 15) + '" r="6" fill="' + t[2] + '"/>');
+      }).join('') +
+      maBabyOnBack(84, 112, { kick: 1, wave: 1.1, eyes: 'happy', mouth: 'smile' }) + maNote(178, 70, 0) + maNote(192, 84, -1.4, 12),
+    // Hands find the mouth: a close-up as the fist comes up for a suck.
+    maRoom({ floor: 160 }) + '<path d="M0 118Q120 98 240 118V138Q240 150 228 150H12Q0 150 0 138Z" fill="' + MA.yellow + '"/><path d="M20 128Q120 112 220 128" fill="none" stroke="' + MA.yellowS + '" stroke-width="2"/>' +
+      '<path d="M66 150Q70 104 120 100Q170 104 174 150Z" fill="' + MA.onesie + '"/><path d="M106 102Q120 112 134 102" fill="none" stroke="' + MA.onesieS + '" stroke-width="2.5"/>' +
+      '<g transform="translate(86 32) scale(1.7)">' + maBabyHead({ eyes: 'shut', mouth: 'o' }) + '</g>' +
+      '<path d="M148 112Q166 118 170 136" fill="none" stroke="' + MA.onesie + '" stroke-width="12" stroke-linecap="round"/>' +
+      maG('fa rm-hide', { '--d': '3s' }, '<g transform="translate(171 140)"><circle r="8" fill="' + MA.baby + '"/><path d="M-5-3q3-3 7 0M-6 1q4-2.6 8 0M-5 5q3-2 6 0" fill="none" stroke="' + MA.babyS + '" stroke-width="1.2" stroke-linecap="round"/></g>') +
+      maG('fb rm-show', { '--d': '3s' }, '<g transform="translate(172 140)"><circle r="7.5" fill="' + MA.baby + '"/>' + [[-40, 11], [-15, 12.5], [10, 12.5], [35, 11], [100, 9]].map(function(f){ var a = f[0] * Math.PI / 180, x = Math.sin(a) * f[1], y = -Math.cos(a) * f[1]; return '<path d="M0 0L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="' + MA.baby + '" stroke-width="3.6" stroke-linecap="round"/>'; }).join('') + '</g>') +
+      maG('lp', { o: '78px 138px', '--t': 'translate(40px,-50px) rotate(-18deg)', '--d': '4.4s' }, '<path d="M66 200Q70 160 77 142" fill="none" stroke="' + MA.onesie + '" stroke-width="16" stroke-linecap="round"/><path d="M71 146q6 3 12 1" fill="none" stroke="' + MA.onesieS + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<g transform="translate(78 136)"><circle r="8.5" fill="' + MA.baby + '"/><path d="M-5-3q3-3 7 0M-6 1q4-2.6 8 0M-5 5q3-2 6 0" fill="none" stroke="' + MA.babyS + '" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="6" cy="-4" rx="3" ry="2.2" fill="' + MA.baby + '" stroke="' + MA.babyS + '" stroke-width=".8"/></g>')
   ]
 } };
 function msAnim(id, dom, i){
   var a = MS_ANIM[id] && MS_ANIM[id][dom] && MS_ANIM[id][dom][i];
-  return a ? '<svg class="ms-anim" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><rect width="160" height="96" rx="10" fill="#F4F1EA"/>' + a + '</svg>' : '';
+  return a ? '<svg class="ms-anim" viewBox="0 0 240 150" aria-hidden="true" focusable="false">' + a + '</svg>' : '';
 }
 // A link to the CDC's own page of ideas for one age.
 function msCdcLink(id, label){
