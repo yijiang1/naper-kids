@@ -1152,17 +1152,30 @@ function msAnimFill(){
 }
 (function(){
   var asked = false;
-  // toggle doesn't bubble, so listen while it travels down.
-  document.addEventListener('toggle', function(e){
-    var d = e.target, tag = document.getElementById('ms-anim-js');
-    if (asked || window.NaperMsAnim || !tag || !d.open || !d.classList || !d.classList.contains('ms-help')) return;
+  function load(){
+    var tag = document.getElementById('ms-anim-js');
+    if (window.NaperMsAnim) { msAnimFill(); return; }
+    if (asked || !tag) return;
     asked = true;
     var js = document.createElement('script');
     js.src = tag.getAttribute('src');
     js.onload = msAnimFill;
     js.onerror = function(){ asked = false; js.remove(); };
     document.head.appendChild(js);
+  }
+  // toggle doesn't bubble, so listen while it travels down.
+  document.addEventListener('toggle', function(e){
+    var d = e.target;
+    if (d.open && d.classList && d.classList.contains('ms-help')) load();
   }, true);
+  // Drawings placed in an article (figure.art-anim) load when one comes near the screen.
+  var slots = document.querySelectorAll('.art-anim .ms-anim-slot');
+  if (!slots.length) return;
+  if (!('IntersectionObserver' in window)) { load(); return; }
+  var io = new IntersectionObserver(function(es){
+    if (es.some(function(x){ return x.isIntersecting; })) { io.disconnect(); load(); }
+  }, { rootMargin: '300px 0px' });
+  slots.forEach(function(el){ io.observe(el); });
 })();
 // A link to the CDC's own page of ideas for one age.
 function msCdcLink(id, label){

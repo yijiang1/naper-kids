@@ -1501,6 +1501,108 @@ MS_ANIM['60m'] = {
   ]
 };
 
+/* ---- Drawings for guide articles (not milestone tips). MS_ANIM.art[name][i] is drawn into an
+   <span class="ms-anim-slot" data-a="art name i"> inside a figure.art-anim in the article;
+   tools.js loads this file when one of those figures comes near the screen. */
+// A baby bottle, centre x, y, turned ang degrees (0 = nipple up), scale k.
+function maBottle(x, y, ang, k){
+  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (ang || 0) + ') scale(' + (k || 1) + ')">' +
+    '<path d="M-3.6-20q0-7 3.6-8q3.6 1 3.6 8z" fill="#E9C9A0"/><rect x="-7.5" y="-21" width="15" height="6" rx="2" fill="#7FB7D0"/>' +
+    '<rect x="-6.5" y="-15" width="13" height="29" rx="4.5" fill="#E6F1F6" stroke="#B9CED8"/><path d="M-6-1h12v10.5q0 4-4 4h-4q-4 0-4-4z" fill="#FFFDF7"/>' +
+    '<path d="M-6.5-8h4M-6.5-2h4M-6.5 4h4" stroke="#9FB4BF" stroke-width=".9"/></g>';
+}
+// A pacifier from the front, centre x, y: a shield with air holes, the button and the ring.
+function maPaci(x, y, k, c){
+  c = c || MA.teal;
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + (k || 1) + ')"><circle cy="5.5" r="4.4" fill="none" stroke="' + c + '" stroke-width="1.8"/>' +
+    '<path d="M-8.5 0q0-5 8.5-5t8.5 5t-8.5 5t-8.5-5z" fill="' + c + '"/><circle cx="-5" r="1.1" fill="#fff" opacity=".75"/><circle cx="5" r="1.1" fill="#fff" opacity=".75"/><circle r="2.7" fill="#fff" opacity=".9"/></g>';
+}
+// A window at night, top left corner at x, y (same size as maRoom's window).
+function maNightWin(x, y){
+  return '<g transform="translate(' + x + ' ' + y + ')"><rect x="-4" y="-3" width="60" height="5" rx="2" fill="#C9B79C"/><rect width="52" height="44" rx="2" fill="#33456E" stroke="#fff" stroke-width="3"/>' +
+    '<circle cx="12" cy="11" r="6" fill="#F6E7A8"/><circle cx="15" cy="9" r="5" fill="#33456E"/><circle cx="38" cy="8" r="1" fill="#fff"/><circle cx="10" cy="33" r="1" fill="#fff"/><circle cx="42" cy="32" r="1.2" fill="#fff"/>' +
+    '<path d="M26 0V44M0 22H52" stroke="#fff" stroke-width="2"/><path d="M-3 2Q4 22 -1 50H9Q12 24 8 2Z" fill="#E9C9B4"/><path d="M55 2Q48 22 53 50H43Q40 24 44 2Z" fill="#E9C9B4"/></g>';
+}
+function maZ(x, y, dl){ return '<text class="fl"' + maVars({ '--dl': dl + 's', '--d': '3s' }) + ' x="' + x + '" y="' + y + '" font-size="12" font-weight="700" fill="#8F6BB0" font-family="system-ui,sans-serif">z</text>'; }
+
+MS_ANIM.art = {
+  cup: [
+    // Around 6 months: a few sips from an open cup that you hold.
+    maKitchen() +
+      maChair(92, 146, { baby: { k: 'a', front: 1, armL: 26, armR: 26,
+        head: maG('fa rm-hide', { '--d': '4s' }, maKidHead({ k: 'a', look: [1.6, 0], mouth: 'smile' })) + maG('fb rm-show', { '--d': '4s' }, maKidHead({ k: 'a', eyes: 'happy', mouth: 'o' })) } }) +
+      maAt(178, 30, .8, maTorso(MA.teal, MA.tealS) + maAdultHead({ style: 'long', look: [-1.8, .8], eyes: 'smile', mouth: 'smile' })) +
+      maG('lp', { '--f': 'translate(16px,6px)', '--t': 'none', '--d': '4s' },
+        '<path d="M184 90Q150 98 120 79" fill="none" stroke="' + MA.teal + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<g transform="rotate(-28 106 72)">' + maCup(106, 78, '#7FB7D0', 12) + '</g>' + maHand(114, 76, 200, 1.1, MA.adA, MA.adAS)) +
+      maBubble(150, 20, 'Tiny sips!', 't1', 1),
+    // From 9 months: they practise with an open cup; praise the sips, not the spills.
+    maKitchen() +
+      maAdult(40, 150, { s: .62, skin: 'B', hair: MA.hairB, shirt: MA.green, shirtS: MA.greenS, face: { look: [1.8, .4], eyes: 'smile', mouth: 'grin' },
+        armL: -30, armR: -30, aL: { f: -30, t: -12, d: '.5s' }, aR: { f: -30, t: -12, d: '.5s' } }) +
+      maChair(144, 146, { baby: { k: 'c', hs: 'curly', look: [0, -.6], mouth: 'o', front: 1, armL: 36, armR: 30, aR: { c: 'lp', f: 30, t: 200, d: '4s' }, propR: maCup(0, 7, MA.gold, 11) },
+        onTray: maG('fb', { '--d': '4s' }, '<ellipse cx="160" cy="87" rx="7" ry="1.8" fill="#BFE0F0"/><path d="M166 91q-2 3 0 4.4q2-1.4 0-4.4z" fill="#9ED0EA"/>') }) +
+      maBubble(70, 24, 'Great sipping!', 't1', -1),
+    // 12 to 18 months: the bedtime bottle goes first, swapped for snuggles and a story.
+    maRoom({ floor: 118 }) + maNightWin(26, 16) +
+      '<path d="M226 118V70" stroke="#8E9AA6" stroke-width="2"/><circle cx="226" cy="64" r="18" fill="#F6E7A8" opacity=".35"/><path d="M216 70h20l-4-14h-12z" fill="#F3DC9E"/>' +
+      maCouch(124, 150, 168, '#8FA9C4') +
+      maAdult(90, 152, { sit: 1, s: .68, skin: 'C', style: 'long', shirt: MA.pink, shirtS: '#963A65', face: { look: [1.6, 1.4], eyes: 'smile', mouth: 'talk', mouthCls: 'tk1' },
+        armL: -20, armR: 108, propR: maBook(0, 2, 30, 'bear', MA.teal) }) +
+      maG('fa rm-hide', { '--d': '6s' }, maSitter(160, 136, { s: .68, k: 'd', hs: 'pig', shirt: MA.yellow, shirtS: MA.yellowS, look: [-.6, .6], mouth: 'o', armL: 20, armR: 150, propR: maBottle(4, -6, -110, .55) })) +
+      maG('fb rm-show', { '--d': '6s' }, maSitter(160, 136, { s: .68, k: 'd', hs: 'pig', shirt: MA.yellow, shirtS: MA.yellowS, look: [-1.6, -.6], eyes: 'happy', mouth: 'grin', armL: 110, armR: 20 }) +
+        maHeart(150, 74, 'fl') + maHeart(170, 78, 'fl', { '--dl': '1.2s' }) + maBubble(112, 30, 'Story time!', '', -1)),
+    // By about 2: an open cup, just like everyone else at the table.
+    maKitchen() +
+      maAdult(70, 150, { s: .7, skin: 'D', hair: MA.hairB, shirt: MA.teal, shirtS: MA.tealS, face: { look: [1.8, .8], eyes: 'smile', mouth: 'smile' },
+        armL: 10, armR: 20, aR: { c: 'lp', f: 20, t: 207, d: '4s' }, propR: maCup(0, -2, '#DDEBF3', 14) }) +
+      maKid(164, 150, { s: .9, k: 'b', hs: 'short', shirt: MA.red, shirtS: '#B84C3C', look: [-1.6, -.6], mouth: 'grin',
+        armL: 20, armR: 14, aL: { c: 'lp', f: 20, t: 198, d: '4s' }, propL: maCup(0, 2, MA.gold, 11) }) +
+      maBubble(96, 22, 'Cheers!', 't1', -1) + maBubble(186, 28, 'Big kid cup!', 't2', -1)
+  ],
+  paci: [
+    // The first months: at naps and bedtime it still helps if it falls out once they're asleep.
+    '<rect width="240" height="150" rx="12" fill="#E9E1D2"/><rect x="34" y="8" width="172" height="134" rx="10" fill="#C9A27C"/><rect x="42" y="16" width="156" height="118" rx="6" fill="#F7F7FA"/>' +
+      '<path d="M54 30h132M54 60h132M54 90h132M54 120h132" stroke="#E6E8F1" stroke-width="5"/>' +
+      '<path d="M101 70Q92 62 88 52" fill="none" stroke="' + MA.onesie + '" stroke-width="8" stroke-linecap="round"/><circle cx="87" cy="49" r="4.6" fill="' + MA.baby + '"/>' +
+      '<path d="M139 70Q148 62 152 52" fill="none" stroke="' + MA.onesie + '" stroke-width="8" stroke-linecap="round"/><circle cx="153" cy="49" r="4.6" fill="' + MA.baby + '"/>' +
+      maG('mv', { o: '120px 66px', '--t': 'scale(1.04,1.03)', '--d': '1.6s' }, '<path d="M98 68Q120 60 142 68L150 122Q120 134 90 122Z" fill="' + MA.onesie + '"/><path d="M120 68V122" stroke="' + MA.onesieS + '" stroke-width="2"/><circle cx="120" cy="70" r="2" fill="' + MA.onesieS + '"/>') +
+      maAt(100, 26, 1, maBabyHead({ eyes: 'shut', mouth: 'smile' })) +
+      maG('fa', { '--d': '6s' }, maPaci(120, 56, .9, MA.teal)) +
+      maG('fb', { '--d': '6s' }, '<g transform="rotate(35 156 82)">' + maPaci(156, 82, .9, MA.teal) + '</g>') +
+      maZ(146, 36, 0) + maZ(156, 30, 1) + maZ(166, 24, 2),
+    // Around 18 months: cut back to naps and bedtime, and keep hands busy with play.
+    maRoom({ win: 20, floor: 112 }) +
+      '<rect x="126" y="66" width="54" height="5" fill="#B99A73"/>' + maPaci(152, 48, 1, MA.teal) + maBin(152, 66, 30, 16, '#E4D2E4') +
+      '<circle cx="152" cy="58" r="4" fill="#fff"/><circle cx="154" cy="56.5" r="3.4" fill="#E4D2E4"/>' +
+      maSitter(84, 140, { s: .8, k: 'c', hs: 'puff', shirt: MA.green, shirtS: MA.greenS, pants: MA.jeans, look: [1.4, 1], mouth: 'grin', armL: 30, armR: 60, aR: { c: 'lp', f: 60, t: 100, d: '3s' }, propR: maBlock(0, 5, 10, MA.red) }) +
+      maBlock(118, 140, 14, MA.teal) + maBlock(118, 126, 14, MA.gold) +
+      maAdult(206, 150, { s: .62, skin: 'D', hair: MA.hairB, shirt: MA.teal, shirtS: MA.tealS, face: { look: [-1.8, .8], eyes: 'smile', mouth: 'talk', mouthCls: 'tk1' }, armL: 40 }) +
+      maBubble(160, 22, 'Paci is for sleep', 't1', 1) + maBubble(96, 30, 'Look, a tower!', 't2', -1),
+    // Make it an event: pacifiers in the box for the Binky Fairy, and a new teddy.
+    maRoom({ win: 172, plant: 206, floor: 116 }) +
+      maBox(136, 146, 40, 30) + maPic('star', 136, 131, 1) +
+      maG('fa rm-hide', { '--d': '6s' }, maKid(96, 146, { s: .95, k: 'a', hs: 'bob', shirt: MA.pink, shirtS: '#963A65', look: [1.6, 1.2], mouth: 'o', armL: 14, armR: 50, aR: { c: 'lp', f: 40, t: 70, d: '6s' }, propR: maPaci(0, 4, .8, MA.teal) }) +
+        maBubble(80, 26, 'Bye-bye, paci!', '', -1)) +
+      maG('fb rm-show', { '--d': '6s' }, maKid(96, 146, { s: .95, k: 'a', hs: 'bob', shirt: MA.pink, shirtS: '#963A65', eyes: 'happy', mouth: 'grin', part: 'body' }) + maTeddy(96, 122, .75) +
+        maKid(96, 146, { s: .95, k: 'a', shirt: MA.pink, armL: -40, armR: -40, part: 'arms' }) +
+        maSparkle(66, 74, 'fl') + maSparkle(128, 70, 'fl', { '--dl': '1s' }) + maBubble(80, 26, 'My new teddy!', '', -1)),
+    // Have a new comfort ready at bedtime, like a favourite stuffed animal.
+    maRoom({ floor: 120 }) + maNightWin(172, 16) +
+      '<rect x="14" y="70" width="12" height="62" rx="4" fill="#C9A27C"/><rect x="18" y="118" width="144" height="10" fill="#B48D66"/><path d="M24 128v10M156 128v10" stroke="#B48D66" stroke-width="5"/>' +
+      '<rect x="22" y="96" width="136" height="24" rx="6" fill="#F4F1EA"/><rect x="26" y="84" width="28" height="14" rx="6" fill="#fff" stroke="#E2DACB"/>' +
+      maSitter(62, 112, { s: .72, k: 'b', hs: 'curly', shirt: MA.onesie, shirtS: MA.onesieS, armL: 10, armR: 10,
+        head: maG('fa rm-hide', { '--d': '6s' }, maKidHead({ k: 'b', hs: 'curly', look: [1.4, -1], mouth: 'smile' })) + maG('fb rm-show', { '--d': '6s' }, maKidHead({ k: 'b', hs: 'curly', eyes: 'shut', mouth: 'smile' })) }) +
+      '<path d="M40 96h118v24H40z" fill="#C8A9D9"/><path d="M40 96h118" stroke="#B394C6" stroke-width="3"/>' +
+      maTeddy(62, 104, .6) + '<circle cx="54" cy="96" r="2.8" fill="' + MK.b[0] + '"/><circle cx="70" cy="96" r="2.8" fill="' + MK.b[0] + '"/>' +
+      '<rect x="154" y="88" width="10" height="44" rx="4" fill="#C9A27C"/>' +
+      maAdult(128, 124, { sit: 1, s: .66, skin: 'A', hair: MA.hairA, shirt: MA.green, shirtS: MA.greenS, face: { look: [-1.8, .6], eyes: 'smile', mouth: 'talk', mouthCls: 'tk1' },
+        armL: 100, armR: -10, propL: maBook(0, 2, 24, 'duck', MA.gold) }) +
+      maHeart(96, 52, 'fl') + maG('fb', { '--d': '6s' }, maZ(40, 60, 0) + maZ(48, 52, 1)) +
+      maBubble(150, 20, 'Night night, Bear', 't1', -1)
+  ]
+};
+
 window.NaperMsAnim = {
   svg: function(id, dom, i){
     var a = MS_ANIM[id] && MS_ANIM[id][dom] && MS_ANIM[id][dom][i];
