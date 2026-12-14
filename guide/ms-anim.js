@@ -1549,7 +1549,7 @@ MS_ANIM.art = {
       maCouch(124, 150, 168, '#8FA9C4') +
       maAdult(90, 152, { sit: 1, s: .68, skin: 'C', style: 'long', shirt: MA.pink, shirtS: '#963A65', face: { look: [1.6, 1.4], eyes: 'smile', mouth: 'talk', mouthCls: 'tk1' },
         armL: -20, armR: 108, propR: maBook(0, 2, 30, 'bear', MA.teal) }) +
-      maG('fa rm-hide', { '--d': '6s' }, maSitter(160, 136, { s: .68, k: 'd', hs: 'pig', shirt: MA.yellow, shirtS: MA.yellowS, look: [-.6, .6], mouth: 'o', armL: 20, armR: 150, propR: maBottle(4, -6, -110, .55) })) +
+      maG('fa rm-hide', { '--d': '6s' }, maSitter(160, 136, { s: .68, k: 'd', hs: 'pig', shirt: MA.yellow, shirtS: MA.yellowS, look: [-.6, .6], mouth: 'o', armL: 20, armR: 150 }) + maBottle(171, 104, -110, .55)) +
       maG('fb rm-show', { '--d': '6s' }, maSitter(160, 136, { s: .68, k: 'd', hs: 'pig', shirt: MA.yellow, shirtS: MA.yellowS, look: [-1.6, -.6], eyes: 'happy', mouth: 'grin', armL: 110, armR: 20 }) +
         maHeart(150, 74, 'fl') + maHeart(170, 78, 'fl', { '--dl': '1.2s' }) + maBubble(112, 30, 'Story time!', '', -1)),
     // By about 2: an open cup, just like everyone else at the table.
