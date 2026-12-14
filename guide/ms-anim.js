@@ -1539,7 +1539,7 @@ MS_ANIM.art = {
     // From 9 months: they practise with an open cup; praise the sips, not the spills.
     maKitchen() +
       maAdult(40, 150, { s: .62, skin: 'B', hair: MA.hairB, shirt: MA.green, shirtS: MA.greenS, face: { look: [1.8, .4], eyes: 'smile', mouth: 'grin' },
-        armL: -30, armR: -30, aL: { f: -30, t: -12, d: '.5s' }, aR: { f: -30, t: -12, d: '.5s' } }) +
+        armL: 150, armR: 150, aL: { f: 140, t: 168, d: '.5s' }, aR: { f: 140, t: 168, d: '.5s', dl: '.25s' } }) +
       maChair(144, 146, { baby: { k: 'c', hs: 'curly', look: [0, -.6], mouth: 'o', front: 1, armL: 36, armR: 30, aR: { c: 'lp', f: 30, t: 200, d: '4s' }, propR: maCup(0, 7, MA.gold, 11) },
         onTray: maG('fb', { '--d': '4s' }, '<ellipse cx="160" cy="87" rx="7" ry="1.8" fill="#BFE0F0"/><path d="M166 91q-2 3 0 4.4q2-1.4 0-4.4z" fill="#9ED0EA"/>') }) +
       maBubble(70, 24, 'Great sipping!', 't1', -1),
@@ -1555,7 +1555,7 @@ MS_ANIM.art = {
     // By about 2: an open cup, just like everyone else at the table.
     maKitchen() +
       maAdult(70, 150, { s: .7, skin: 'D', hair: MA.hairB, shirt: MA.teal, shirtS: MA.tealS, face: { look: [1.8, .8], eyes: 'smile', mouth: 'smile' },
-        armL: 10, armR: 20, aR: { c: 'lp', f: 20, t: 207, d: '4s' }, propR: maCup(0, -2, '#DDEBF3', 14) }) +
+        armL: 10, armR: 20, aR: { c: 'lp', f: 20, t: 207, d: '4s' }, propR: maCup(0, -2, '#7FB7D0', 13) }) +
       maKid(164, 150, { s: .9, k: 'b', hs: 'short', shirt: MA.red, shirtS: '#B84C3C', look: [-1.6, -.6], mouth: 'grin',
         armL: 20, armR: 14, aL: { c: 'lp', f: 20, t: 198, d: '4s' }, propL: maCup(0, 2, MA.gold, 11) }) +
       maBubble(96, 22, 'Cheers!', 't1', -1) + maBubble(186, 28, 'Big kid cup!', 't2', -1)
@@ -1584,7 +1584,7 @@ MS_ANIM.art = {
       maBox(136, 146, 40, 30) + maPic('star', 136, 131, 1) +
       maG('fa rm-hide', { '--d': '6s' }, maKid(96, 146, { s: .95, k: 'a', hs: 'bob', shirt: MA.pink, shirtS: '#963A65', look: [1.6, 1.2], mouth: 'o', armL: 14, armR: 50, aR: { c: 'lp', f: 40, t: 70, d: '6s' }, propR: maPaci(0, 4, .8, MA.teal) }) +
         maBubble(80, 26, 'Bye-bye, paci!', '', -1)) +
-      maG('fb rm-show', { '--d': '6s' }, maKid(96, 146, { s: .95, k: 'a', hs: 'bob', shirt: MA.pink, shirtS: '#963A65', eyes: 'happy', mouth: 'grin', part: 'body' }) + maTeddy(96, 122, .75) +
+      maG('fb rm-show', { '--d': '6s' }, maKid(96, 146, { s: .95, k: 'a', hs: 'bob', shirt: MA.pink, shirtS: '#963A65', eyes: 'happy', mouth: 'grin', part: 'body' }) + maTeddy(96, 126, .9) +
         maKid(96, 146, { s: .95, k: 'a', shirt: MA.pink, armL: -40, armR: -40, part: 'arms' }) +
         maSparkle(66, 74, 'fl') + maSparkle(128, 70, 'fl', { '--dl': '1s' }) + maBubble(80, 26, 'My new teddy!', '', -1)),
     // Have a new comfort ready at bedtime, like a favourite stuffed animal.
