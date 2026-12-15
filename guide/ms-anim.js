@@ -1603,6 +1603,62 @@ MS_ANIM.art = {
   ]
 };
 
+// A flower on a stem, base at x, y, height h.
+function maFlower(x, y, c, h){ h = h || 22; return '<path d="M' + x + ' ' + y + 'V' + (y - h) + '" stroke="#6E9C78" stroke-width="2.2"/><path d="M' + x + ' ' + (y - 8) + 'q6-5 9-2q-4 4-9 2z" fill="#7FAF82"/>' +
+  '<g transform="translate(' + x + ' ' + (y - h) + ')">' + [0, 72, 144, 216, 288].map(function(a){ return '<ellipse cy="-4.5" rx="3.2" ry="4.6" fill="' + c + '" transform="rotate(' + a + ')"/>'; }).join('') + '<circle r="2.8" fill="' + MA.gold + '"/></g>'; }
+// A small chapter book held closed, centre 0, 0, for a hand prop.
+function maChapterBook(c){ return '<rect x="-9" y="-12" width="18" height="24" rx="2" fill="' + (c || MA.red) + '"/><rect x="-6" y="-8" width="12" height="5" rx="1" fill="#fff" opacity=".8"/><path d="M-9 9h18" stroke="#fff" stroke-opacity=".5"/>'; }
+MS_ANIM.art.lang = [
+  // Birth to 6 months: talk, sing and answer their coos.
+  maRoom({ win: 150, floor: 118 }) + '<ellipse cx="78" cy="132" rx="60" ry="9" fill="' + MA.mat + '"/>' +
+    maBabyOnBack(52, 122, { kick: 1, wave: 1.3, mouth: 'o', mouthCls: 'tk1', tilt: -70 }) +
+    maAdult(176, 152, { sit: 1, s: .64, skin: 'C', style: 'long', shirt: MA.green, shirtS: MA.greenS, face: { look: [-1.8, 1.2], mouth: 'talk', mouthCls: 'tk2' }, armL: 40, armR: 16 }) +
+    maNote(132, 64, 0) + maNote(146, 50, 1.4, 12) +
+    maBubble(70, 70, 'aah!', 't1', 1) + maBubble(170, 22, 'Hello, sweet pea!', 't2', 1),
+  // Around 1: they point and name, you answer.
+  maPark({ tree: 30 }) + maDog(66, 132, .8, 1) +
+    maKid(124, 140, { s: .72, k: 'b', hs: 'short', shirt: MA.yellow, shirtS: MA.yellowS, look: [-1.6, 0], mouth: 'o', mouthCls: 'tk1', armL: 96, armR: 14 }) +
+    maAdult(196, 150, { s: .66, skin: 'B', hair: MA.hairB, style: 'curly', shirt: MA.teal, shirtS: MA.tealS, face: { look: [-1.8, .8], mouth: 'talk', mouthCls: 'tk2' }, armL: 30 }) +
+    maBubble(110, 44, 'Dog!', 't1', 1) + maBubble(160, 22, 'Yes! A fluffy dog!', 't2', 1),
+  // 2 to 3: repeat their words and add a little more.
+  maPark({ sun: 34, bush: 216 }) + maFlower(40, 134, MA.red, 24) + maFlower(54, 138, MA.pink, 18) + maFlower(150, 138, MA.red, 20) + maFlower(164, 136, '#8F6BB0', 26) +
+    maKid(92, 142, { s: .78, k: 'd', hs: 'pig', shirt: MA.teal, shirtS: MA.tealS, look: [1.4, -.4], mouth: 'grin', armL: 14, armR: 80, propR: maFlower(0, 6, MA.red, 16) }) +
+    maAdult(196, 152, { sit: 1, s: .64, shirt: MA.red, shirtS: '#B84C3C', face: { look: [-1.8, .4], mouth: 'talk', mouthCls: 'tk2' }, armL: 20, armR: 14 }) +
+    maBubble(80, 30, 'Pretty flower!', 't1', 1) + maBubble(170, 22, 'A pretty red flower!', 't2', 1),
+  // 4 to 5: they tell stories; a puppet show with a teddy.
+  maRoom({ win: 18, floor: 120 }) +
+    maKid(158, 128, { s: .86, k: 'c', hs: 'curly', shirt: MA.pink, shirtS: '#963A65', look: [-1.4, -.6], mouth: 'talk', mouthCls: 'tk', armL: 150, armR: 10, aL: { c: 'lp', f: 150, t: 160, d: '1.2s' }, propL: maTeddy(0, 12, .7) }) +
+    maBox(158, 140, 76, 34) + '<text x="158" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#8E6236" font-family="system-ui,sans-serif">SHOW</text>' +
+    maAdult(58, 152, { sit: 1, s: .62, skin: 'A', hair: MA.hairA, shirt: MA.teal, shirtS: MA.tealS, face: { look: [1.8, 0], eyes: 'smile', mouth: 'grin' },
+      armL: -30, armR: -30, aL: { f: -30, t: -18, d: '.5s' }, aR: { f: -30, t: -18, d: '.5s' } }) +
+    maBubble(166, 26, 'The bear got lost...', 't1', 1) + maBubble(166, 26, 'Then he found home!', 't2', 1),
+  // School age: reading out loud, smoothly, on their own.
+  maRoom({ plant: 206, floor: 122 }) + maCouch(112, 146, 160, '#8FA9C4') +
+    maSitter(84, 128, { s: .86, k: 'b', hs: 'bob', shirt: MA.green, shirtS: MA.greenS, pants: MA.jeans, look: [.6, 1.6], mouth: 'talk', mouthCls: 'tk1', armL: -40, armR: -40, front: 1,
+      propL: '<g transform="translate(10 -2)">' + maBook(0, 4, 30, 'cat', MA.red) + '</g>' }) +
+    maAdult(150, 152, { sit: 1, s: .64, skin: 'D', hair: MA.hairB, shirt: MA.yellow, shirtS: MA.yellowS, face: { look: [-1.8, 1], eyes: 'smile', mouth: 'smile' }, armL: 16, armR: 10 }) +
+    maHeart(176, 70, 'fl') + maBubble(80, 26, '"Off we go!" said Cat.', 't1', 1),
+  // By fifth grade: planned talks to the class.
+  '<rect width="240" height="150" rx="12" fill="#F1E9DC"/><rect x="10" y="14" width="96" height="58" rx="4" fill="#3F5F4E" stroke="#B99A73" stroke-width="4"/>' +
+    '<path d="M22 32h40M22 44h56M22 56h30" stroke="#E8EFE9" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+    '<rect x="150" y="20" width="76" height="58" rx="3" fill="#fff" stroke="#D3C0A1"/><circle cx="188" cy="48" r="13" fill="#E2B86B"/><ellipse cx="188" cy="48" rx="24" ry="6" fill="none" stroke="#B98A55" stroke-width="3" transform="rotate(-14 188 48)"/>' +
+    '<circle cx="164" cy="30" r="1.4" fill="' + MA.gold + '"/><circle cx="214" cy="66" r="1.4" fill="' + MA.gold + '"/>' +
+    '<path d="M0 122H240V138Q240 150 228 150H12Q0 150 0 138Z" fill="' + MA.floor + '"/>' +
+    maKid(124, 146, { s: 1.04, k: 'a', hs: 'short', shirt: MA.red, shirtS: '#B84C3C', look: [-.8, 0], mouth: 'talk', mouthCls: 'tk', armL: 14, armR: 112, aR: { f: 104, t: 120, d: '1.6s' } }) +
+    maBubble(76, 96, 'Saturn has rings!', 't1', -1) + maBubble(76, 96, 'Any questions?', 't2', -1),
+  // Bilingual: a grandparent reads in the home language.
+  maRoom({ win: 26, floor: 120 }) + maCouch(130, 148, 160, '#C27A63') +
+    maAdult(110, 152, { sit: 1, s: .66, skin: 'A', hair: '#C8C2BA', style: 'long', shirt: '#8F6BB0', shirtS: '#765897', face: { look: [1.4, 1.4], mouth: 'talk', mouthCls: 'tk' },
+      armL: -16, armR: 104, propR: maBook(0, 2, 30, 'duck', MA.gold) }) +
+    maSitter(168, 132, { s: .66, k: 'a', hs: 'short', shirt: MA.yellow, shirtS: MA.yellowS, look: [-1.6, -.6], eyes: 'open', mouth: 'smile', armL: 30, armR: 20 }) +
+    maHeart(186, 76, 'fl') + maBubble(120, 26, 'Érase una vez...', '', -1),
+  // Bilingual: mixing words from both languages is normal.
+  maKitchen() + maTable(120, 150, 130, 34) + maCup(96, 115, '#7FB7D0', 11) + maBowl(150, 118, '#F1E5F1', MA.red) +
+    maKid(64, 150, { s: .86, k: 'c', hs: 'short', shirt: MA.green, shirtS: MA.greenS, look: [1.6, -.4], mouth: 'talk', mouthCls: 'tk1', armL: 14, armR: 70, propR: maCup(0, 4, MA.gold, 11) }) +
+    maAdult(190, 150, { s: .68, skin: 'B', hair: MA.hairB, style: 'long', shirt: MA.pink, shirtS: '#963A65', face: { look: [-1.8, .8], mouth: 'talk', mouthCls: 'tk2' }, armL: 20, armR: 10 }) +
+    maBubble(70, 30, 'More agua, please!', 't1', 1) + maBubble(170, 22, 'More water? Here!', 't2', 1)
+];
+
 window.NaperMsAnim = {
   svg: function(id, dom, i){
     var a = MS_ANIM[id] && MS_ANIM[id][dom] && MS_ANIM[id][dom][i];
