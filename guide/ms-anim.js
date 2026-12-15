@@ -1613,7 +1613,7 @@ MS_ANIM.art.lang = [
   maRoom({ win: 150, floor: 118 }) + '<ellipse cx="78" cy="132" rx="60" ry="9" fill="' + MA.mat + '"/>' +
     maBabyOnBack(52, 122, { kick: 1, wave: 1.3, mouth: 'o', mouthCls: 'tk1', tilt: -70 }) +
     maAdult(176, 152, { sit: 1, s: .64, skin: 'C', style: 'long', shirt: MA.green, shirtS: MA.greenS, face: { look: [-1.8, 1.2], mouth: 'talk', mouthCls: 'tk2' }, armL: 40, armR: 16 }) +
-    maNote(132, 64, 0) + maNote(146, 50, 1.4, 12) +
+    maNote(112, 64, 0) + maNote(126, 50, 1.4, 12) +
     maBubble(70, 70, 'aah!', 't1', 1) + maBubble(170, 22, 'Hello, sweet pea!', 't2', 1),
   // Around 1: they point and name, you answer.
   maPark({ tree: 30 }) + maDog(66, 132, .8, 1) +
@@ -1639,13 +1639,13 @@ MS_ANIM.art.lang = [
     maAdult(150, 152, { sit: 1, s: .64, skin: 'D', hair: MA.hairB, shirt: MA.yellow, shirtS: MA.yellowS, face: { look: [-1.8, 1], eyes: 'smile', mouth: 'smile' }, armL: 16, armR: 10 }) +
     maHeart(176, 70, 'fl') + maBubble(80, 26, '"Off we go!" said Cat.', 't1', 1),
   // By fifth grade: planned talks to the class.
-  '<rect width="240" height="150" rx="12" fill="#F1E9DC"/><rect x="10" y="14" width="96" height="58" rx="4" fill="#3F5F4E" stroke="#B99A73" stroke-width="4"/>' +
-    '<path d="M22 32h40M22 44h56M22 56h30" stroke="#E8EFE9" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
-    '<rect x="150" y="20" width="76" height="58" rx="3" fill="#fff" stroke="#D3C0A1"/><circle cx="188" cy="48" r="13" fill="#E2B86B"/><ellipse cx="188" cy="48" rx="24" ry="6" fill="none" stroke="#B98A55" stroke-width="3" transform="rotate(-14 188 48)"/>' +
-    '<circle cx="164" cy="30" r="1.4" fill="' + MA.gold + '"/><circle cx="214" cy="66" r="1.4" fill="' + MA.gold + '"/>' +
+  '<rect width="240" height="150" rx="12" fill="#F1E9DC"/><rect x="10" y="10" width="84" height="46" rx="4" fill="#3F5F4E" stroke="#B99A73" stroke-width="4"/>' +
+    '<path d="M20 24h36M20 34h50M20 44h28" stroke="#E8EFE9" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+    '<rect x="168" y="12" width="62" height="50" rx="3" fill="#fff" stroke="#D3C0A1"/><circle cx="199" cy="37" r="11" fill="#E2B86B"/><ellipse cx="199" cy="37" rx="20" ry="5" fill="none" stroke="#B98A55" stroke-width="3" transform="rotate(-14 199 37)"/>' +
+    '<circle cx="178" cy="21" r="1.4" fill="' + MA.gold + '"/><circle cx="222" cy="54" r="1.4" fill="' + MA.gold + '"/>' +
     '<path d="M0 122H240V138Q240 150 228 150H12Q0 150 0 138Z" fill="' + MA.floor + '"/>' +
-    maKid(124, 146, { s: 1.04, k: 'a', hs: 'short', shirt: MA.red, shirtS: '#B84C3C', look: [-.8, 0], mouth: 'talk', mouthCls: 'tk', armL: 14, armR: 112, aR: { f: 104, t: 120, d: '1.6s' } }) +
-    maBubble(76, 96, 'Saturn has rings!', 't1', -1) + maBubble(76, 96, 'Any questions?', 't2', -1),
+    maKid(156, 146, { s: 1.04, k: 'a', hs: 'short', shirt: MA.red, shirtS: '#B84C3C', look: [-.8, 0], mouth: 'talk', mouthCls: 'tk', armL: 14, armR: 112, aR: { f: 104, t: 120, d: '1.6s' } }) +
+    maBubble(72, 74, 'Saturn has rings!', 't1', 1) + maBubble(72, 74, 'Any questions?', 't2', 1),
   // Bilingual: a grandparent reads in the home language.
   maRoom({ win: 26, floor: 120 }) + maCouch(130, 148, 160, '#C27A63') +
     maAdult(110, 152, { sit: 1, s: .66, skin: 'A', hair: '#C8C2BA', style: 'long', shirt: '#8F6BB0', shirtS: '#765897', face: { look: [1.4, 1.4], mouth: 'talk', mouthCls: 'tk' },
