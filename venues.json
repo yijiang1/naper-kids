@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08",
+  "generated_at": "2026-12-15",
   "center": {
     "lat": 41.7508,
     "lng": -88.1535
@@ -3745,11 +3745,11 @@
       "note": "One-night holiday party on Dec 11, 2026, with the whole museum open: a timed Santa visit, sock skating, cookie decorating with cocoa, ornament making and reindeer games. Buy a timed ticket to see Santa, or an event-only ticket.",
       "cost": "$22 nonmembers, $10 members; under 1 free but needs a ticket",
       "age": "Kids",
-      "indoor": true,
       "season": {
         "from": 12,
         "to": 12
-      }
+      },
+      "indoor": true
     },
     {
       "id": "naperville-library-winter-reading",
@@ -3763,11 +3763,11 @@
       "note": "Free winter challenge, Dec 15, 2026 to Jan 31, 2027: read on any 30 days to earn prizes, including a free book and a grand-prize drawing. Runs at all three branches; the pin is Nichols Library. A caregiver registers each child.",
       "cost": "Free",
       "age": "Kids and teens",
-      "indoor": true,
       "season": {
         "from": 12,
         "to": 1
-      }
+      },
+      "indoor": true
     },
     {
       "id": "aurora-festival-of-lights",
@@ -3883,11 +3883,14 @@
     },
     {
       "id": "sensory-garden-playground-lisle",
+      "place_id": "ChIJlf9fAZdWDogRYyXNZjEwFV4",
       "name": "Sensory Garden Playground (Play for All)",
       "category": "Parks & Playgrounds",
-      "lat": 41.812696,
-      "lng": -88.111504,
+      "lat": 41.8129351,
+      "lng": -88.1110992,
       "address": "2751 International Dr, Lisle, IL 60532",
+      "rating": 4.8,
+      "phone": "(630) 690-4880",
       "website": "https://playforalldupage.org/",
       "note": "All-inclusive playground built for kids of all abilities, with a sound garden, fragrance garden and high-back swings, and separate areas for ages 2–5 and 5–12. Run by the Wheaton Park District with WDSRA.",
       "cost": "Free (donations welcome)",
@@ -3919,11 +3922,11 @@
       "note": "One afternoon on Dec 12, 2026: cookie making with Mrs. Claus, photos with Santa, an elf craft workshop, a candy cane hunt and reindeer games. Register by 5 PM Dec 11 for the lower price.",
       "cost": "$20 per child if registered by Dec 11, $25 at the door",
       "age": "2–10",
-      "indoor": true,
       "season": {
         "from": 12,
         "to": 12
-      }
+      },
+      "indoor": true
     },
     {
       "id": "blackwell-mount-hoy-snow-tubing",
@@ -4082,12 +4085,15 @@
     },
     {
       "id": "pelican-harbor-bolingbrook",
+      "place_id": "ChIJvX4LHm1ZDogR_Z1mB3sWt-k",
       "name": "Pelican Harbor Indoor/Outdoor Aquatic Park",
       "category": "Splash Pads & Pools",
-      "lat": 41.694707,
-      "lng": -88.109857,
-      "address": "200 S Lindsey Ln, Bolingbrook, IL 60440",
-      "website": "https://www.bolingbrookparks.org/facilities/pelican-harbor",
+      "lat": 41.6942404,
+      "lng": -88.1083124,
+      "address": "200 Lindsey Ln, Bolingbrook, IL 60440",
+      "rating": 4.4,
+      "phone": "(630) 739-1700",
+      "website": "https://bolingbrookparks.org/facilities/pelican-harbor/",
       "note": "Warm indoor zero-depth pool with tumble buckets, a tot slide and an enclosed slide, open year-round. In summer the outdoor side adds a lazy river, speed slides, a sprayground and a sand playground.",
       "cost": "Open-swim rates not posted; check website",
       "age": "All ages; enclosed slide 42 in.+",
@@ -4129,12 +4135,15 @@
     },
     {
       "id": "cypress-cove-woodridge",
+      "place_id": "ChIJg9QTZnhQDogRwqIf0hpzThs",
       "name": "Cypress Cove Family Aquatic Park",
       "category": "Splash Pads & Pools",
-      "lat": 41.73472,
-      "lng": -88.03778,
-      "address": "8301 S Janes Ave, Woodridge, IL 60517",
-      "website": "https://www.woodridgeparks.org/",
+      "lat": 41.7346848,
+      "lng": -88.0378242,
+      "address": "8301 Janes Ave, Woodridge, IL 60517",
+      "rating": 4.5,
+      "phone": "(630) 353-3350",
+      "website": "http://www.cypresscove.org/",
       "note": "The Woodridge Park District's outdoor family water park, open in summer. Season, hours and prices aren't posted on a current official page.",
       "cost": "Not posted; check website",
       "age": "All ages",
@@ -4194,7 +4203,7 @@
       "phone": "(630) 527-3000",
       "website": "https://www.endeavorhealth.org/locations/edward-hospital-emergency-pediatric-emergency-department",
       "rating": 3.6,
-      "rating_count": 1010,
+      "rating_count": 1014,
       "hours": "ER open 24/7",
       "insurance": {
         "summary": "List not readable here; call to check your plan",
@@ -4432,7 +4441,7 @@
       "phone": "(630) 470-4878",
       "website": "https://pmpediatriccare.com/location/naperville/",
       "rating": 4.6,
-      "rating_count": 1303,
+      "rating_count": 1306,
       "hours": "Mon–Sat 10 AM–10 PM, Sun 8 AM–10 PM (final registration 20 min before close)",
       "age": "0–26",
       "insurance": {
@@ -4499,7 +4508,7 @@
       "phone": "(630) 984-9480",
       "website": "https://www.afcurgentcare.com/naperville/patient-services/childrens-urgent-care/",
       "rating": 4.5,
-      "rating_count": 343,
+      "rating_count": 348,
       "insurance": {
         "summary": "Seven carriers including Medicare; self-pay available",
         "plans": [
@@ -4657,7 +4666,7 @@
       "phone": "(630) 778-9500",
       "website": "https://www.endeavorhealth.org/providers/cory-grathwol",
       "rating": 4.9,
-      "rating_count": 395,
+      "rating_count": 400,
       "insurance": {
         "summary": "No list published; call the office",
         "medicaid": "unknown",
@@ -7658,7 +7667,7 @@
       "lat": 41.8810754,
       "lng": -87.6793454,
       "address": "6 S Hoyne Ave, Chicago, IL 60612",
-      "rating": 4.3,
+      "rating": 4.4,
       "phone": "(312) 746-6800",
       "website": "https://www.chipublib.org/locations/48/",
       "hours": null,
@@ -7740,8 +7749,8 @@
       "place_id": "ChIJ_z4pNgCvD4gRafVNJG8lO0U",
       "name": "Andretti Indoor Karting & Games Schaumburg",
       "category": "Bowling & Arcades",
-      "lat": 42.0617253,
-      "lng": -88.0433275,
+      "lat": 42.060691,
+      "lng": -88.0433547,
       "address": "1441 Thoreau Dr N, Schaumburg, IL 60173",
       "rating": 4.3,
       "phone": "(872) 358-3278",
@@ -8440,7 +8449,7 @@
       "lat": 41.8696886,
       "lng": -88.3113724,
       "address": "1925 S Batavia Ave, Geneva, IL 60134",
-      "rating": 4.7,
+      "rating": 4.8,
       "phone": "(630) 232-5980",
       "website": "https://kaneforest.com/fabyan-windmill",
       "hours": null,
@@ -9247,6 +9256,74 @@
       "cost": "",
       "age": "",
       "rating_count": 1140
+    },
+    {
+      "id": "nathan-hale-park",
+      "place_id": "ChIJB2N5ndU2DogRquhYAOYcjFM",
+      "name": "Nathan Hale Park",
+      "category": "Splash Pads & Pools",
+      "lat": 41.7795601,
+      "lng": -87.7789281,
+      "address": "6258 W 62nd St, Chicago, IL 60638",
+      "rating": 4.4,
+      "phone": "(773) 229-1032",
+      "website": "https://www.chicagoparkdistrict.com/parks-facilities/hale-nathan-park",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 364
+    },
+    {
+      "id": "rainforest-cafe",
+      "place_id": "ChIJSTI1ALMsDogRt70Y6sSLz-s",
+      "name": "Rainforest Cafe",
+      "category": "Restaurants",
+      "lat": 41.8927342,
+      "lng": -87.6309371,
+      "address": "605 N Clark St, Chicago, IL 60654",
+      "rating": 3.9,
+      "phone": "(847) 855-7800",
+      "website": "http://www.rainforestcafe.com/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 2419
+    },
+    {
+      "id": "wildberry-pancakes-and-cafe",
+      "place_id": "ChIJQaMwp1XTD4gRLwq4OgyGqkI",
+      "name": "Wildberry Pancakes and Cafe",
+      "category": "Restaurants",
+      "lat": 41.8977357,
+      "lng": -87.6220889,
+      "address": "196 E Pearson St, Chicago, IL 60611",
+      "rating": 4.6,
+      "phone": "(312) 470-0590",
+      "website": "http://wildberrycafe.com/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 5011
+    },
+    {
+      "id": "griddle-24",
+      "place_id": "ChIJc96d6krTD4gRgX9JTfI-cO4",
+      "name": "Griddle 24",
+      "category": "Restaurants",
+      "lat": 41.896781,
+      "lng": -87.6369655,
+      "address": "334 W Chicago Ave, Chicago, IL 60654",
+      "rating": 4.3,
+      "phone": "(872) 259-9602",
+      "website": "https://www.griddle24.com/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 2721
     }
   ]
 }
