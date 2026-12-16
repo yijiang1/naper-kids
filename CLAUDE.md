@@ -153,6 +153,10 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   `<script type="text/x-lazy" id="ms-anim-js">` tag: `tools.js` loads it the
   first time someone opens a How to help, so other visits don't download it.
   Rerun `build_guide.py` after editing it.
+  It also holds `MS_ANIM.art`, looping drawings for articles: an article puts
+  `<figure class="art-anim"><span class="ms-anim-slot" data-a="art NAME I"></span><figcaption>...`
+  (in a `div.anim-row`), and `tools.js` loads `ms-anim.js` when one of those
+  figures comes near the screen.
 - **Tools** are `<div data-tool="id"></div>` in an article body; `tools.js`
   draws them into every `div[data-tool]` (the hub's links to them use
   `data-tool-link`: before Dec 2026 they used `data-tool` too and every tool

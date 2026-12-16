@@ -332,6 +332,13 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 @keyframes ma-tk1{0%,6%,38%,100%{transform:scaleY(.4);}12%,20%,28%{transform:none;}16%,24%,32%{transform:scaleY(.6);}}
 .ms-anim .tk2{animation:ma-tk2 4.4s linear infinite;}
 @keyframes ma-tk2{0%,58%,92%,100%{transform:scaleY(.35);}64%,72%,80%{transform:none;}68%,76%,84%{transform:scaleY(.5);}}
+/* Looping drawings in an article: two captioned pictures a row, one on narrow phones. */
+.anim-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 24px;}
+.art-anim{margin:0;}
+.art-anim .ms-anim,.art-anim .ms-anim-slot{display:block;width:100%;max-width:none;height:auto;aspect-ratio:240/150;margin:0;border-radius:12px;}
+.art-anim .ms-anim-slot{background:#F6F0E6;}
+.art-anim figcaption{font-size:13.5px;line-height:1.45;color:var(--ink-soft);margin-top:6px;}
+@media (max-width:460px){.anim-row{grid-template-columns:1fr;}}
 .ms-cdc{margin:0 0 12px;font-size:13.5px;}
 .qs-group .ms-cdc{margin:-2px 10px 10px;}
 .ms-progress{height:10px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin:6px 0 4px;}
