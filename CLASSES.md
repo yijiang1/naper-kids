@@ -13,7 +13,7 @@ ratings, reviews or images were copied from naperkids.com.
 Keep this file current: when a lead below gets added to `classes.json`,
 delete it here; when one is ruled out, add it with the reason.
 
-## On the page now (181)
+## On the page now (180)
 
 | Category | Places |
 |---|---|
@@ -24,7 +24,7 @@ delete it here; when one is ruled out, add it with the reason.
 | Martial Arts | 16 |
 | Swimming | 16 |
 | Art | 13 |
-| STEM & Coding | 13 |
+| STEM & Coding | 12 |
 | Tutoring & Academics | 13 |
 | Cooking | 4 |
 | Horseback Riding | 3 |
@@ -48,14 +48,17 @@ delete it here; when one is ruled out, add it with the reason.
 
 ## Worth a second look
 
-- **Kids STEM Studio:** its site footer carried links to
-  unrelated gambling sites when read, which may mean the site was hacked.
-  The programs themselves looked current. Re-check before the next update.
 - **Aurora STEAM Academy:** free, but open to Aurora students only.
 - **Forest Preserve District of DuPage County camps:** the town is set to
   "DuPage County" because camps run at several preserves.
 - Many entries list 2026 dates only (summer camps especially). Re-check in
   spring 2027 when 2027 schedules post.
+
+## Removed (1)
+
+| Lead | Why it was taken off |
+|---|---|
+| Kids STEM Studio (Naperville) | Its site footer carried links to unrelated gambling sites when read on 2026-12-18, which may mean the site was hacked. The programs looked current, but the listing was taken off so parents aren't sent there. Add it back once the site is clean. |
 
 ## Not checked (3)
 

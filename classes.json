@@ -2632,33 +2632,6 @@
    "lead": "naperkids"
   },
   {
-   "id": "kids-stem-studio-naperville",
-   "name": "Kids STEM Studio",
-   "category": "STEM & Coding",
-   "offers": [
-    "robotics",
-    "coding",
-    "game design",
-    "minecraft",
-    "engineering"
-   ],
-   "formats": [
-    "classes",
-    "camps"
-   ],
-   "ages": "children ages 4-14; summer camp for grades 1-7",
-   "age_min": 4,
-   "age_max": 14,
-   "town": "Naperville",
-   "address": "2960 Artesian Rd, Unit 120, Naperville, IL 60564",
-   "phone": "(312) 757-5000",
-   "website": "https://kidsstemstudio.com/naperville/",
-   "note": "Weekly STEM classes, after-school enrichment and break camps; camp days split between a technology half and an engineering half. Summer 2027 dates not posted yet (site shows Summer Camp 2026); the phone number is the site-wide one, not labeled for Naperville.",
-   "free_trial": true,
-   "checked": "2026-12-18",
-   "lead": "naperkids"
-  },
-  {
    "id": "naperville-youth-club-naperville",
    "name": "Naperville Youth Club",
    "category": "STEM & Coding",
