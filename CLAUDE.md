@@ -274,10 +274,11 @@ and run `node --check` on it. (The first commit shipped with a missing
   `pendingFitBounds` and `showView('map')` applies it. The map is also only
   re-fitted when the *set* of visible venues changes, so starring/voting
   doesn't move it.
-- **Page width is one CSS variable, `--wrap-w` (1680px), in `site.css`**, for
-  every page (see DESIGN.md). On the map page `--page-w` is an alias for it,
+- **Every page fills the browser's width (Yi, Dec 2026).** `--wrap-w` in
+  `site.css` is `none` and `--gutter` is the side margin, for every page (see
+  DESIGN.md). On the map page `--page-w` is an alias for it,
   used by the toolbars, banners and the list + map; side padding is
-  `var(--gutter)`. Change the width in `site.css`, never per page or per
+  `var(--gutter)`. Change them in `site.css`, never per page or per
   container. (On desktop the map itself is
   *not* bound by it — see the next bullet.) The footer's paragraphs are capped
   at 900px so the fine print stays readable.

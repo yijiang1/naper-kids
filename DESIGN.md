@@ -26,17 +26,19 @@ After editing `site.css` or `site_shell.py`, rerun all three builds:
 
 ## Page width and layout
 
-- **One width for every page: `--wrap-w` (1680px), set in `site.css`.** The
-  header, the intro, the page's content and the footer all sit in
-  `.site-wrap` (`max-width: var(--wrap-w)`, side padding `var(--gutter)`), so
-  their left and right edges line up on every page. **Never set `--wrap-w`
-  again in a page's own CSS.** Before Dec 2026 each page set its own, and the
-  Classes page shipped narrower than the rest because its value was missing.
-  The map page's `--page-w` is only an alias (`var(--wrap-w)`) for its own
-  toolbars and banners.
-- **Gutter:** `--gutter` is 20px, 16px at 640px and below. Use it for any
+- **Every page fills the browser's width.** There is no centered column:
+  `--wrap-w` is `none` in `site.css`, so `.site-wrap` is as wide as the
+  window. The header, the intro, the page's content and the footer all sit in
+  `.site-wrap`, so their left and right edges line up on every page. **Never
+  set `--wrap-w` or a fixed page width in a page's own CSS.** Before Dec 2026
+  each page set its own, and the Classes page shipped narrower than the rest
+  because its value was missing. The map page's `--page-w` is only an alias
+  (`var(--wrap-w)`) for its own toolbars and banners.
+- **Side margin:** `--gutter` is the one side margin: 32px on screens 1440px
+  and wider, 20px below that, 16px at 640px and below. Use it for any
   page-level side padding instead of a fixed number.
-- **Reading width:** running text keeps a readable line even on a 1680px page.
+- **Reading width inside the full width:** long running text keeps a
+  comfortable line even on a very wide screen.
   Article paragraphs, lists, headings and callouts are capped at 900px
   (`guide.css`); the page lede at 780px; the footer's paragraphs at 900px; the
   Classes "about" text at 820px. Tables, card grids, tools and diagrams use
@@ -44,9 +46,9 @@ After editing `site.css` or `site_shell.py`, rerun all three builds:
 - **Card grids** use `repeat(auto-fill, minmax(N, 1fr))` so the column count
   follows the width: 320px for Classes cards, 260px for guide cards and tools,
   220px for small cards. One column on phones.
-- **The map is the one exception to the page width:** on desktop (> 860px) the
-  map runs edge to edge under the header. Everything around it (toolbars,
-  banners, the intro, the footer) still uses the page width.
+- **The map runs edge to edge** on desktop (> 860px), with no side margin at
+  all. Everything around it (toolbars, banners, the intro, the footer) uses
+  `.site-wrap` and the gutter.
 - Page skeleton, in this order:
 
 ```html
@@ -300,8 +302,9 @@ notebook margin, plain rule for teens). New guide components should read
 1. Header from `site_header()`, nav entry in `site_shell.py` if it's a new
    page, `<head>` lines copied from an existing page (title, description,
    theme color, favicon, fonts).
-2. Content inside `.site-wrap`; no `--wrap-w` or fixed page width in the
-   page's own CSS; side padding uses `var(--gutter)`.
+2. Content inside `.site-wrap`, filling the window; no `--wrap-w` or fixed
+   page width in the page's own CSS; side padding uses `var(--gutter)`; long
+   paragraphs capped at the reading width.
 3. Colors, radii, shadows and fonts come from the tokens; selected states are
    dark ink; any new hex is a category or drawing color with a comment.
 4. Components reused from this guide (chips, pills, cards, badges, notes); a
@@ -312,6 +315,7 @@ notebook margin, plain rule for teens). New guide components should read
    focus outline, reduced motion.
 7. Rebuild (`build.py`, `build_guide.py`, `build_classes.py`), run the
    `--check`s, then look at the live page **at desktop (about 1440px wide)
-   and phone (about 375px) widths**, side by side with an existing page:
+   and phone (about 375px) widths**, plus one very wide window (1900px or
+   more), side by side with an existing page:
    the header, the title and the content's left and right edges should line
    up with the other pages at both widths.

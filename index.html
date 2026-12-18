@@ -57,14 +57,17 @@
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Fredoka', system-ui, sans-serif;
 
-  /* Layout. --wrap-w is the one page width for every page: the header, the
-     intro, the page's own content and the footer all use it (through
-     .site-wrap), so they line up. Don't set it again in a page's own CSS; a page
-     that does drifts out of step (the Classes page did, Dec 2026). */
-  --wrap-w: 1680px;
+  /* Layout. Every page fills the browser's width (Yi, Dec 2026): --wrap-w is
+     "none", so .site-wrap is as wide as the window and only --gutter keeps the
+     edges off the sides. The header, the intro, the page's own content and the
+     footer all use .site-wrap, so they line up. Don't set either again in a
+     page's own CSS; a page that does drifts out of step (the Classes page did,
+     Dec 2026). Long running text keeps its own reading width (DESIGN.md). */
+  --wrap-w: none;
   --gutter: 20px;
   --header-h: 64px;
 }
+@media (min-width: 1440px){ :root{ --gutter: 32px; } }   /* a little more air on wide screens */
 @media (max-width: 640px){ :root{ --gutter: 16px; } }
 
 *{box-sizing:border-box;}
