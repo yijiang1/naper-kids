@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Naper Kids — things to do with the kids in Naperville</title>
+<meta name="description" content="A map of kid-friendly places around Naperville and the Chicago area, with kids' care (ERs, urgent care, pediatric dentists) on the same map.">
 <meta name="theme-color" content="#3F6B4F">
 <meta name="apple-mobile-web-app-title" content="Naper Kids">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
@@ -16,8 +17,7 @@
 </style>
 <style>
   :root{
-    --page-w: 1680px;   /* width of every page-level container (header, toolbars, list + map, footer) */
-    --wrap-w: var(--page-w);   /* the shared header, intro and footer follow the page width */
+    --page-w: var(--wrap-w);   /* the site-wide page width from site.css; this page's toolbars, banners and list + map use it */
     /* Colors, fonts and radii come from site.css (inlined above). */
 
     --cat-parks: #3F6B4F;
@@ -46,7 +46,7 @@
   body.mode-care .places-only{display:none !important;}
   body.mode-places .care-only{display:none !important;}
   body:not(.mode-care) .care-banner{display:none;}
-  .care-banner{max-width:var(--page-w);margin:10px auto 0;padding:0 20px;}
+  .care-banner{max-width:var(--page-w);margin:10px auto 0;padding:0 var(--gutter);}
   .care-banner p{
     margin:0;
     background:#FBEAE7;
@@ -60,7 +60,7 @@
   .toolbar{
     max-width:var(--page-w);
     margin:14px auto 0;
-    padding:0 20px;
+    padding:0 var(--gutter);
     display:flex;
     gap:8px;
     flex-wrap:wrap;
@@ -108,7 +108,7 @@
   .status-bar{
     max-width:var(--page-w);
     margin:8px auto 0;
-    padding:0 20px;
+    padding:0 var(--gutter);
     font-size:13px;
     color:var(--ink-soft);
   }
@@ -170,7 +170,7 @@
   .rain-hint-row{
     max-width:var(--page-w);
     margin:8px auto 0;
-    padding:0 20px;
+    padding:0 var(--gutter);
   }
   .rain-hint{
     display:inline-block;
@@ -381,7 +381,7 @@
   main{
     max-width:var(--page-w);
     margin:16px auto 40px;
-    padding:0 20px;
+    padding:0 var(--gutter);
     display:grid;
     grid-template-columns:minmax(320px,420px) 1fr;
     gap:18px;
@@ -508,11 +508,11 @@
   .kid-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px 0 6px;border:1px dashed #D9B45E;border-radius:999px;
     background:#FFFBF1;color:#6b4a00;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;}
   .kid-btn:hover{border-style:solid;}
-  .kid-btn[aria-pressed="true"]{border-style:solid;border-color:#B9D3B0;background:#EFF6EC;color:var(--accent);}
+  .kid-btn[aria-pressed="true"]{border-style:solid;border-color:var(--done-line);background:var(--done-bg);color:var(--accent);}
   .kid-btn .kid-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#3b2a06;font:600 12.5px/1 var(--font-display);}
   .kid-btn[aria-pressed="true"] .kid-dot{background:var(--accent);color:#fff;}
   .kid-row a{color:var(--link);font-weight:600;}
-  .kid-age-note{max-width:var(--page-w);margin:8px auto 0;padding:0 20px;}
+  .kid-age-note{max-width:var(--page-w);margin:8px auto 0;padding:0 var(--gutter);}
   .kid-age-note p{margin:0;font-size:13.5px;color:var(--ink-soft);}
   .kid-age-note button{font:inherit;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
   .kid-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:600;font-size:14.5px;
@@ -769,7 +769,7 @@
   /* ---- Phones and small tablets: one column, sticky search + Filters bar,
      filters in a full-screen sheet, floating List/Map switch. ---- */
   @media (max-width: 860px){
-    .care-banner{padding:0 16px;}
+    .care-banner{padding:0 var(--gutter);}
 
     .appbar{
       display:flex;
@@ -815,13 +815,13 @@
       display:block;
       max-width:var(--page-w);
       margin:12px auto 0;
-      padding:0 16px;
+      padding:0 var(--gutter);
       font-size:13px;
       color:var(--ink-soft);
     }
-    .status-bar, .rain-hint-row{padding:0 16px;}
+    .status-bar, .rain-hint-row{padding:0 var(--gutter);}
 
-    main{grid-template-columns:1fr;padding:0 16px;margin:10px auto 28px;}
+    main{grid-template-columns:1fr;padding:0 var(--gutter);margin:10px auto 28px;}
     #list{max-height:none;padding-right:0;}
     #list.hide-mobile, #map.hide-mobile{display:none;}
     /* The map only shows in map view, where it fills everything under the bar. */
@@ -843,7 +843,7 @@
     body.view-map .care-banner{margin-top:0;padding:0;}
     body.view-map .care-banner p{
       height:var(--care-h);
-      padding:0 16px;
+      padding:0 var(--gutter);
       border-radius:0;
       font-size:12.5px;
       line-height:var(--care-h);
@@ -863,7 +863,7 @@
 
     .card-actions .act-map{display:inline-flex;}
     .kid-btn{min-height:44px;}
-    .kid-age-note{padding:0 16px;}
+    .kid-age-note{padding:0 var(--gutter);}
     body:not(.view-map) .map-empty{display:none !important;}   /* in list view the list says it */
 
     /* The phone's map view, same idea as the desktop's: the area chips float over the

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Naper Kids — things to do with the kids in Naperville</title>
+<meta name="description" content="A map of kid-friendly places around Naperville and the Chicago area, with kids' care (ERs, urgent care, pediatric dentists) on the same map.">
 <meta name="theme-color" content="#3F6B4F">
 <meta name="apple-mobile-web-app-title" content="Naper Kids">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
@@ -12,7 +13,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <style>
-/* Naper Kids: the shared look for every page (map, Kids' care, parenting guide).
+/* Naper Kids: the shared look for every page (map, classes, parenting guide, my kids).
+   DESIGN.md is the design guide: read it before adding a page or a component.
    Hand-written. build.py inlines this file into index.html (so the map page stays
    one self-contained file); the guide pages link it as ../site.css. Change the
    look here once rather than per page. The header markup itself comes from
@@ -31,6 +33,17 @@
   --gold: #E3A83B;
   --link: #2C5A87;
   --link-hover: #1C3F63;
+  --accent-hover: #355C43;   /* a filled accent button on hover */
+
+  /* Status tints: a light background, its border and its text color. Use these
+     rather than new hex values (DESIGN.md, "Colors"). */
+  --info-bg: #EAF3F7;   --info-line: #A9CBDA;   --info-ink: #1F4466;   /* notes, special needs, sensory */
+  --warn-bg: #FFF4E0;   --warn-line: #E8C17A;                          /* cautions */
+  --danger-bg: #FDECEC; --danger-line: #E7A3A3; --danger-ink: #8A1F1F;  /* urgent, call 911 */
+  --done-bg: #EFF6EC;   --done-line: #B9D3B0;                          /* ticked, done, visited */
+  --gold-bg: #FFF0D3;   --gold-ink: #7A5208;                           /* small badges: Free trial, Interactive */
+  --ok: #2F7A4A;
+  --bad: #B23A3A;
 
   /* Shape */
   --r-sm: 10px;     /* inputs, small buttons */
@@ -44,9 +57,11 @@
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Fredoka', system-ui, sans-serif;
 
-  /* Layout. Each page sets --wrap-w to its content width (the map page uses its
-     wider --page-w); header, intro and footer all follow it. */
-  --wrap-w: 1180px;
+  /* Layout. --wrap-w is the one page width for every page: the header, the
+     intro, the page's own content and the footer all use it (through
+     .site-wrap), so they line up. Don't set it again in a page's own CSS; a page
+     that does drifts out of step (the Classes page did, Dec 2026). */
+  --wrap-w: 1680px;
   --gutter: 20px;
   --header-h: 64px;
 }
@@ -211,8 +226,7 @@ a:hover{color:var(--link-hover);}
 </style>
 <style>
   :root{
-    --page-w: 1680px;   /* width of every page-level container (header, toolbars, list + map, footer) */
-    --wrap-w: var(--page-w);   /* the shared header, intro and footer follow the page width */
+    --page-w: var(--wrap-w);   /* the site-wide page width from site.css; this page's toolbars, banners and list + map use it */
     /* Colors, fonts and radii come from site.css (inlined above). */
 
     --cat-parks: #3F6B4F;
@@ -241,7 +255,7 @@ a:hover{color:var(--link-hover);}
   body.mode-care .places-only{display:none !important;}
   body.mode-places .care-only{display:none !important;}
   body:not(.mode-care) .care-banner{display:none;}
-  .care-banner{max-width:var(--page-w);margin:10px auto 0;padding:0 20px;}
+  .care-banner{max-width:var(--page-w);margin:10px auto 0;padding:0 var(--gutter);}
   .care-banner p{
     margin:0;
     background:#FBEAE7;
@@ -255,7 +269,7 @@ a:hover{color:var(--link-hover);}
   .toolbar{
     max-width:var(--page-w);
     margin:14px auto 0;
-    padding:0 20px;
+    padding:0 var(--gutter);
     display:flex;
     gap:8px;
     flex-wrap:wrap;
@@ -303,7 +317,7 @@ a:hover{color:var(--link-hover);}
   .status-bar{
     max-width:var(--page-w);
     margin:8px auto 0;
-    padding:0 20px;
+    padding:0 var(--gutter);
     font-size:13px;
     color:var(--ink-soft);
   }
@@ -365,7 +379,7 @@ a:hover{color:var(--link-hover);}
   .rain-hint-row{
     max-width:var(--page-w);
     margin:8px auto 0;
-    padding:0 20px;
+    padding:0 var(--gutter);
   }
   .rain-hint{
     display:inline-block;
@@ -576,7 +590,7 @@ a:hover{color:var(--link-hover);}
   main{
     max-width:var(--page-w);
     margin:16px auto 40px;
-    padding:0 20px;
+    padding:0 var(--gutter);
     display:grid;
     grid-template-columns:minmax(320px,420px) 1fr;
     gap:18px;
@@ -703,11 +717,11 @@ a:hover{color:var(--link-hover);}
   .kid-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px 0 6px;border:1px dashed #D9B45E;border-radius:999px;
     background:#FFFBF1;color:#6b4a00;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;}
   .kid-btn:hover{border-style:solid;}
-  .kid-btn[aria-pressed="true"]{border-style:solid;border-color:#B9D3B0;background:#EFF6EC;color:var(--accent);}
+  .kid-btn[aria-pressed="true"]{border-style:solid;border-color:var(--done-line);background:var(--done-bg);color:var(--accent);}
   .kid-btn .kid-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#3b2a06;font:600 12.5px/1 var(--font-display);}
   .kid-btn[aria-pressed="true"] .kid-dot{background:var(--accent);color:#fff;}
   .kid-row a{color:var(--link);font-weight:600;}
-  .kid-age-note{max-width:var(--page-w);margin:8px auto 0;padding:0 20px;}
+  .kid-age-note{max-width:var(--page-w);margin:8px auto 0;padding:0 var(--gutter);}
   .kid-age-note p{margin:0;font-size:13.5px;color:var(--ink-soft);}
   .kid-age-note button{font:inherit;font-weight:600;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
   .kid-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:600;font-size:14.5px;
@@ -964,7 +978,7 @@ a:hover{color:var(--link-hover);}
   /* ---- Phones and small tablets: one column, sticky search + Filters bar,
      filters in a full-screen sheet, floating List/Map switch. ---- */
   @media (max-width: 860px){
-    .care-banner{padding:0 16px;}
+    .care-banner{padding:0 var(--gutter);}
 
     .appbar{
       display:flex;
@@ -1010,13 +1024,13 @@ a:hover{color:var(--link-hover);}
       display:block;
       max-width:var(--page-w);
       margin:12px auto 0;
-      padding:0 16px;
+      padding:0 var(--gutter);
       font-size:13px;
       color:var(--ink-soft);
     }
-    .status-bar, .rain-hint-row{padding:0 16px;}
+    .status-bar, .rain-hint-row{padding:0 var(--gutter);}
 
-    main{grid-template-columns:1fr;padding:0 16px;margin:10px auto 28px;}
+    main{grid-template-columns:1fr;padding:0 var(--gutter);margin:10px auto 28px;}
     #list{max-height:none;padding-right:0;}
     #list.hide-mobile, #map.hide-mobile{display:none;}
     /* The map only shows in map view, where it fills everything under the bar. */
@@ -1038,7 +1052,7 @@ a:hover{color:var(--link-hover);}
     body.view-map .care-banner{margin-top:0;padding:0;}
     body.view-map .care-banner p{
       height:var(--care-h);
-      padding:0 16px;
+      padding:0 var(--gutter);
       border-radius:0;
       font-size:12.5px;
       line-height:var(--care-h);
@@ -1058,7 +1072,7 @@ a:hover{color:var(--link-hover);}
 
     .card-actions .act-map{display:inline-flex;}
     .kid-btn{min-height:44px;}
-    .kid-age-note{padding:0 16px;}
+    .kid-age-note{padding:0 var(--gutter);}
     body:not(.view-map) .map-empty{display:none !important;}   /* in list view the list says it */
 
     /* The phone's map view, same idea as the desktop's: the area chips float over the

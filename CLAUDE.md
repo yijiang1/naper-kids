@@ -11,6 +11,14 @@ confusing. No build system beyond a tiny Python script — this stays plain
 HTML/CSS/JS on purpose so it keeps working as one portable, offline-capable
 file.
 
+## Read DESIGN.md first
+
+`DESIGN.md` is the design guide: page width and layout, the shared header and
+how to add a page to the nav, color tokens, type, spacing, cards, buttons,
+chips, badges, filters, drawings and animation, phone rules, accessibility, and
+a checklist for any new page. Follow it for every page or component you add,
+and update it when you add a shared component or change a token.
+
 ## How the pieces fit together
 
 - **`venues.json`** — the actual content. `venues` is the curated list (154
@@ -33,7 +41,7 @@ file.
   copied onto care entries (they disagreed with the providers' own sites);
   care results never become candidates.
 - **`site.css` + `site_shell.py`** — the one shared design for every page
-  (Dec 2026): color/radius/font tokens, base type, the header (N logo +
+  (Dec 2026): color/radius/font tokens and the one page width (`--wrap-w`), base type, the header (N logo +
   "Naper Kids", the Map / Parenting guide pill nav, a
   search slot), the page intro (`.page-intro` title + lede), `.chip`,
   `.search-input` and the footer band. `site_shell.site_header()` writes the
@@ -266,9 +274,11 @@ and run `node --check` on it. (The first commit shipped with a missing
   `pendingFitBounds` and `showView('map')` applies it. The map is also only
   re-fitted when the *set* of visible venues changes, so starring/voting
   doesn't move it.
-- **Page width is one CSS variable, `--page-w` (1680px, in `:root`).** The
-  header, toolbars, banners and footer all use it, so they stay aligned;
-  change it there rather than per container. (On desktop the map itself is
+- **Page width is one CSS variable, `--wrap-w` (1680px), in `site.css`**, for
+  every page (see DESIGN.md). On the map page `--page-w` is an alias for it,
+  used by the toolbars, banners and the list + map; side padding is
+  `var(--gutter)`. Change the width in `site.css`, never per page or per
+  container. (On desktop the map itself is
   *not* bound by it — see the next bullet.) The footer's paragraphs are capped
   at 900px so the fine print stays readable.
 - **Desktop (> 860px) is map-first: no list, the card opens in the map.**

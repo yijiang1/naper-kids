@@ -2,13 +2,8 @@
    (colors, fonts, header, nav, intro, chips, search box, footer) is ../site.css;
    this file only adds what the guide needs. */
 :root{
-  --wrap-w: 1680px;   /* same as the map page's --page-w, so every section is equally wide */
-  --warn-bg: #FFF4E0;
-  --warn-line: #E8C17A;
-  --info-bg: #EAF3F7;
-  --info-line: #A9CBDA;
-  --ok: #2F7A4A;
-  --bad: #B23A3A;
+  /* Page width and the status tints (--info-bg, --warn-bg, --ok ...) are in
+     ../site.css. --stage is the current age's color; build_guide.py sets it per page. */
   --stage: #3F6B4F;
 }
 html{scroll-padding-top:16px;}
@@ -129,7 +124,7 @@ html{scroll-padding-top:16px;}
 .card-title{font-family:var(--font-display);font-weight:600;font-size:19px;line-height:1.25;}
 .card-sum{font-size:14.5px;color:var(--ink-soft);flex:1;}
 .card-foot{font-size:12.5px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px;}
-.badge-tool{font-size:11.5px;font-weight:600;background:#FFF0D3;color:#7A5208;border-radius:999px;padding:2px 8px;white-space:nowrap;}
+.badge-tool{font-size:11.5px;font-weight:600;background:var(--gold-bg);color:var(--gold-ink);border-radius:999px;padding:2px 8px;white-space:nowrap;}
 .card-grid.small{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));}
 .card-grid.small .card-title{font-size:17px;}
 .no-results{color:var(--ink-soft);font-size:16px;}
@@ -199,9 +194,9 @@ sup.ref a:hover{text-decoration:underline;}
 .callout h3,.callout-warn h3{margin-top:0;}
 .callout-warn{border-radius:12px;padding:14px 18px;margin:18px 0;}
 .callout-warn > :last-child{margin-bottom:0;}
-.callout-urgent{border-radius:12px;padding:14px 18px;margin:18px 0;background:#FDECEC;border:1px solid #E7A3A3;}
+.callout-urgent{border-radius:12px;padding:14px 18px;margin:18px 0;background:var(--danger-bg);border:1px solid var(--danger-line);}
 .callout-urgent > :last-child{margin-bottom:0;}
-.callout-urgent h3{margin-top:0;color:#8A1F1F;}
+.callout-urgent h3{margin-top:0;color:var(--danger-ink);}
 .takeaways{background:color-mix(in srgb, var(--stage) 7%, #fff);border:1px solid color-mix(in srgb, var(--stage) 30%, #fff);border-radius:12px;padding:14px 20px;margin:20px 0;}
 .takeaways h2{margin:0 0 6px !important;font-size:19px !important;padding:0 !important;}
 .takeaways ul{margin:0;}
@@ -295,7 +290,7 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 .ms-list li:hover{border-color:var(--line-strong);}
 .ms-list label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;font-size:14.5px;line-height:1.4;}
 .ms-list input{margin-top:1px;width:18px;height:18px;flex:none;accent-color:var(--accent);}
-.ms-list li:has(input:checked){background:#EFF6EC;border-color:#B9D3B0;}
+.ms-list li:has(input:checked){background:var(--done-bg);border-color:var(--done-line);}
 /* "How to help" under each milestone (My kids and the milestone checklist) */
 /* the fold sits right under its milestone, not at the bottom of a tall card */
 .qs-item:has(.ms-help) label{flex:none;}
@@ -532,13 +527,13 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 .qs-item label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;font-size:14.5px;line-height:1.4;flex:1;}
 .qs-item input[type="checkbox"]{margin-top:1px;width:18px;height:18px;flex:none;accent-color:var(--accent);}
 .qs-item:hover{border-color:var(--line-strong);}
-.qs-item.done{background:#EFF6EC;border-color:#B9D3B0;}
+.qs-item.done{background:var(--done-bg);border-color:var(--done-line);}
 .qs-item.done .qs-txt::after{content:" \2605";color:#E2A60B;}
 .qs-dom{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 7px 1px 0;vertical-align:middle;}
 .qs-when{font-size:12px;color:#3B6B47;padding:0 12px 8px 40px;display:flex;align-items:center;gap:6px;}
 .qs-date{font:inherit;font-size:12px;border:0;background:transparent;color:#3B6B47;padding:0;min-height:0;width:auto;}
 .qs-more{font-size:12.5px;padding:0 12px 9px 40px;margin-top:-4px;}
-.qs-soon{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#7A5208;background:#FFF0D3;border-radius:var(--r-pill);padding:1px 7px;margin-left:4px;vertical-align:1px;}
+.qs-soon{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold-ink);background:var(--gold-bg);border-radius:var(--r-pill);padding:1px 7px;margin-left:4px;vertical-align:1px;}
 .qs-key{display:inline-flex;align-items:center;gap:4px;margin-right:6px;white-space:nowrap;}
 .qs-key i{width:8px;height:8px;border-radius:50%;display:inline-block;}
 .qs-qlinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;}
@@ -577,7 +572,7 @@ figure.diagram figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px;}
 .qs-plan strong{display:block;}
 .qs-days{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
 .a-body .qs-days li{margin:0;}
-.qs-days li{font-size:13px;font-weight:600;border:1px solid #B9D3B0;background:#EFF6EC;border-radius:var(--r-sm);padding:5px 10px;display:flex;flex-direction:column;line-height:1.25;}
+.qs-days li{font-size:13px;font-weight:600;border:1px solid var(--done-line);background:var(--done-bg);border-radius:var(--r-sm);padding:5px 10px;display:flex;flex-direction:column;line-height:1.25;}
 .qs-days li span{font-size:11.5px;font-weight:500;color:var(--ink-soft);}
 .qs-days li.up span{color:#2F6B3E;}
 .qs-days li.down{background:#FFF6E6;border-color:#EBCB91;}

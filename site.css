@@ -1,4 +1,5 @@
-/* Naper Kids: the shared look for every page (map, Kids' care, parenting guide).
+/* Naper Kids: the shared look for every page (map, classes, parenting guide, my kids).
+   DESIGN.md is the design guide: read it before adding a page or a component.
    Hand-written. build.py inlines this file into index.html (so the map page stays
    one self-contained file); the guide pages link it as ../site.css. Change the
    look here once rather than per page. The header markup itself comes from
@@ -17,6 +18,17 @@
   --gold: #E3A83B;
   --link: #2C5A87;
   --link-hover: #1C3F63;
+  --accent-hover: #355C43;   /* a filled accent button on hover */
+
+  /* Status tints: a light background, its border and its text color. Use these
+     rather than new hex values (DESIGN.md, "Colors"). */
+  --info-bg: #EAF3F7;   --info-line: #A9CBDA;   --info-ink: #1F4466;   /* notes, special needs, sensory */
+  --warn-bg: #FFF4E0;   --warn-line: #E8C17A;                          /* cautions */
+  --danger-bg: #FDECEC; --danger-line: #E7A3A3; --danger-ink: #8A1F1F;  /* urgent, call 911 */
+  --done-bg: #EFF6EC;   --done-line: #B9D3B0;                          /* ticked, done, visited */
+  --gold-bg: #FFF0D3;   --gold-ink: #7A5208;                           /* small badges: Free trial, Interactive */
+  --ok: #2F7A4A;
+  --bad: #B23A3A;
 
   /* Shape */
   --r-sm: 10px;     /* inputs, small buttons */
@@ -30,9 +42,11 @@
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Fredoka', system-ui, sans-serif;
 
-  /* Layout. Each page sets --wrap-w to its content width (the map page uses its
-     wider --page-w); header, intro and footer all follow it. */
-  --wrap-w: 1180px;
+  /* Layout. --wrap-w is the one page width for every page: the header, the
+     intro, the page's own content and the footer all use it (through
+     .site-wrap), so they line up. Don't set it again in a page's own CSS; a page
+     that does drifts out of step (the Classes page did, Dec 2026). */
+  --wrap-w: 1680px;
   --gutter: 20px;
   --header-h: 64px;
 }

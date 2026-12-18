@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Naper Kids: the shared look for every page (map, Kids' care, parenting guide).
+/* Naper Kids: the shared look for every page (map, classes, parenting guide, my kids).
+   DESIGN.md is the design guide: read it before adding a page or a component.
    Hand-written. build.py inlines this file into index.html (so the map page stays
    one self-contained file); the guide pages link it as ../site.css. Change the
    look here once rather than per page. The header markup itself comes from
@@ -29,6 +30,17 @@
   --gold: #E3A83B;
   --link: #2C5A87;
   --link-hover: #1C3F63;
+  --accent-hover: #355C43;   /* a filled accent button on hover */
+
+  /* Status tints: a light background, its border and its text color. Use these
+     rather than new hex values (DESIGN.md, "Colors"). */
+  --info-bg: #EAF3F7;   --info-line: #A9CBDA;   --info-ink: #1F4466;   /* notes, special needs, sensory */
+  --warn-bg: #FFF4E0;   --warn-line: #E8C17A;                          /* cautions */
+  --danger-bg: #FDECEC; --danger-line: #E7A3A3; --danger-ink: #8A1F1F;  /* urgent, call 911 */
+  --done-bg: #EFF6EC;   --done-line: #B9D3B0;                          /* ticked, done, visited */
+  --gold-bg: #FFF0D3;   --gold-ink: #7A5208;                           /* small badges: Free trial, Interactive */
+  --ok: #2F7A4A;
+  --bad: #B23A3A;
 
   /* Shape */
   --r-sm: 10px;     /* inputs, small buttons */
@@ -42,9 +54,11 @@
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Fredoka', system-ui, sans-serif;
 
-  /* Layout. Each page sets --wrap-w to its content width (the map page uses its
-     wider --page-w); header, intro and footer all follow it. */
-  --wrap-w: 1180px;
+  /* Layout. --wrap-w is the one page width for every page: the header, the
+     intro, the page's own content and the footer all use it (through
+     .site-wrap), so they line up. Don't set it again in a page's own CSS; a page
+     that does drifts out of step (the Classes page did, Dec 2026). */
+  --wrap-w: 1680px;
   --gutter: 20px;
   --header-h: 64px;
 }
@@ -208,8 +222,8 @@ a:hover{color:var(--link-hover);}
 
 </style>
 <style>
-  /* Classes page only. The header, intro, chips, search box and footer are site.css. */
-  :root{ --wrap-w: 1680px; }   /* same width as the map page and the guide */
+  /* Classes page only. The header, intro, chips, search box, footer and the
+     page width (--wrap-w) are site.css; see DESIGN.md. */
 
   .cl-filters{
     margin:6px 0 0;padding:14px 16px;
@@ -259,7 +273,7 @@ a:hover{color:var(--link-hover);}
   .cl-town::before{content:"·";margin-right:8px;color:var(--line-strong);}
   .cl-badge{
     margin-left:auto;padding:2px 9px;border-radius:var(--r-pill);
-    background:#FFF3D6;color:#7a5200;font-size:12px;font-weight:600;
+    background:var(--gold-bg);color:var(--gold-ink);font-size:12px;font-weight:600;
   }
   .cl-name{margin:0;font-size:18px;line-height:1.3;font-weight:600;overflow-wrap:anywhere;}
   .cl-offers{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none;}
@@ -268,7 +282,7 @@ a:hover{color:var(--link-hover);}
   .cl-facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:14px;line-height:1.45;}
   .cl-facts dt{color:var(--ink-soft);font-weight:600;}
   .cl-facts dd{margin:0;min-width:0;overflow-wrap:anywhere;}
-  .cl-sn{margin:0;padding:8px 10px;border-radius:var(--r-sm);background:#EAF2FA;color:#1F4466;font-size:13.5px;line-height:1.45;}
+  .cl-sn{margin:0;padding:8px 10px;border-radius:var(--r-sm);background:var(--info-bg);color:var(--info-ink);font-size:13.5px;line-height:1.45;}
   .cl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px;}
   .cl-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -278,7 +292,7 @@ a:hover{color:var(--link-hover);}
   }
   .cl-btn:hover{border-color:var(--line-strong);color:var(--ink);}
   .cl-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
-  .cl-btn.primary:hover{background:#355C43;color:#fff;}
+  .cl-btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink);}
   .cl-checked{margin:0;font-size:12.5px;color:var(--ink-soft);}
   .cl-empty{margin:28px 0;padding:24px;text-align:center;background:var(--panel);border:1px dashed var(--line-strong);border-radius:var(--r-lg);}
   .cl-about{margin-top:28px;font-size:14px;color:var(--ink-soft);max-width:820px;}

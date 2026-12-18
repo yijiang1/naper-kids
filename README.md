@@ -16,6 +16,10 @@ articles in `guide/src/` and run `python3 build_guide.py` (see `CLAUDE.md`). A t
 lessons, camps and leagues, each checked on its own website; edit
 `classes.json` and run `python3 build_classes.py`.
 
+Working on the site? Read [`DESIGN.md`](DESIGN.md) (the design guide: layout,
+colors, type, components, phone rules and a checklist for new pages) and
+`CLAUDE.md` (how the pieces fit together) first.
+
 > **Project status:** development has stopped. A similar site, naperkids.com,
 > already exists, so this repo is shared as-is for anyone who finds it useful.
 
