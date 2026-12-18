@@ -118,6 +118,12 @@ a:hover{color:var(--link-hover);}
 .nav-kid-lv{flex:none;padding:2px 7px;border-radius:var(--r-pill);background:rgba(227,168,59,.22);color:#7a5200;font-size:12px;}
 .nav-item[aria-current="page"] .nav-kid-lv{background:rgba(255,255,255,.2);color:#fff;}
 .site-search{margin-left:auto;flex:1 1 200px;max-width:320px;min-width:0;}
+/* "Parenting guide" becomes "Guide" on phones, where four pills share a row. */
+.nav-short{display:none;}
+@media (max-width: 560px){
+  .nav-long{display:none;}
+  .nav-short{display:inline;}
+}
 
 /* One search box style for every page. */
 .search-input{
@@ -1244,7 +1250,8 @@ a:hover{color:var(--link-hover);}
     <a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">N</span>Naper Kids</a>
     <nav class="site-nav" id="siteNav" aria-label="Site">
       <a class="nav-item" href="index.html" aria-current="page">Map</a>
-      <a class="nav-item" href="guide/index.html">Parenting guide</a>
+      <a class="nav-item" href="classes.html">Classes</a>
+      <a class="nav-item" href="guide/index.html"><span class="nav-long">Parenting guide</span><span class="nav-short">Guide</span></a>
       <a class="nav-item nav-kids" href="guide/my-kids.html"><span class="nav-kids-label">My kids</span><span class="nav-kid" hidden></span></a>
     </nav>
     <div class="search-wrap"><input type="search" id="search" class="search-input" placeholder="Search by name or vibe…" aria-label="Search places" enterkeyhint="search" autocomplete="off"></div>

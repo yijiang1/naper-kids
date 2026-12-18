@@ -142,8 +142,8 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   generated: edit `guide/src` and rerun. `--check` validates without writing.
   `guide/guide.css` (guide-only styles on top of `../site.css`), `guide/guide.js`
   (hub filters/search, table of contents) and `guide/tools.js` (the tools) are
-  hand-written. After editing `site.css` or `site_shell.py`, rerun both
-  `build.py` and `build_guide.py`. Also rerun `build_guide.py` after editing
+  hand-written. After editing `site.css` or `site_shell.py`, rerun
+  `build.py`, `build_guide.py` and `build_classes.py`. Also rerun `build_guide.py` after editing
   `guide.css`, `guide.js` or `tools.js`: pages link them with a hash of their
   contents (`tools.js?v=...`) so browsers don't keep a cached old copy, and
   `--check` fails while those hashes are stale.
@@ -183,6 +183,33 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   browser), so SVG layouts were checked by coordinates, not by eye; worth a
   look in a real browser after large diagram changes.
 
+## Classes & lessons (`classes.html`)
+
+A directory of places that run kids' classes, lessons, camps and leagues
+(dance, swim, martial arts, music, STEM, sports and more), linked from the
+"Classes" pill in the header. Built Dec 2026 from naperkids.com's listings,
+used only as leads: every entry was confirmed on the provider's own site and
+written in our own words; no text, ratings or images were copied. The
+research log, with every lead left out and why, is `CLASSES.md`.
+
+- **`classes.json`** holds `updated` and `programs`. Each program has `id`
+  (slug), `name`, `category` (one of `CATEGORIES` in `build_classes.py`),
+  `offers` (short tags), `formats` (any of classes, private lessons, camps,
+  teams & leagues), `town`, `website`, `note` (our own words) and `checked`
+  (date read on its own site); optional `ages` (the site's own wording),
+  `age_min`/`age_max` (rough numbers for the age filter), `address`,
+  `phone` ("(630) 555-1234"), `cost`, `special_needs`, `free_trial`, `lead`.
+  Unknown keys fail the build.
+- **`python3 build_classes.py`** validates it and writes `classes.html` from
+  `classes_template.html`, inlining `site.css`, `kids.js` and the data.
+  `--check` validates and fails if `classes.html` is stale. Rerun it after
+  editing `classes.json`, the template, `site.css` or `site_shell.py`.
+- The page filters by category, age band (an overlap test; entries without
+  numeric ages always match), town, kind, free trial, special needs and a
+  text search, and keeps the state in the URL hash (`#cat=Dance&age=preschool`).
+- Programs change by season: re-check an entry on its own site and bump
+  `checked` before trusting old dates in a `note`.
+
 ## Workflow
 
 ```bash
@@ -197,6 +224,9 @@ python3 -m http.server 8000   # visit http://localhost:8000
 
 # after editing guide/src (articles, site.json):
 python3 build_guide.py
+
+# after editing classes.json or classes_template.html:
+python3 build_classes.py
 
 # after editing update_venues.py:
 python3 test_update_venues.py

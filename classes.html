@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classes and lessons for kids around Naperville | Naper Kids</title>
+<meta name="description" content="Kids' classes, lessons, camps and teams in and around Naperville, IL: dance, gymnastics, music, art, martial arts, swim, sports, STEM and tutoring. Each one checked on the provider's own site.">
+<meta name="theme-color" content="#3F6B4F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Naper Kids: the shared look for every page (map, Kids' care, parenting guide).
+   Hand-written. build.py inlines this file into index.html (so the map page stays
+   one self-contained file); the guide pages link it as ../site.css. Change the
+   look here once rather than per page. The header markup itself comes from
+   site_shell.py, also shared. */
+:root{
+  /* Colors */
+  --bg: #F1F3EA;
+  --panel: #FFFFFF;
+  --ink: #223028;
+  --ink-soft: #55635A;
+  --line: #DDE3D6;
+  --line-strong: #C9D2C2;
+  --accent: #3F6B4F;
+  --accent-ink: #FFFFFF;
+  --accent-tint: #EEF3EA;
+  --gold: #E3A83B;
+  --link: #2C5A87;
+  --link-hover: #1C3F63;
+
+  /* Shape */
+  --r-sm: 10px;     /* inputs, small buttons */
+  --r-md: 14px;     /* cards */
+  --r-lg: 16px;     /* panels, article, tools */
+  --r-pill: 999px;  /* nav, chips, toggles, search */
+  --shadow-1: 0 1px 2px rgba(34,48,40,.05);
+  --shadow-2: 0 4px 14px rgba(34,48,40,.10);
+
+  /* Type */
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fredoka', system-ui, sans-serif;
+
+  /* Layout. Each page sets --wrap-w to its content width (the map page uses its
+     wider --page-w); header, intro and footer all follow it. */
+  --wrap-w: 1180px;
+  --gutter: 20px;
+  --header-h: 64px;
+}
+@media (max-width: 640px){ :root{ --gutter: 16px; } }
+
+*{box-sizing:border-box;}
+/* Pinch-zoom stays on (people rely on it to read small text). This only stops a
+   quick double tap on a button from zooming the page by accident. The map sets
+   its own touch handling, so double-tap still zooms the map. */
+html{touch-action:manipulation;}
+[hidden]{display:none !important;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+.display{font-family:var(--font-display);font-weight:600;}
+a{color:var(--link);}
+a:hover{color:var(--link-hover);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--panel);padding:8px 12px;z-index:3000;border-radius:var(--r-sm);}
+.skip:focus{left:8px;}
+.site-wrap{max-width:var(--wrap-w);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
+
+/* ---- Header: brand, the three-way nav, and a search box on the right. ---- */
+.site-header{background:var(--panel);border-bottom:1px solid var(--line);}
+.site-header-row{
+  display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;
+  min-height:var(--header-h);padding-top:10px;padding-bottom:10px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:9px;flex:none;
+  color:var(--ink);text-decoration:none;
+  font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1;letter-spacing:.2px;
+}
+.brand:hover{color:var(--ink);}
+.brand-logo{
+  width:32px;height:32px;border-radius:50%;flex:none;
+  background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;
+  font:600 18px/1 var(--font-display);
+}
+.site-nav{
+  display:inline-flex;gap:2px;padding:3px;flex:none;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);
+}
+.nav-item{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:36px;padding:0 16px;border:0;border-radius:var(--r-pill);
+  background:transparent;color:var(--ink-soft);
+  font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
+  text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+.nav-item:hover{color:var(--ink);background:rgba(255,255,255,.75);}
+.nav-item[aria-current="page"],
+.nav-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
+/* My kids: kids.js swaps the label for the current child's name and level. */
+.nav-kid{display:inline-flex;align-items:center;gap:6px;min-width:0;}
+.nav-kid[hidden],.nav-kids-label[hidden]{display:none;}
+.nav-kid-dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:var(--gold);color:#3b2a06;font:600 12px/1 var(--font-display);}
+.nav-kid-name{overflow:hidden;text-overflow:ellipsis;max-width:9em;}
+.nav-kid-lv{flex:none;padding:2px 7px;border-radius:var(--r-pill);background:rgba(227,168,59,.22);color:#7a5200;font-size:12px;}
+.nav-item[aria-current="page"] .nav-kid-lv{background:rgba(255,255,255,.2);color:#fff;}
+.site-search{margin-left:auto;flex:1 1 200px;max-width:320px;min-width:0;}
+/* "Parenting guide" becomes "Guide" on phones, where four pills share a row. */
+.nav-short{display:none;}
+@media (max-width: 560px){
+  .nav-long{display:none;}
+  .nav-short{display:inline;}
+}
+
+/* One search box style for every page. */
+.search-input{
+  width:100%;min-height:42px;padding:9px 18px;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);
+  font-family:inherit;font-size:14.5px;color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+}
+.search-input::placeholder{color:#7A867E;}
+.search-input:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--panel);}
+
+/* Narrow: the nav takes its own full-width row under the brand. */
+@media (max-width: 800px){
+  .site-header-row{gap:10px;}
+  .site-nav{order:3;flex:1 1 100%;}
+  .nav-item{flex:1 1 0;min-height:44px;padding:0 6px;font-size:13.5px;min-width:0;}
+  .nav-kid-name{max-width:5.5em;}
+  .nav-kid-dot{display:none;}
+  .site-search{flex:1 1 0;max-width:none;}
+  .search-input{font-size:16px;min-height:44px;}   /* 16px stops iOS zooming on focus */
+}
+
+/* A small segmented switch, same pill look as the nav (the map page's "Show" switch). */
+.seg{
+  display:inline-flex;gap:2px;padding:3px;margin-top:12px;max-width:100%;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
+}
+.seg[hidden]{display:none;}
+.seg-item{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:34px;padding:0 16px;border:0;border-radius:var(--r-pill);
+  background:transparent;color:var(--ink-soft);
+  font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
+  white-space:nowrap;cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+.seg-item:hover{color:var(--ink);background:var(--bg);}
+.seg-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
+@media (max-width: 800px){
+  .seg{display:flex;}
+  .seg-item{flex:1 1 0;min-height:40px;padding:0 6px;font-size:13.5px;}
+}
+
+/* ---- Page intro: the title and one-line description under the header. ---- */
+.page-intro{background:linear-gradient(180deg, var(--panel), var(--bg));}
+.page-intro .site-wrap{padding-top:30px;padding-bottom:16px;}
+.page-title{font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1.15;margin:0;}
+.page-lede{color:var(--ink-soft);font-size:17px;line-height:1.55;max-width:780px;margin:8px 0 0;}
+/* The map page needs its height for the map, so its intro is shorter. */
+.page-intro.compact .site-wrap{padding-top:18px;padding-bottom:4px;}
+.page-intro.compact .page-title{font-size:28px;}
+.page-intro.compact .page-lede{font-size:15px;margin-top:4px;}
+@media (max-width: 640px){
+  .page-intro .site-wrap{padding-top:22px;}
+  .page-title{font-size:28px;}
+  .page-lede{font-size:15.5px;}
+  .page-intro.compact .site-wrap{padding-top:14px;}
+  .page-intro.compact .page-title{font-size:24px;}
+  .page-intro.compact .page-lede{font-size:14px;}
+}
+
+/* ---- Chips: filter and topic buttons on every page. ---- */
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:36px;padding:0 14px;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
+  color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:500;line-height:1.2;
+  cursor:pointer;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.chip:hover{border-color:var(--line-strong);}
+.chip.active,
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+.chip:disabled{opacity:.6;cursor:default;}
+
+/* ---- Footer ---- */
+.site-footer{
+  margin-top:32px;padding:20px 0 28px;
+  border-top:1px solid var(--line);background:var(--panel);
+  color:var(--ink-soft);font-size:13px;line-height:1.55;
+}
+.site-footer p{max-width:900px;margin:0 0 8px;}   /* keep the fine print readable on wide pages */
+.site-footer p:last-child{margin-bottom:0;}
+
+</style>
+<style>
+  /* Classes page only. The header, intro, chips, search box and footer are site.css. */
+  :root{ --wrap-w: 1180px; }
+
+  .cl-filters{
+    margin:6px 0 0;padding:14px 16px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-1);
+  }
+  .cl-group{display:flex;align-items:flex-start;gap:10px;}
+  .cl-group + .cl-group{margin-top:10px;}
+  .cl-label{flex:none;width:72px;padding-top:8px;font-size:13px;font-weight:600;color:var(--ink-soft);}
+  .cl-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1 1 auto;}
+  .cl-chips .chip .n{font-size:12px;color:var(--ink-soft);font-weight:500;}
+  .cl-chips .chip[aria-pressed="true"] .n{color:rgba(255,255,255,.75);}
+  .cl-chips .chip .dot{width:9px;height:9px;border-radius:50%;background:var(--c, var(--accent));flex:none;}
+  .cl-selects{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex:1 1 auto;}
+  .cl-select{
+    min-height:38px;padding:6px 34px 6px 12px;max-width:100%;
+    border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);
+    font:inherit;font-size:14px;color:var(--ink);
+    -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2355635A' stroke-width='1.8'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+  }
+  .cl-check{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;min-height:38px;}
+  .cl-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
+
+  .cl-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 2px 4px;}
+  .cl-count{margin:0;font-weight:600;}
+  .cl-clear{border:0;background:none;padding:6px 4px;color:var(--link);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;}
+
+  .cl-section{margin-top:22px;}
+  .cl-section h2{
+    display:flex;align-items:center;gap:9px;margin:0 0 10px;
+    font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.2;
+  }
+  .cl-section h2 .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;}
+  .cl-section h2 .n{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--ink-soft);}
+  .cl-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:14px;}
+
+  .cl-card{
+    display:flex;flex-direction:column;gap:8px;min-width:0;
+    padding:16px 16px 14px;background:var(--panel);
+    border:1px solid var(--line);border-top:4px solid var(--c, var(--accent));border-radius:var(--r-md);
+    box-shadow:var(--shadow-1);
+  }
+  .cl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);}
+  .cl-cat{font-weight:600;color:var(--ink);}
+  .cl-town::before{content:"·";margin-right:8px;color:var(--line-strong);}
+  .cl-badge{
+    margin-left:auto;padding:2px 9px;border-radius:var(--r-pill);
+    background:#FFF3D6;color:#7a5200;font-size:12px;font-weight:600;
+  }
+  .cl-name{margin:0;font-size:18px;line-height:1.3;font-weight:600;overflow-wrap:anywhere;}
+  .cl-offers{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none;}
+  .cl-offers li{padding:2px 9px;border-radius:var(--r-pill);background:var(--accent-tint);font-size:12.5px;color:var(--ink);}
+  .cl-note{margin:0;font-size:14.5px;line-height:1.5;}
+  .cl-facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:14px;line-height:1.45;}
+  .cl-facts dt{color:var(--ink-soft);font-weight:600;}
+  .cl-facts dd{margin:0;min-width:0;overflow-wrap:anywhere;}
+  .cl-sn{margin:0;padding:8px 10px;border-radius:var(--r-sm);background:#EAF2FA;color:#1F4466;font-size:13.5px;line-height:1.45;}
+  .cl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px;}
+  .cl-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:38px;padding:0 14px;border-radius:var(--r-pill);
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;
+  }
+  .cl-btn:hover{border-color:var(--line-strong);color:var(--ink);}
+  .cl-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+  .cl-btn.primary:hover{background:#355C43;color:#fff;}
+  .cl-checked{margin:0;font-size:12.5px;color:var(--ink-soft);}
+  .cl-empty{margin:28px 0;padding:24px;text-align:center;background:var(--panel);border:1px dashed var(--line-strong);border-radius:var(--r-lg);}
+  .cl-about{margin-top:28px;font-size:14px;color:var(--ink-soft);max-width:820px;}
+  .cl-about h2{font-size:16px;color:var(--ink);margin:0 0 4px;}
+  .cl-about p{margin:0 0 8px;}
+
+  /* Phones: chip rows scroll sideways instead of wrapping into a tall block. */
+  @media (max-width: 640px){
+    .cl-filters{padding:12px 0 12px 12px;border-radius:var(--r-md);}
+    .cl-group{flex-direction:column;gap:4px;}
+    .cl-label{width:auto;padding-top:0;}
+    .cl-chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:2px 12px 4px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+    .cl-chips::-webkit-scrollbar{display:none;}
+    .cl-chips .chip{flex:none;}
+    .cl-selects{padding-right:12px;width:100%;}
+    .cl-select{flex:1 1 140px;}
+    .cl-grid{grid-template-columns:1fr;}
+    .cl-section h2{font-size:20px;}
+  }
+  @media (max-width: 860px), (pointer: coarse){
+    .chip, .cl-btn, .cl-select, .cl-check{min-height:44px;}
+    .cl-select{font-size:16px;}
+  }
+</style>
+</head>
+<body class="classes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-wrap site-header-row">
+    <a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">N</span>Naper Kids</a>
+    <nav class="site-nav" id="siteNav" aria-label="Site">
+      <a class="nav-item" href="index.html">Map</a>
+      <a class="nav-item" href="classes.html" aria-current="page">Classes</a>
+      <a class="nav-item" href="guide/index.html"><span class="nav-long">Parenting guide</span><span class="nav-short">Guide</span></a>
+      <a class="nav-item nav-kids" href="guide/my-kids.html"><span class="nav-kids-label">My kids</span><span class="nav-kid" hidden></span></a>
+    </nav>
+    <div class="site-search"><input type="search" id="search" class="search-input" placeholder="Search classes, e.g. ballet or chess" aria-label="Search classes" enterkeyhint="search" autocomplete="off"></div>
+  </div>
+</header>
+
+<section class="page-intro">
+  <div class="site-wrap">
+    <h1 class="page-title">Classes &amp; lessons</h1>
+    <p class="page-lede">181 places around Naperville that teach kids: dance, gymnastics, music, art, martial arts, swimming, sports, STEM and tutoring. Each one was checked on the provider's own website.</p>
+  </div>
+</section>
+
+<main id="main" class="site-wrap">
+  <div class="cl-filters" id="filters">
+    <div class="cl-group">
+      <span class="cl-label" id="lblCat">What</span>
+      <div class="cl-chips" id="catChips" role="group" aria-labelledby="lblCat"></div>
+    </div>
+    <div class="cl-group">
+      <span class="cl-label" id="lblAge">Age</span>
+      <div class="cl-chips" id="ageChips" role="group" aria-labelledby="lblAge"></div>
+    </div>
+    <div class="cl-group">
+      <span class="cl-label">More</span>
+      <div class="cl-selects">
+        <select class="cl-select" id="townSel" aria-label="Town"></select>
+        <select class="cl-select" id="typeSel" aria-label="Kind of program">
+          <option value="">Any kind</option>
+          <option value="classes">Group classes</option>
+          <option value="private lessons">Private lessons</option>
+          <option value="camps">Camps</option>
+          <option value="teams & leagues">Teams &amp; leagues</option>
+        </select>
+        <label class="cl-check"><input type="checkbox" id="trialChk"> Free trial</label>
+        <label class="cl-check"><input type="checkbox" id="snChk"> Special needs support</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="cl-status">
+    <p class="cl-count" id="count" aria-live="polite"></p>
+    <button class="cl-clear" id="clearBtn" type="button" hidden>Clear filters</button>
+  </div>
+  <div id="results"></div>
+
+  <section class="cl-about">
+    <h2>How this list is made</h2>
+    <p>Each provider was read on its own website on the date shown on its card. Ages, prices, addresses and phone numbers come only from those pages; where a site doesn't say, the card leaves it out. Prices and schedules change, so check with the provider before you sign up. A listing here isn't an endorsement, and nobody paid to be on it.</p>
+    <p>Park districts run many more classes than this list holds: see the Naperville, Fox Valley, Plainfield, Wheaton, Lisle and Bolingbrook park district program guides. Last updated December 18, 2026.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-wrap">
+    <p>Naper Kids is a personal project. Descriptions on this page are our own words, written from each provider's website; no text, ratings or images were copied from other directories.</p>
+    <p>Know a class we missed, or see something out of date? Open an issue on <a href="https://github.com/yijiang1/naper-kids/issues">GitHub</a>.</p>
+  </div>
+</footer>
+
+<script>
+/* Naper Kids: the children saved in this browser, shared by every page.
+
+   The map page (inlined by build.py) and the guide pages (linked as ../kids.js)
+   both read and write the same localStorage entry, nk-quests, through this
+   file, so a child added on My kids shows in the header, the guide and the
+   map. Nothing here is sent anywhere. Plain ES5 so it runs everywhere the
+   guide does.
+
+   nk-quests: {v:1, kids:[{id, name, birth, done:{key: date}, logs:{quest: [..]},
+   foods:[{n, d}], visits:{venueId: {d, c, n}}}], cur}
+   nk-read (guide.js): {read:{slug: date}, seen:[badge ids]} */
+(function(){
+  'use strict';
+  var KEY = 'nk-quests', READ_KEY = 'nk-read';
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function isoDate(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseIso(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getMonth() === +m[2] - 1 ? d : null;
+  }
+  function today(){ var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function uid(){ return 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function read(key){ try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function write(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+
+  // Accept only the shape this site writes, so an imported file can't add anything else.
+  function clean(raw){
+    var out = { v: 1, kids: [], cur: null };
+    if (!raw || !Array.isArray(raw.kids)) return out;
+    raw.kids.forEach(function(k){
+      if (!k || typeof k !== 'object') return;
+      var kid = { id: String(k.id || uid()).slice(0, 40), name: String(k.name || 'My child').slice(0, 40),
+        birth: parseIso(k.birth) ? k.birth : '', done: {}, logs: {}, foods: [], visits: {} };
+      if (k.done && typeof k.done === 'object') Object.keys(k.done).forEach(function(key){
+        if (/^[a-z0-9:_-]{1,80}$/i.test(key) && parseIso(k.done[key])) kid.done[key] = k.done[key];
+      });
+      if (k.logs && typeof k.logs === 'object') Object.keys(k.logs).forEach(function(q){
+        if (!/^[a-z0-9-]{1,40}$/.test(q) || !Array.isArray(k.logs[q])) return;
+        kid.logs[q] = k.logs[q].filter(function(e){ return e && parseIso(e.d); }).slice(0, 400).map(function(e){
+          var m = {};
+          if (e.m && typeof e.m === 'object') Object.keys(e.m).forEach(function(id){
+            var n = Number(e.m[id]); if (/^[a-z0-9-]{1,30}$/.test(id) && isFinite(n)) m[id] = n;
+          });
+          return { d: e.d, m: m, note: String(e.note || '').slice(0, 200) };
+        });
+      });
+      if (Array.isArray(k.foods)) kid.foods = k.foods.filter(function(f){ return f && f.n && parseIso(f.d); }).slice(0, 500)
+        .map(function(f){ return { n: String(f.n).slice(0, 40), d: f.d }; });
+      // Places visited on the map: venue id -> date, category and name (so My kids
+      // can show them without loading the map's data).
+      if (k.visits && typeof k.visits === 'object') Object.keys(k.visits).slice(0, 1000).forEach(function(id){
+        var v = k.visits[id];
+        if (!/^[a-z0-9-]{1,80}$/.test(id) || !v || !parseIso(v.d)) return;
+        kid.visits[id] = { d: v.d, c: String(v.c || '').slice(0, 60), n: String(v.n || '').slice(0, 120) };
+      });
+      out.kids.push(kid);
+    });
+    out.cur = raw.cur && out.kids.some(function(k){ return k.id === raw.cur; }) ? raw.cur : (out.kids[0] ? out.kids[0].id : null);
+    return out;
+  }
+
+  function load(){ return clean(read(KEY)); }
+  // source names the part of the page that saved, so it can skip redrawing itself.
+  function save(st, source){ var ok = write(KEY, st); paintNav(st); fire(source || ''); return ok; }
+  function current(st){
+    st = st || load();
+    for (var i = 0; i < st.kids.length; i++) if (st.kids[i].id === st.cur) return st.kids[i];
+    return null;
+  }
+  // Whole months old (negative before birth, null with no date).
+  function months(birth, on){
+    var b = parseIso(birth); if (!b) return null;
+    var d = on || today();
+    var m = (d.getFullYear() - b.getFullYear()) * 12 + (d.getMonth() - b.getMonth());
+    if (d.getDate() < b.getDate()) m--;
+    return m;
+  }
+  function ageText(m){
+    if (m === null) return '';
+    if (m < 0) return 'not born yet';
+    if (m < 1) return 'newborn';
+    if (m < 24) return m + (m === 1 ? ' month' : ' months') + ' old';
+    var y = Math.floor(m / 12), r = m % 12;
+    return y + ' years' + (y < 6 && r ? ', ' + r + (r === 1 ? ' month' : ' months') : '') + ' old';
+  }
+  // Achievements unlocked: ticks, foods tried, days logged and places visited.
+  function count(k){
+    if (!k) return 0;
+    var n = Object.keys(k.done).length + k.foods.length + Object.keys(k.visits || {}).length;
+    Object.keys(k.logs).forEach(function(q){ n += k.logs[q].length; });
+    return n;
+  }
+  function level(k){ return 1 + Math.floor(count(k) / 10); }
+
+  /* Explorer badges: one per kind of place on the map, lit by the first visit,
+     with a second and third star at 3 and 10 visits. */
+  var EXPLORE = [
+    { c: 'Parks & Playgrounds', label: 'Playground explorer' },
+    { c: 'Museums & Indoor Play', label: 'Museum explorer' },
+    { c: 'Libraries', label: 'Library explorer' },
+    { c: 'Nature & Zoos', label: 'Animal explorer' },
+    { c: 'Forest Preserves & Trails', label: 'Trail explorer' },
+    { c: 'Farms & Seasonal Fun', label: 'Farm explorer' },
+    { c: 'Splash Pads & Pools', label: 'Splash explorer' },
+    { c: 'Restaurants', label: 'Foodie explorer' },
+    { c: 'Skating', label: 'Skating explorer' },
+    { c: 'Active Play', label: 'Active play explorer' },
+    { c: 'Bowling & Arcades', label: 'Bowling explorer' },
+    { c: 'Mini Golf & Go-Karts', label: 'Mini golf explorer' }
+  ];
+  function explorer(k){
+    var by = {};
+    Object.keys((k && k.visits) || {}).forEach(function(id){ var c = k.visits[id].c; by[c] = (by[c] || 0) + 1; });
+    return EXPLORE.map(function(e){
+      var n = by[e.c] || 0;
+      return { c: e.c, label: e.label, n: n, stars: n >= 10 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0 };
+    });
+  }
+  function toggleVisit(venue){
+    var st = load(), k = current(st);
+    if (!k || !venue || !venue.id) return null;
+    var was = !!k.visits[venue.id];
+    if (was) delete k.visits[venue.id];
+    else k.visits[venue.id] = { d: isoDate(today()), c: String(venue.category || ''), n: String(venue.name || '') };
+    save(st, 'map');
+    return { kid: k, on: !was };
+  }
+  function toggleDone(key, source){
+    var st = load(), k = current(st);
+    if (!k) return null;
+    if (k.done[key]) delete k.done[key]; else k.done[key] = isoDate(today());
+    save(st, source);
+    return { kid: k, on: !!k.done[key] };
+  }
+  function setCurrent(id, source){ var st = load(); if (st.kids.some(function(k){ return k.id === id; })){ st.cur = id; save(st, source); } }
+
+  /* One backup file for everything this site keeps on the device: the
+     children (quests, achievements, logs, foods, places visited) and the
+     guide's reading progress. Older quests-only files still restore. */
+  function backup(){
+    var st = load();
+    return { app: 'naper-kids', saved: isoDate(today()), v: 2, kids: st.kids, cur: st.cur, read: read(READ_KEY) || null };
+  }
+  function cleanRead(r){
+    var out = { read: {}, seen: [] };
+    if (!r || typeof r !== 'object') return out;
+    if (r.read && typeof r.read === 'object') Object.keys(r.read).slice(0, 500).forEach(function(s){
+      if (/^[a-z0-9-]{1,80}$/.test(s) && parseIso(r.read[s])) out.read[s] = r.read[s];
+    });
+    if (Array.isArray(r.seen)) out.seen = r.seen.filter(function(x){ return /^[a-z0-9-]{1,40}$/.test(String(x)); }).slice(0, 100);
+    return out;
+  }
+  // Merges a backup into what's saved: children by id (the file's copy wins),
+  // read articles kept from both, the earlier date where both have one.
+  function restore(raw){
+    var inc = clean(raw), st = load(), res = { kids: inc.kids.length, read: 0 };
+    inc.kids.forEach(function(nk){
+      var i = st.kids.map(function(k){ return k.id; }).indexOf(nk.id);
+      if (i >= 0) st.kids[i] = nk; else st.kids.push(nk);
+    });
+    if (inc.kids.length){ st.cur = inc.cur || st.cur; write(KEY, st); paintNav(st); }
+    if (raw && raw.read){
+      var mine = cleanRead(read(READ_KEY)), theirs = cleanRead(raw.read);
+      Object.keys(theirs.read).forEach(function(s){
+        if (!mine.read[s] || theirs.read[s] < mine.read[s]) mine.read[s] = theirs.read[s];
+      });
+      theirs.seen.forEach(function(x){ if (mine.seen.indexOf(x) < 0) mine.seen.push(x); });
+      res.read = Object.keys(theirs.read).length;
+      write(READ_KEY, mine);
+    }
+    fire('restore');
+    return res;
+  }
+  function download(){
+    var blob = new Blob([JSON.stringify(backup(), null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'naper-kids-backup-' + isoDate(today()) + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* Listeners: pages redraw their kid bits when another part of the page (or
+     another tab) changes what's saved. */
+  var subs = [];
+  function on(fn){ subs.push(fn); }
+  function fire(source){ subs.forEach(function(fn){ try { fn(source); } catch (e) {} }); }
+  window.addEventListener('storage', function(e){
+    if (e.key === KEY || e.key === READ_KEY || e.key === null){ paintNav(); fire('other-tab'); }
+  });
+
+  /* The header's "My kids" item shows the current child's name and level. */
+  function paintNav(st){
+    var a = document.querySelector('.nav-kids'); if (!a) return;
+    st = st || load();
+    var k = current(st), chip = a.querySelector('.nav-kid'), label = a.querySelector('.nav-kids-label');
+    if (!chip || !label) return;
+    if (!k){ chip.hidden = true; label.hidden = false; a.removeAttribute('title'); a.removeAttribute('aria-label'); return; }
+    var lv = level(k);
+    chip.innerHTML = '<span class="nav-kid-dot" aria-hidden="true">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' +
+      '<span class="nav-kid-name">' + esc(k.name) + '</span><span class="nav-kid-lv">Lv ' + lv + '</span>';
+    chip.hidden = false; label.hidden = true;
+    a.title = 'My kids: ' + k.name + ', level ' + lv;
+    a.setAttribute('aria-label', 'My kids: ' + k.name + ', level ' + lv);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ paintNav(); });
+  else paintNav();
+
+  window.NaperKids = {
+    KEY: KEY, READ_KEY: READ_KEY, load: load, save: save, clean: clean, current: current, setCurrent: setCurrent,
+    months: months, ageText: ageText, count: count, level: level, explorer: explorer,
+    toggleVisit: toggleVisit, toggleDone: toggleDone, backup: backup, restore: restore, download: download,
+    on: on, paintNav: paintNav, isoDate: isoDate, parseIso: parseIso, today: today, uid: uid, esc: esc
+  };
+})();
+
+</script>
+<script>
+(function(){
+  'use strict';
+  var DATA = {"updated": "2026-12-18", "categories": ["Art", "Dance", "Gymnastics & Ninja", "Martial Arts", "Music & Theater", "Sports", "Swimming", "STEM & Coding", "Tutoring & Academics", "Languages & Culture", "Cooking", "Horseback Riding", "Fitness & Yoga", "Nature & Outdoors"], "programs": [{"id": "childrens-art-classes-geneva", "name": "Children's Art Classes - Geneva", "category": "Art", "offers": ["drawing", "painting", "clay", "art history", "mixed media"], "formats": ["classes", "camps"], "ages": "Tiny Hands for ages 3-4, then levels for 5-6, 7-8 and 9 and up, plus advanced levels", "age_min": 3, "age_max": null, "town": "Geneva", "address": "1772 South Randall Road, Suite 220, Geneva, IL 60134", "phone": "(630) 998-8162", "website": "https://il-geneva.childrensartclasses.com", "note": "A kids' art studio with leveled classes that follow a school-year curriculum covering many media, color theory and art history, plus weekly summer workshops in June and July. Classes meet Monday to Thursday and Saturday, and a homeschool art option is offered.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "dotties-art-studio-plainfield", "name": "Dottie's Art Studio", "category": "Art", "offers": ["drawing", "painting", "art shows"], "formats": ["classes", "camps"], "town": "Plainfield", "address": "13717 Rt 30, Unit 115B, Plainfield, IL 60544", "phone": "(815) 302-3339", "website": "https://www.dottiesartstudio.com/", "note": "Art studio whose Junior Art League for kids runs September to May, with a yearly art show, field trips and visiting artists. It also lists an art camp, parties and adult lessons. The site gives no years or ages, so check the schedule with the studio.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "dupage-art-league-wheaton", "name": "DuPage Art League", "category": "Art", "offers": ["drawing", "cartooning", "painting", "sculpture"], "formats": ["classes"], "ages": "ages 7-16 depending on the class", "age_min": 7, "age_max": 16, "town": "Wheaton", "address": "218 W. Front Street, Wheaton, IL 60187", "phone": "(630) 653-7090", "website": "https://www.dupageartleague.org/", "cost": "$95 per 6-week kids' class, plus small materials fees for some", "note": "Community art school with 6-week children's sessions after school and on Saturdays, such as cartoon drawing, painting and sculpture, alongside adult classes.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kneaded-earth-pottery-studio-naperville", "name": "Kneaded Earth Pottery Studio", "category": "Art", "offers": ["wheel throwing", "handbuilding", "pottery"], "formats": ["classes", "camps"], "ages": "ages 7 and up", "age_min": 7, "age_max": null, "town": "Naperville", "address": "2512 Pine Cone Ct, Naperville, IL 60565", "phone": "(630) 768-8377", "website": "https://www.kneadedearth.com/faq", "cost": "Summer kids camp $350 for 5 days (July 2026 session); general rates $80 for a 2-hour session or $325 for 5 weeks", "note": "Small clay studio (up to 6 per class) where kids over 7 can join wheel-throwing classes alongside adults, plus a 5-day summer kids' workshop of 3 hours a day mixing wheel and handbuilding.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "local-glass-studio-glen-ellyn", "name": "Local Glass Studio", "category": "Art", "offers": ["drawing", "pottery"], "formats": ["classes"], "ages": "Kids and Teens 8-18", "age_min": 8, "age_max": 18, "town": "Glen Ellyn", "address": "800 Roosevelt Road, Suite D10 (lower level), Glen Ellyn, IL 60137", "phone": "(630) 547-2329", "website": "https://www.localglassstudio.com/service-page/teen-and-kids-drawing-class", "cost": "$35 per drawing class", "note": "Studio (now becoming Local Art Studio and Events) offering a kids and teens drawing class in pencil, charcoal, pastel and markers, as a single class or a month of lessons; it also has hand-built pottery for teens and adults. Booking is by appointment.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-art-league-naperville", "name": "Naperville Art League", "category": "Art", "offers": ["drawing", "art fundamentals", "mixed media"], "formats": ["classes", "camps"], "ages": "classes for 6-8, 9-12 and 10-15; camps for 8-12 and 11-16", "age_min": 6, "age_max": 16, "town": "Naperville", "address": "508 North Center Street, Naperville, IL 60563", "phone": "(630) 355-2530", "website": "https://www.napervilleartleague.com/kids-classes.html", "cost": "Drawing for Kids: $80 for 4 sessions or $100 for 5", "note": "Nonprofit art league running monthly after-school class blocks by age group and four-day summer art camps. Some kids' classes are registered through the Naperville Park District.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "pinots-palette-naperville", "name": "Pinot's Palette", "category": "Art", "offers": ["painting"], "formats": ["classes"], "ages": "kids classes for 6 and up; ages 13+ at evening classes with an adult", "age_min": 6, "age_max": null, "town": "Naperville", "address": "175 W. Jackson Avenue, Suite 123, Naperville, IL 60540", "phone": "(331) 457-5440", "website": "https://www.pinotspalette.com/naperville", "cost": "$29 for a Little Brushes homeschool session; daytime family sessions $42-$49", "note": "Paint studio running guided step-by-step painting sessions, including Little Brushes homeschool studio days and daytime family sessions during school breaks.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "pottery-bayou-naperville", "name": "Pottery Bayou", "category": "Art", "offers": ["pottery painting"], "formats": ["camps"], "ages": "7 and up (one line on the page says 5 and up)", "age_min": 7, "age_max": null, "town": "Naperville", "address": "210 S Washington St, Naperville, IL 60540", "phone": "(630) 718-9823", "website": "https://potterybayoustudio.com/camps", "cost": "$35 per camp class, including one pottery piece", "note": "Downtown paint-your-own-pottery studio that runs hour-long kids' camp sessions on summer Thursdays and over spring break. The camp page does not clearly state which year its summer dates are for.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "purple-brush-art-studio-naperville", "name": "Purple Brush Art Studio", "category": "Art", "offers": ["drawing", "painting", "sculpture", "fiber arts", "comics"], "formats": ["classes", "camps"], "ages": "camps for ages 6-12", "age_min": 6, "age_max": 12, "town": "Naperville", "address": "1020 104th St, Suite 116, Naperville, IL 60564", "phone": "(630) 537-0039", "website": "https://purplebrushart.com/", "note": "Kids' art studio with weekly after-school classes in 10-week terms (prorated mid-term joining), plus winter-break and summer camps with half- or full-day options. Also runs parent-and-child sessions and Saturday workshops.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "renaissance-classical-art-school-wheaton", "name": "Renaissance Classical Art School", "category": "Art", "offers": ["drawing", "painting", "color theory", "portfolio prep"], "formats": ["classes"], "ages": "Preparatory classes for ages 9-12.5, academic program for ages 13 and up, plus teen and adult classes", "age_min": 9, "age_max": null, "town": "Wheaton", "address": "91 Landon Circle, Wheaton, IL", "phone": "(872) 216-6499", "website": "https://www.fineartschool.us/", "note": "Classical academic art training in drawing and painting with traditional materials and techniques. A test or entrance-exam lesson is required before enrolling, and the academic course runs at least 4 hours a week.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "studio-nafisa-aurora", "name": "Studio Nafisa", "category": "Art", "offers": ["drawing", "painting", "mixed media", "crafts", "lego robotics", "cursive handwriting"], "formats": ["classes", "camps"], "town": "Aurora", "address": "4260 Westbrook Drive, Suite 101, Aurora, IL 60504", "phone": "(630) 340-0534", "website": "https://www.studionafisa.com/", "note": "Art studio offering ongoing drawing and painting classes and STEAM camps that mix art projects with LEGO robotics and engineering challenges. Also runs art programs at schools and scout badge workshops.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "whim-a-studio-space-wheaton", "name": "WHIM - A Studio Space", "category": "Art", "offers": ["pottery", "clay hand-building", "paint-your-own pottery"], "formats": ["classes"], "town": "Wheaton", "address": "120 W. Wesley St, Wheaton, IL", "phone": "(630) 790-8200", "website": "https://whimstudiospace.com", "note": "Pottery studio, formerly Out On A Whim in Glen Ellyn, offering clay hand-building classes and workshops for children and adults, plus kids' clay parties and take-home clay kits. The site points to its calendar and social media for current workshops and gives no ages.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "xpop-art-craft-lisle", "name": "XPOP Art Craft", "category": "Art", "offers": ["crafts", "painting", "clay", "mixed media"], "formats": ["classes", "camps"], "town": "Lisle", "address": "2771 Maple Ave, Lisle, IL 60532", "phone": "(779) 390-3766", "website": "https://xpopart.com/", "cost": "Listed workshops about $30 to $60", "note": "Craft studio with walk-in crafts, booked workshops and art classes. Its 2026 summer camp ran weekly half-day morning sessions with themed projects in paint, clay and mixed media.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "ask-aunt-v-naperville", "name": "Ask Aunt V", "category": "Cooking", "offers": ["cooking", "gardening"], "formats": ["classes"], "ages": "Mommy and Me from age 2; Junior Chef ages 5-11; tweens and teens", "age_min": 2, "town": "Naperville", "website": "https://askauntv.com/", "note": "Cooking and garden classes from a chef and organic farmer, grouped as Mommy and Me, Junior Chef, Tweens and Teens. The site gives no address, schedule or prices.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kidinary-cooking-academy-plainfield", "name": "Kidinary Cooking Academy", "category": "Cooking", "offers": ["cooking"], "formats": ["classes", "camps"], "ages": "kids ages 4-15", "age_min": 4, "age_max": 15, "town": "Plainfield", "address": "24035 W Riverwalk Ct, Plainfield, IL 60544", "phone": "(815) 600-2044", "website": "https://kidinarycooking.com/", "note": "Kids' cooking studio with weekly classes in Mini Chefs (4-8) and Jr. Chefs (8-13) groups, day-off and summer camps (Tween Chefs 11-15 in summer only), parties and scout badge classes.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "sur-la-table-naperville", "name": "Sur La Table Naperville", "category": "Cooking", "offers": ["cooking"], "formats": ["classes"], "town": "Naperville", "address": "55 South Main Street, Naperville, IL 60540", "website": "https://www.surlatable.com/locations/il/naperville/cooking-classes-35.html", "cost": "In-store classes start at $69 per person; kids and family prices not listed", "note": "Kitchen store with a teaching kitchen that schedules kids, teen and family cooking classes among its adult classes (e.g., a family holiday pizza class Dec. 22). Ages are not listed.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "wilton-sweet-studio-naperville", "name": "Wilton Sweet Studio", "category": "Cooking", "offers": ["cake decorating", "baking"], "formats": ["camps"], "ages": "8-12-year-old", "age_min": 8, "age_max": 12, "town": "Naperville", "address": "535 E Diehl Rd STE 400, Naperville, IL 60563", "phone": "(800) 794-5866", "website": "https://www.wilton.com/wilton-sweet-studio/kids-camps/", "note": "The baking brand's studio runs themed one-day decorating camps (10-3), with holiday camps Dec. 28-30. The studio is on the 4th floor.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "bda-dance-studio-joliet", "name": "BDA Dance Studio", "category": "Dance", "offers": ["creative movement", "ballet", "tap", "jazz", "hip hop", "acro"], "formats": ["classes", "teams & leagues"], "ages": "toddlers to advanced; competition company ages 6-18", "age_min": 1, "age_max": 18, "town": "Joliet", "address": "3500 Caton Farm Rd, Joliet, IL 60431", "phone": "(815) 439-9070", "website": "https://www.bdadance.com/", "note": "Listed by naperkids under Plainfield; the studio is on Caton Farm Rd in Joliet near Plainfield. Has three competition groups, from a KinderCrew for the youngest to a pre-professional company.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "dancencounter-geneva", "name": "DancEncounter", "category": "Dance", "offers": ["ballet", "tap", "jazz", "lyrical"], "formats": ["classes", "teams & leagues"], "ages": "ages 2 to adult", "age_min": 2, "age_max": null, "town": "Geneva", "phone": "(630) 232-1221", "website": "https://www.dancencounter.org/", "note": "Small Geneva studio on Route 38 with a preschool program, homeschool options and a performing company. Its free trial requires registering first.", "special_needs": "Has a DancEsteem special-needs program and says all abilities are welcome", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "elite-feet-dance-center-wheaton", "name": "Elite Feet Dance Center", "category": "Dance", "offers": ["ballet", "jazz", "tap", "lyrical", "hip hop", "musical theater"], "formats": ["classes", "teams & leagues"], "ages": "all ages, with combo classes for toddlers through 2nd grade", "age_min": 1, "town": "Wheaton", "address": "26W229 Geneva Rd., Wheaton, IL 60187", "phone": "(630) 229-2043", "website": "https://elitefeetdance.wixsite.com/dance", "note": "Combo classes for young children and a Dance Company that competes and performs. The site lists no current season dates.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "expression-dance-studio-westmont", "name": "Expression Dance Studio", "category": "Dance", "offers": ["acro", "toddler dance", "boys dance", "adaptive dance"], "formats": ["classes", "private lessons", "camps", "teams & leagues"], "ages": "18 months to adult", "age_min": 1.5, "age_max": null, "town": "Westmont", "address": "750 Pasquinelli Dr., Suite 216, Westmont, IL 60559", "phone": "(630) 968-5678", "website": "https://www.expressiondancestudio.com/", "note": "Teaches more than ten styles with classes by age and grade, an all-boys class, summer camps and a competitive company.", "special_needs": "Inclusive and adaptive programs, including Dancers of All Abilities, Special Olympics dance and an integrated dance company", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "first-steps-dance-program-naperville", "name": "First Steps Dance Program", "category": "Dance", "offers": ["preschool dance", "jazz", "hip hop", "tap", "parent and child dance"], "formats": ["classes", "camps"], "ages": "children ages 2-7", "age_min": 2, "age_max": 7, "town": "Naperville", "address": "2867 95th St., Suite 115, Naperville, IL 60564", "phone": "(630) 849-7849", "website": "https://www.firststepsdanceprogram.org/", "note": "Studio just for young children, with a Mommy and Me option, a year-end recital and a summer camp.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "flourish-dance-academy-carol-stream", "name": "Flourish Dance Academy", "category": "Dance", "offers": ["kids dance", "adult dance"], "formats": ["classes"], "ages": "ages 2 to adult", "age_min": 2, "age_max": null, "town": "Carol Stream", "address": "281 W Elk Trail, Carol Stream, IL 60188", "phone": "(630) 588-8205", "website": "https://flourishdanceacademy.com/", "note": "Year-round and summer classes with several performances, including a winter recital. Trial classes can be scheduled.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "freedom-of-movement-dance-company-naperville", "name": "Freedom of Movement Dance Company", "category": "Dance", "offers": ["ballet", "tap", "jazz", "hip hop", "contemporary", "acro"], "formats": ["classes", "teams & leagues"], "ages": "toddlers 2-5, recreational classes 5-18, adult classes 18+", "age_min": 2, "age_max": null, "town": "Naperville", "address": "936 Illinois Route 59 N, Naperville, IL 60540", "phone": "(331) 701-7166", "website": "https://fomdancecompany.com/", "note": "Recreational classes for toddlers through teens, plus a leaps-and-turns technique class. Its competitive company trains dancers ages 4-18.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "front-street-dance-winfield", "name": "Front Street Dance", "category": "Dance", "offers": ["ballet", "jazz", "hip hop", "tap", "lyrical", "k-pop"], "formats": ["classes", "teams & leagues"], "ages": "ages 2½–18, plus adult classes", "age_min": 2.5, "age_max": null, "town": "Winfield", "address": "27w117 Geneva Road, Winfield, IL 60190", "phone": "(630) 830-6307", "website": "https://www.frontstreetdance.com/", "cost": "$175 for a 12-class mini session (ages 3 to 6)", "note": "Recreational and competitive classes with a leveled ballet syllabus and a competition team. Offers a scholarship program for families who need help with costs.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "i-radha-naperville", "name": "I-RADHA (Indian Rhythms, Arts, & Dances Heritage Academy)", "category": "Dance", "offers": ["kathak", "bollywood", "folk dance"], "formats": ["classes"], "ages": "Bollywood groups for kids 5-8 and 9-12, teens and adults; Kathak for all ages", "age_min": 5, "age_max": null, "town": "Naperville", "phone": "(847) 483-4158", "website": "https://www.i-radha.org/class-information", "note": "Nonprofit Indian arts school with classes in several Chicago-area towns, Naperville among them. Kathak follows a seven-level curriculum with yearly exams.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "inspire-school-of-dance-naperville", "name": "Inspire School of Dance", "category": "Dance", "offers": ["ballet", "jazz", "hip hop", "tap", "acro", "pointe"], "formats": ["classes", "teams & leagues"], "ages": "children 2 through high school", "age_min": 2, "age_max": 18, "town": "Naperville", "address": "24125 111th Street #300, Naperville, IL", "phone": "(630) 527-4777", "website": "https://www.inspireschoolofdance.com/", "note": "Classes are grouped by age (2-4, 5-8, 8-12, preteen/high school) and run from beginner to pre-professional levels. Has competition and company teams with auditions, plus summer programming.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "lovv-the-dance-studio-wheaton", "name": "LOVV The Dance Studio", "category": "Dance", "offers": ["kids dance", "adult dance"], "formats": ["classes"], "ages": "all ages, from a baby's first class to graduating seniors", "age_max": 18, "town": "Wheaton", "address": "600 South County Farm Road, Wheaton, IL 60187", "phone": "(630) 909-9271", "website": "https://lovvthedancestudio.com/", "cost": "new student intro: 2 group classes plus a dance gift for $39", "note": "Group classes for children and adults; there is a second studio in Geneva.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "moves-dance-studio-wheaton", "name": "Moves Dance Studio", "category": "Dance", "offers": ["ballet", "tap", "jazz", "hip hop", "acro", "musical theatre"], "formats": ["classes", "teams & leagues"], "ages": "18 months to adult", "age_min": 1.5, "age_max": null, "town": "Wheaton", "address": "921 E Roosevelt Road, Wheaton, IL 60187", "phone": "(630) 682-3600", "website": "https://www.movesdance.com/", "note": "Family-run studio since 1987 with toddler combo classes up through adults. Its competitive team (ages 3-18) auditions each May; new students get a free trial week.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "np-dance-studio-naperville", "name": "NP Dance Studio", "category": "Dance", "offers": ["ballroom", "latin", "salsa", "swing", "contemporary"], "formats": ["classes", "private lessons"], "ages": "kids and adults", "town": "Naperville", "address": "1320 Illinois Rte 59, #114, Naperville, IL 60563", "phone": "(331) 643-5899", "website": "https://www.npdance.com/", "cost": "new students: 2 private lessons for $50", "note": "Mainly a ballroom, Latin and social dance studio (including wedding dances) that also offers kids' lessons.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "plainfield-dance-academy-plainfield", "name": "Plainfield Dance Academy", "category": "Dance", "offers": ["ballet", "contemporary", "jazz", "lyrical", "modern", "tap"], "formats": ["classes"], "ages": "ages 3 through pre-professional, plus adult classes", "age_min": 3, "age_max": null, "town": "Plainfield", "address": "14123 S. Naperville Rd., Plainfield, IL 60544", "phone": "(773) 732-9284", "website": "https://plainfielddanceacademy.com/", "note": "Ballet-focused school using the Vaganova method in levels I-VI, with a children's program (3-6) and academy (7-17). Dancers can audition for its company and perform in a Nutcracker.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "samskriti-foundation-naperville", "name": "Samskriti Foundation", "category": "Dance", "offers": ["bharatanatyam", "kuchipudi", "carnatic music", "yoga"], "formats": ["classes", "camps"], "town": "Naperville", "address": "3463 Parliament Lane, Naperville, IL 60564", "phone": "(630) 527-1498", "website": "https://www.samskriti.com/academy.html", "note": "Nonprofit academy teaching Indian classical dance and music year-round, with student performances and an annual cultural camp for children.", "special_needs": "Runs a Special Needs Arts Circle: music, art, yoga and movement workshops for children with special needs, several times a year in Naperville.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "steps-dance-center-aurora", "name": "Steps Dance Center", "category": "Dance", "offers": ["ballet", "hip hop", "tap", "jazz", "acro", "lyrical"], "formats": ["classes", "camps"], "ages": "12 months to adult", "age_min": 1, "age_max": null, "town": "Aurora", "address": "4054 Fox Valley Center Dr., Aurora, IL 60504", "phone": "(630) 499-5678", "website": "https://stepsdancecenteronline.com/dance-exploration", "note": "Leveled classes from toddler dance exploration (ages 2-5) up, plus a theatre department, summer camps and a holiday show.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "studio-815-dance-plainfield", "name": "Studio 815 Dance (GymQuest of Plainfield)", "category": "Dance", "offers": ["ballet", "tap", "hip hop", "jazz", "lyrical", "poms"], "formats": ["classes", "camps", "teams & leagues"], "ages": "18 months to 5 years (Studio Start), then levels for 6-9, 10-12 and 13+", "age_min": 1.5, "age_max": null, "town": "Plainfield", "address": "14511 S. Van Dyke Rd., Plainfield, IL 60544", "phone": "(815) 609-6360", "website": "https://www.gymquest.com/studio815", "note": "The dance program inside the GymQuest gym, with age-based levels, 8-week themed specialty classes and competitive poms.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "sunshine-dance-glendale-heights", "name": "Sunshine Dance", "category": "Dance", "offers": ["dance classes", "company dance"], "formats": ["classes", "camps", "teams & leagues"], "ages": "students of all ages", "town": "Glendale Heights", "address": "35 E. North Ave., Glendale Heights, IL 60139", "phone": "(630) 446-6060", "website": "https://www.sunshine-dance.com/", "note": "Classes for beginners and experienced dancers, summer camps and a dance company. The site says fall 2026 to spring 2027 enrollment is now closed.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "twinkle-star-dance-academy-lisle", "name": "Twinkle Star Dance Academy", "category": "Dance", "offers": ["ballet", "tap", "jazz", "hip hop", "lyrical", "creative movement"], "formats": ["classes"], "ages": "ages 2-18", "age_min": 2, "age_max": 18, "town": "Lisle", "address": "6444 College Rd, Lisle, IL 60532", "phone": "(630) 864-5741", "website": "https://twinklestardanceacademy.squarespace.com/naperville", "note": "Multi-state chain; its location branded Naperville sits on College Rd in Lisle. Short intro classes (Twinkle Babies, Twinkle Stars) for the youngest, and dancers can add extra weekly classes.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "ultimate-dance-on-the-move-naperville", "name": "Ultimate Dance on the Move", "category": "Dance", "offers": ["kids dance", "daycare dance programs"], "formats": ["classes", "camps", "teams & leagues"], "town": "Naperville", "phone": "(630) 809-2010", "website": "https://www.ultimatedanceonthemove.com/naperville-studio", "cost": "$35 a year registration per child ($100 family maximum); discounts for 3 or more classes", "note": "Studio classes on Ogden Ave plus mobile classes at daycares and a competition team. The site lists two Ogden Ave addresses (605 and 710 E Ogden), so check which is current.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "vaughan-dance-academy-plainfield", "name": "Vaughan Dance Academy", "category": "Dance", "offers": ["ballet", "jazz", "hip hop", "tap", "lyrical", "contemporary"], "formats": ["classes", "private lessons", "teams & leagues"], "ages": "ages 2 through adult", "age_min": 2, "age_max": null, "town": "Plainfield", "address": "24116 W. Lockport St., Plainfield, IL 60544", "phone": "(630) 750-3238", "website": "https://vaughandance.com/", "note": "September-to-May season plus a 6-week summer session, a tumbling class and a dance badge program. INNOVATION Dance Co. is its competition team.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "versa5-downers-grove", "name": "VERSA5", "category": "Dance", "offers": ["ballet", "jazz", "tap", "hip hop", "contemporary", "musical theater"], "formats": ["classes"], "town": "Downers Grove", "phone": "(630) 963-0456", "website": "https://versa5.com/", "note": "Downers Grove studio with separate youth and adult class schedules and a performing company, Versafied Dance Co.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "xtreme-dance-center-naperville", "name": "Xtreme Dance Center", "category": "Dance", "offers": ["ballet", "hip hop", "tap", "jazz"], "formats": ["classes", "private lessons", "camps", "teams & leagues"], "ages": "kids and teens, starting with toddler classes", "age_min": 1, "age_max": 18, "town": "Naperville", "address": "1911 Glacier Park Ave., Suite 135, Naperville, IL 60540", "phone": "(630) 922-5678", "website": "https://xtreme.dance/", "note": "Season classes for all levels plus summer classes, one-day themed classes, intensives and camps. Its competition team is Xtreme Dance Force.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "healthy-kids-running-series-downers-grove", "name": "Healthy Kids Running Series - Downers Grove", "category": "Fitness & Yoga", "offers": ["running", "races"], "formats": ["teams & leagues"], "ages": "Pre-K (age 2) through 8th grade", "age_min": 2, "age_max": 14, "town": "Downers Grove", "address": "El Sierra School, 6835 Fairmount Ave, Downers Grove, IL 60516", "website": "https://www.healthykidsrunningseries.org/race-locations/downers-grove/", "note": "Five-week youth running series with one short race each week, distances set by age group from a 50-yard dash to one mile. Fall 2026 has finished; a Spring 2027 season is listed with dates not yet posted.", "special_needs": "Fall 2026 season included a Challenger Division adaptive race for children with disabilities", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kidstrong-naperville", "name": "KidStrong Naperville", "category": "Fitness & Yoga", "offers": ["kids athletic training", "strength & agility", "character skills"], "formats": ["classes", "camps"], "ages": "crawlers through age 11", "age_min": 0.5, "age_max": 11, "town": "Naperville", "address": "2860 Showplace Dr #126, Naperville, IL 60564", "phone": "(630) 755-6050", "website": "https://www.kidstrong.com/locations/naperville", "cost": "$129 a month on a 6-month commitment or $159 month-to-month, one 45-minute class a week", "note": "Membership-based weekly classes grouped by age, from a parent-and-baby class up to 7-11 year olds, mixing physical training with confidence and character skills. Day camps during summer and holiday weeks are open to non-members.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "aurora-turners-gymnastics-aurora", "name": "Aurora Turners Gymnastics", "category": "Gymnastics & Ninja", "offers": ["gymnastics", "cheer tumbling", "open gym"], "formats": ["classes", "teams & leagues"], "ages": "ages 3 through high school", "age_min": 3, "age_max": 18, "town": "Aurora", "address": "1335 Mitchell Road, Aurora, IL 60505", "phone": "(630) 859-2267", "website": "https://auroraturners.com/gymnastics/", "cost": "$132-$294 per 8-week session depending on class; $30 registration per gymnast ($50 per family); open gym $5-$10", "note": "Club gymnastics run in 8-week sessions, from a 45-minute class for 3-4 year olds to girls' beginner and intermediate levels and a competitive team. Also has a Friday open gym and a cheer tumbling class for middle and high schoolers.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "balanced-athletics-lombard", "name": "Balanced Athletics", "category": "Gymnastics & Ninja", "offers": ["gymnastics", "tumbling", "ninja", "circus", "preschool gym"], "formats": ["classes", "teams & leagues"], "ages": "preschool through adults; ninja classes kindergarten to 8th grade", "age_min": 3, "town": "Lombard", "address": "800 E Roosevelt Rd, Unit A, Lombard, IL 60148", "phone": "(630) 376-4127", "website": "https://www.balancedathleticsgym.com/", "note": "Gymnastics, tumbling, preschool, circus and ninja classes, with ninja split into fundamentals, beginner and intermediate levels. Competitive teams run under the Renegade Gymnastics name. Located in Lombard, not Naperville.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "big-gymnastics-burr-ridge", "name": "BIG Gymnastics", "category": "Gymnastics & Ninja", "offers": ["preschool gymnastics", "grade-school gymnastics", "tumbling", "ninja"], "formats": ["classes", "camps", "teams & leagues"], "ages": "Baby & Me from 6 months; preschool to 6; grade school 6+; Ninja Zone 4-12", "age_min": 0.5, "town": "Burr Ridge", "address": "16W110 83rd St, Burr Ridge, IL 60527", "phone": "(630) 323-6244", "website": "https://www.biggymnastics.com/programs/programs", "note": "Large class lineup from parent-and-baby through leveled grade-school gymnastics and tumbling, a boys' ninja program taught by male coaches, and USAG Development and Xcel teams. Winter camps and open gym are also offered.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "big-time-ninja-bolingbrook", "name": "Big Time Ninja", "category": "Gymnastics & Ninja", "offers": ["ninja obstacle training", "open gym"], "formats": ["classes", "camps"], "ages": "kids classes ages 4-15; kids open gym 5+", "age_min": 4, "age_max": 15, "town": "Bolingbrook", "address": "590 Territorial Dr, Ste H, Bolingbrook, IL 60440", "phone": "(630) 312-8873", "website": "https://bigtimeninja.com/", "cost": "$28 per class, billed monthly", "note": "55-minute ninja classes for beginner to advanced kids with warm-up, obstacle work and conditioning, capped at 8 kids per coach. Also runs school-break camps, kids open gym and ninja competitions.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "elite-sports-complex-downers-grove", "name": "Elite Sports Complex", "category": "Gymnastics & Ninja", "offers": ["gymnastics", "trampoline & tumbling", "rhythmic gymnastics", "cheer tumbling", "parent & tot"], "formats": ["classes", "camps", "teams & leagues"], "town": "Downers Grove", "address": "6360 Belmont Rd, Downers Grove, IL 60516", "phone": "(630) 968-2699", "website": "https://elitesportscomplex.com/", "note": "Gymnastics center with preschool and parent-and-tot classes, recreational artistic, rhythmic and trampoline-and-tumbling gymnastics, cheer tumbling and boys' and girls' competitive teams. Winter break camp runs Dec. 21-23 and 28-30. The site lists no class ages.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "legacy-elite-gymnastics-aurora", "name": "Legacy Elite Gymnastics", "category": "Gymnastics & Ninja", "offers": ["gymnastics", "tumbling & cheer", "ninja", "parkour"], "formats": ["classes", "camps", "teams & leagues"], "ages": "preschool classes from age 3; recreational gymnastics 6+; ninja and parkour 4+; adult classes too", "age_min": 3, "age_max": null, "town": "Aurora", "address": "881 Shoreline Drive, Aurora, IL 60504", "phone": "(630) 851-5437", "website": "https://www.legacyelitegymnastics.com/classes", "note": "Leveled recreational gymnastics for boys and girls, preschool classes, ninja and parkour, plus invite-only pre-team groups and Xcel and USAG competitive teams. Holiday camps and clinics are offered.", "special_needs": "Special needs classes for ages 5-12 and 13-17", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "my-gym-aurora-naperville-aurora", "name": "My Gym Aurora/Naperville", "category": "Gymnastics & Ninja", "offers": ["kids gymnastics", "parent-child classes", "preschool prep"], "formats": ["classes", "camps"], "ages": "6 weeks to 10 years", "age_min": 0.1, "age_max": 10, "town": "Aurora", "address": "4008 Fox Valley Center Dr, Aurora, IL 60504", "phone": "(630) 499-1299", "website": "https://www.mygym.com/aurora", "note": "Franchise gym with age-grouped movement and gymnastics classes for babies through grade-schoolers, Mommy and Me classes and gymnastics camps. The site says there are no membership fees or contracts.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "my-gym-wheaton", "name": "My Gym Wheaton", "category": "Gymnastics & Ninja", "offers": ["kids gymnastics", "parent-child classes", "preschool program"], "formats": ["classes", "camps"], "ages": "6 weeks to 10 years", "age_min": 0.1, "age_max": 10, "town": "Wheaton", "address": "43 Danada Square East, Wheaton, IL 60189", "phone": "(630) 221-0555", "website": "https://www.mygym.com/wheaton", "note": "Franchise gym with age-grouped movement and gymnastics classes, Mommy and Me, a Preschool Plus program and seasonal camps. No membership fees or long-term contracts, per the site.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-gymnastics-club-naperville", "name": "Naperville Gymnastics Club", "category": "Gymnastics & Ninja", "offers": ["gymnastics", "tumbling & trampoline", "ninja", "cheer", "open gym"], "formats": ["classes", "camps", "teams & leagues"], "town": "Naperville", "address": "2244 Corporate Ln, Naperville, IL 60563", "phone": "(630) 453-5658", "website": "https://www.napervillegymnastics.com/", "cost": "Weekend open gym $10 members / $15 non-members; preschool open gym $6 / $8 (cash only); class prices not listed", "note": "Offers preschool, girls and boys recreational gymnastics, tumbling and trampoline, ninja and cheer classes, with USAG and tumbling/trampoline competitive teams, homeschool sessions, summer camps and open gyms. The site offers a no-obligation trial class.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "ninja-squad-gym-downers-grove", "name": "Ninja Squad Gym (Downtown Downers Grove)", "category": "Gymnastics & Ninja", "offers": ["preschool ninja", "free play"], "formats": ["classes"], "ages": "ages 1-5", "age_min": 1, "age_max": 5, "town": "Downers Grove", "address": "5100 Main Street, Downers Grove, IL", "phone": "(630) 724-5266", "website": "https://www.ninjasquadgym.com/dtdg", "note": "Preschool-only ninja gym with 30-45 minute classes by age group and weekday drop-in free play hours or membership.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "phenom-gymnastics-oswego", "name": "Phenom Gymnastics", "category": "Gymnastics & Ninja", "offers": ["gymnastics", "tumbling", "parent & tot", "open gym"], "formats": ["classes", "teams & leagues"], "ages": "parent & tot from 18 months; preschool classes ages 3-6; tumbling 5+", "age_min": 1.5, "town": "Oswego", "address": "122 Kirkland Circle, Unit B, Oswego, IL 60543", "phone": "(630) 375-0055", "website": "https://www.phenomgymnastics.com/Classes.html", "cost": "$138 a month for one class a week, $246 for two; Sunday open gym $15", "note": "Hour-long gymnastics and leveled tumbling classes from toddlers up, an invite-only girls' class, and a competitive team. Sunday evening open gym for ages 5 and up.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "prairie-gymnastics-club-batavia", "name": "Prairie Gymnastics Club", "category": "Gymnastics & Ninja", "offers": ["preschool gymnastics", "recreational gymnastics", "tumbling", "open gym"], "formats": ["classes", "teams & leagues"], "ages": "preschool ages 2-6; recreational ages 6 and up", "age_min": 2, "age_max": null, "town": "Batavia", "address": "1241 N. Raddant Rd., Batavia, IL 60510", "phone": "(630) 406-6803", "website": "https://prairiegym.com/", "note": "Preschool and recreational gymnastics and tumbling classes, plus girls' and boys' competitive teams and a preschool open gym time. Note it is in Batavia, not Naperville.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "premier-gym-west-oswego", "name": "Premier Gym West", "category": "Gymnastics & Ninja", "offers": ["pre-k gymnastics", "girls gymnastics", "boys gymnastics", "tumbling", "open gym"], "formats": ["classes", "camps", "teams & leagues"], "ages": "pre-K classes from 1.5 years; school-age class ages not stated", "age_min": 1.5, "town": "Oswego", "address": "2066 Mitchell Dr, Oswego, IL 60543", "phone": "(630) 554-7480", "website": "https://premiergymwest.com/classes/", "note": "Year-round, monthly-billed gymnastics with parent-and-tot and preschool classes, girls', boys' and tumbling classes, and boys' and girls' competitive teams. Also runs open gyms, camps and events; registration is open year-round.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "sokol-naperville-tyrs-naperville", "name": "Sokol Naperville Tyrs", "category": "Gymnastics & Ninja", "offers": ["gymnastics", "rhythmic gymnastics", "calisthenics"], "formats": ["classes"], "ages": "Tots ages 3-5; girls and boys ages 6-17", "age_min": 3, "age_max": 17, "town": "Naperville", "phone": "(630) 240-1873", "website": "https://sokolnaperville.com/our-program/", "cost": "$280 for Tots (ages 3-5) or $530 for ages 6-17, plus a required $100 family membership", "note": "Club-run gymnastics classes held in the second-floor gym at Naperville Central High School (Hillside Ave entrance), with women's and men's apparatus. For the 2026-2027 season the site says classes for ages 6-17 are full and a wait list is open.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "the-little-gym-naperville", "name": "The Little Gym of Naperville", "category": "Gymnastics & Ninja", "offers": ["parent-child gymnastics", "preschool gymnastics", "grade-school gymnastics", "dance"], "formats": ["classes", "camps"], "ages": "4 months to 12 years", "age_min": 0.33, "age_max": 12, "town": "Naperville", "address": "3124 Illinois Rte 59, Suite 120, Naperville, IL 60564", "phone": "(630) 303-9669", "website": "https://thelittlegym.com/illinois-naperville", "cost": "$129 a month for one class a week (monthly membership); $119 a month on a 12-month membership", "note": "Age-grouped classes run from parent-and-baby sessions through beginner and intermediate gymnastics for grade-schoolers, plus dance for ages 3-12. Enrollment is by monthly membership; intro classes can be booked.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "ultimate-ninjas-naperville", "name": "Ultimate Ninjas Naperville", "category": "Gymnastics & Ninja", "offers": ["ninja obstacle training", "open play"], "formats": ["classes", "camps", "teams & leagues"], "ages": "camps for ages 6 to 16 (class ages not stated)", "age_min": 6, "age_max": 16, "town": "Naperville", "address": "2012 Corporate Ln, Ste 120, Naperville, IL 60563", "phone": "(630) 381-4040", "website": "https://ultimateninjas.com/location/naperville/", "cost": "Camps $55 for the first session and $50 for each additional session that week; 20% sibling discount", "note": "Weekly ninja classes Monday through Saturday, preschool and homeschool classes, school-break camps, open play and an elite competition team.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "united-gymnastics-academy-carol-stream", "name": "United Gymnastics Academy", "category": "Gymnastics & Ninja", "offers": ["preschool gymnastics", "recreational gymnastics", "tumbling", "ninja", "open gym"], "formats": ["classes", "camps", "teams & leagues"], "ages": "preschool ages 1-5; recreational gymnastics 6+; tumbling and ninja 4+; competitive team 6-18", "age_min": 1, "town": "Carol Stream", "address": "110 Della Court, Carol Stream, IL 60188", "phone": "(630) 681-8400", "website": "https://ugaamerica.com/carol-stream/", "cost": "Open gym $5 (ages 6 and under) or $10 (all ages); class prices not listed", "note": "Preschool, recreational, tumbling and ninja classes plus a competitive team, camps and clinics, and open gym sessions.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "xplore-tumbling-and-gymnastics-north-aurora", "name": "Xplore Tumbling and Gymnastics", "category": "Gymnastics & Ninja", "offers": ["tumbling", "preschool gymnastics", "cheer & dance tumbling"], "formats": ["classes", "private lessons"], "ages": "gymnastics classes up to age 6; tumbling levels after that", "town": "North Aurora", "address": "223 S. Lincolnway, North Aurora, IL 60542", "phone": "(630) 229-6115", "website": "https://xploretumblingandgymnastics.com/", "cost": "$45 for a 30-minute private lesson (packages available); $25 yearly family membership fee", "note": "Young children start in gymnastics classes and move into a seven-level tumbling program by about age 6 or 7. Also coaches competitive dancers and cheerleaders on tumbling and offers private lessons.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "az-acres-riding-plainfield", "name": "AZ Acres Riding", "category": "Horseback Riding", "offers": ["horseback riding", "horsemanship"], "formats": ["camps"], "ages": "7-13 (camps)", "age_min": 7, "age_max": 13, "town": "Plainfield", "address": "26143 W. Renwick Rd, Plainfield, IL 60544", "phone": "(815) 474-5606", "website": "https://www.azacresriding.com/camps", "cost": "Camps $375 a week", "note": "Lesson stable (no trail rides) running half-day week-long summer riding camps for beginner to experienced riders, with a daily group lesson and horsemanship. It also offers riding lessons; open by appointment.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "danada-equestrian-center-wheaton", "name": "Danada Equestrian Center", "category": "Horseback Riding", "offers": ["horseback riding", "horsemanship", "horse care"], "formats": ["classes", "private lessons", "camps"], "ages": "summer camps for grades 5-8; riding lessons for ages 12 and up; grooming program for ages 10 and up", "age_min": 10, "age_max": null, "town": "Wheaton", "address": "3S507 Naperville Road, Wheaton, IL", "phone": "(630) 668-6012", "website": "http://www.dupageforest.org/danada-equestrian-center", "cost": "Horsemanship I group lessons $320 for DuPage residents / $380 nonresidents; 30-minute individual lesson $44 / $56", "note": "Forest Preserve District of DuPage County riding center with leveled group horsemanship lessons, individual lessons and weeklong summer camps for middle schoolers. Scout badge and non-riding grooming programs run on set dates.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "friends-for-therapeutic-equine-activities-wayne", "name": "Friends for Therapeutic Equine Activities (FTEA)", "category": "Horseback Riding", "offers": ["adaptive riding", "horsemanship"], "formats": ["private lessons"], "ages": "people of all ages", "town": "Wayne", "website": "https://ftea.org/", "note": "Nonprofit stable in Wayne offering individualized adaptive riding and unmounted horsemanship, assisted by certified staff and volunteers. The site lists no street address, phone or prices.", "special_needs": "Therapeutic riding program serving people with a wide range of disabilities; also lists speech-language services.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-chinese-school-naperville", "name": "Naperville Chinese School", "category": "Languages & Culture", "offers": ["chinese language"], "formats": ["classes"], "town": "Naperville", "address": "North Central College, School for Business and Entrepreneurship, 40 N. Brainard St., Naperville, IL 60540", "phone": "(331) 472-0835", "website": "https://ncschool.org/", "note": "Chinese school with Heritage Chinese and Chinese as a Foreign Language tracks, now meeting at North Central College for 2026-2027. Extracurricular classes are paused this school year.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "american-martial-arts-academy-naperville", "name": "American Martial Arts Academy", "category": "Martial Arts", "offers": ["martial arts", "family classes", "themed summer camp"], "formats": ["classes", "camps", "teams & leagues"], "ages": "ages 4 to adult (Tiny Tigers 4-6, Kids 7 and up, Teen & Adult 13 and up)", "age_min": 4, "age_max": null, "town": "Naperville", "address": "1020 104th Street #104, Naperville, IL", "phone": "(331) 331-1504", "website": "https://amaamartialarts.com/summer-camp", "cost": "Summer camp 2027: $259 a week early bird ($349 regular), plus separate activity fee and shirt", "note": "Belt-path martial arts classes by age group, including family classes where parents and kids train together, and an eight-week themed full-day summer camp. Other locations are in Bolingbrook and Oswego.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "ata-karate-for-kids-wheaton", "name": "ATA Karate for Kids Family Center", "category": "Martial Arts", "offers": ["taekwondo", "karate"], "formats": ["classes"], "ages": "ages 4 and up (Tiny Tiger for preschool and kindergarten, Karate for Kids 7 to 12, adults)", "age_min": 4, "age_max": null, "town": "Wheaton", "website": "https://www.karate4kids.org/", "note": "ATA Songahm Taekwondo school with a Tiny Tiger program, a kids program, Black Belt Club and Leadership tracks; tournament competition is optional. The home page gives no street address.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "gracie-barra-east-naperville-naperville", "name": "Gracie Barra East Naperville", "category": "Martial Arts", "offers": ["brazilian jiu-jitsu", "judo", "no-gi grappling", "muay thai"], "formats": ["classes", "private lessons", "teams & leagues"], "town": "Naperville", "address": "1512 N Naper Blvd #140, Naperville, IL 60563", "phone": "(331) 444-2154", "website": "https://gbeastnaperville.com/", "note": "Brazilian Jiu-Jitsu school with a kids program in two levels and a kids competition team, plus adult jiu-jitsu, judo and Muay Thai.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "jin-martial-arts-north-aurora", "name": "Jin Martial Arts", "category": "Martial Arts", "offers": ["taekwondo"], "formats": ["classes", "camps"], "ages": "Tiny Tornados ages 4-6; Kids ages 7-13; Adults 14+", "age_min": 4, "age_max": null, "town": "North Aurora", "website": "https://jinmartialarts.com/kids-class/", "note": "Tae Kwon Do with a Tiny Tornados class for young children, a kids class and adult classes; summer camps are mentioned. The site gives no street address or phone and its footer is dated 2022.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kingdom-martial-arts-naperville", "name": "Kingdom Martial Arts", "category": "Martial Arts", "offers": ["taekwondo", "hapkido"], "formats": ["classes"], "town": "Naperville", "address": "1112 S. Washington St #100B, Naperville, IL 60540", "website": "https://masterbaek.com/", "note": "Taekwondo and hapkido school with a Little Dragon program for young children and group classes; reviews on the site say it was formerly Max Martial Arts. naperkids listed it as 'Naperville Martial Arts for Kids' in Lisle and linked to this site, which shows only the Naperville address.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "national-karate-martial-arts-naperville", "name": "National Karate Naperville", "category": "Martial Arts", "offers": ["taekwondo", "karate"], "formats": ["classes"], "ages": "children can begin around age 4; separate kids and teens classes", "age_min": 4, "town": "Naperville", "address": "1795 S. Washington St, Naperville, IL 60565", "phone": "(630) 581-1500", "website": "https://www.chicagonk.com/?p=10895", "note": "Naperville branch of the National Karate chain, running taekwondo classes split into kids and teens groups. The trial period includes a free uniform.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "sharkeys-karate-studio-naperville", "name": "Sharkey's Karate Studio", "category": "Martial Arts", "offers": ["karate"], "formats": ["classes"], "ages": "Li'l Sharks for 4-5 year olds, plus kids and adult classes", "age_min": 4, "age_max": null, "town": "Naperville", "address": "1701 Quincy Ave. #4, Naperville, IL 60540", "phone": "(630) 369-8055", "website": "https://sharkeyskarate.com/", "cost": "$69 intro offer for 4 weeks of classes plus a uniform", "note": "Karate school with a separate class for 4-5 year olds, a kids program and adult classes.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "t-1-martial-arts-naperville", "name": "T-1 Martial Arts", "category": "Martial Arts", "offers": ["karate", "taekwondo"], "formats": ["classes", "camps"], "ages": "3-6 years, 7-12 years, teens and adults, family class", "age_min": 3, "age_max": null, "town": "Naperville", "address": "1015 W Ogden Ave, Naperville, IL 60563", "website": "https://www.t1maa.com/", "note": "Belt-based classes grouped by age and rank, with a family class and a summer camp. The site lists two different phone numbers, so none is given here.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "tm-martial-arts-joliet", "name": "TM Martial Arts", "category": "Martial Arts", "offers": ["karate", "self-defense"], "formats": ["classes"], "town": "Joliet", "address": "3480 Caton Farm Rd., Joliet, IL 60431", "phone": "(815) 254-6141", "website": "https://tmmartialarts.com/karate-for-kids/", "note": "Karate classes for preschoolers, kids and teens, plus adult martial arts. Naperkids lists it as Plainfield; the site's address is on the Joliet-Plainfield edge, about 15 miles south of downtown Naperville.", "special_needs": "Says it supports children with ADD/ADHD, autism spectrum disorder and similar challenges.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "tysons-taekwondo-aurora", "name": "Tyson's Taekwondo", "category": "Martial Arts", "offers": ["taekwondo", "self-defense"], "formats": ["classes", "camps"], "town": "Aurora", "address": "984 N Lake St, Aurora, IL 60506", "phone": "(630) 347-6351", "website": "https://tysonsmartialarts.com/", "note": "Kids, family and adult taekwondo classes, plus an after-school program and summer camp.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "united-martial-arts-naperville", "name": "United Martial Arts", "category": "Martial Arts", "offers": ["taekwondo", "hapkido", "jujitsu", "kung fu", "self-defense"], "formats": ["classes"], "town": "Naperville", "address": "1831 Wehrli Rd, Naperville, IL 60565", "phone": "(630) 369-4949", "website": "https://unitedmartialarts-usa.com/programs/kids-martial-arts/", "note": "Traditional martial arts school with kids, teen, family and adult programs drawing on several styles. The site does not give age ranges and asks families to contact the school for age guidance.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "warriors-edge-martial-arts-naperville", "name": "Warrior's Edge Martial Arts", "category": "Martial Arts", "offers": ["aiki ninjutsu", "self-defense", "weapons training"], "formats": ["classes"], "ages": "Ninja Rangers for kids 4-7; youth program ages 8-12; adult classes too", "age_min": 4, "age_max": 12, "town": "Naperville", "address": "1811 High Grove Lane, Suite 251, Naperville, IL 60540", "phone": "(630) 416-1946", "website": "https://thewarriorsedge.com/youth-martial-arts/", "cost": "$219 six-week introductory special (up to 5 classes a week, uniform and training sword included)", "note": "Teaches Aiki Ninjutsu in 45-minute classes, with a young-kids program and youth classes split into beginner, intermediate, advanced and black belt levels. Students can come up to five days a week.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "world-champion-taekwondo-naperville", "name": "World Champion TaeKwonDo", "category": "Martial Arts", "offers": ["taekwondo"], "formats": ["classes"], "ages": "Little Tiger's class for 4 to 5 year olds; beginner through black belt and family classes", "age_min": 4, "age_max": null, "town": "Naperville", "address": "2035 S Washington St, Suite 123, Naperville, IL 60565", "phone": "(630) 983-0993", "website": "https://www.nwctaekwondo.com/", "note": "Taekwondo school with a class for 4-5 year olds, ranked classes from beginner to black belt, and a family class. Its site is sparsely updated (latest posted schedule file is from 2025).", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "world-class-tae-kwon-do-aurora", "name": "World Class Tae Kwon Do", "category": "Martial Arts", "offers": ["taekwondo"], "formats": ["classes"], "ages": "Little Tigers ages 5-6; kids classes; adults 13+", "age_min": 5, "age_max": null, "town": "Aurora", "address": "627 Illinois Rte 59, Aurora, IL 60504", "phone": "(630) 870-9293", "website": "https://illinoistkd.com/", "note": "Taekwondo school with a Little Tigers class for 5- and 6-year-olds, a kids program and teen/adult classes.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "yk-martial-arts-naperville", "name": "YK Martial Arts", "category": "Martial Arts", "offers": ["taekwondo", "hapkido"], "formats": ["classes"], "ages": "Little Tigers 3-6, Child Beginners 7-12, teen/adult and family classes 13+", "age_min": 3, "age_max": null, "town": "Naperville", "address": "3108 S. Route 59, Unit #136, Naperville, IL 60564", "phone": "(630) 470-9338", "website": "https://www.ykmatkd.com/", "note": "Taekwondo and hapkido school with short classes for preschoolers and separate classes for school-age kids, plus black belt and masters clubs. Has a second Naperville location (North) at 632 Amersale Drive, Unit #100.", "special_needs": "Lists a special needs program open to all ages", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "yong-in-aurora-martial-arts-aurora", "name": "Yong In Aurora Martial Arts", "category": "Martial Arts", "offers": ["taekwondo", "self-defense"], "formats": ["classes", "private lessons", "camps"], "town": "Aurora", "address": "444 N Eola Rd #103, Aurora, IL 60502", "phone": "(630) 375-0502", "website": "https://yonginaurora.com/", "note": "Taekwondo for kids (including a Tiny Tigers group), adults and families, with after-school and summer camp programs and a demonstration team.", "special_needs": "Offers an Adaptive Martial Arts program for people with disabilities.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "bach-to-rock-naperville", "name": "Bach to Rock Naperville", "category": "Music & Theater", "offers": ["instrument lessons", "rock band", "glee club", "dj and beat making", "recording", "early childhood music"], "formats": ["classes", "private lessons", "camps"], "ages": "1 and up (programs from ages 1-3 upward)", "age_min": 1, "age_max": null, "town": "Naperville", "address": "1212 S Naper Blvd #100, Naperville, IL 60540", "phone": "(630) 864-5236", "website": "https://www.bachtorock.com/naperville/", "note": "Private lessons in person or online plus group programs such as bands, glee club and DJ classes. Runs summer, winter, spring and school-holiday camps.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "brightside-theatre-youth-project-naperville", "name": "BrightSide Theatre Youth Project", "category": "Music & Theater", "offers": ["musical theater", "acting", "singing", "choreography"], "formats": ["classes"], "ages": "8 to 18 years old", "age_min": 8, "age_max": 18, "town": "Naperville", "address": "1989 University Lane, Unit D, Lisle, IL", "phone": "(630) 447-8497", "website": "https://brightsidetheatre.com/brightside-theatre-youth-project/", "cost": "$475 per production, $25 sibling discount", "note": "Youth arm of a professional Naperville theater company: an audition-based junior musical rehearsed at its Lisle studio and performed in Naperville, with a cast of up to 45. It is a seasonal production program rather than weekly classes.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "cyt-chicago-christian-youth-theater-wheaton", "name": "CYT Chicago (Christian Youth Theater), DuPage Chapter", "category": "Music & Theater", "offers": ["drama", "voice", "dance", "musical theater"], "formats": ["classes", "camps"], "ages": "ages 5-18 (classes for 8-18, camps from age 5)", "age_min": 5, "age_max": 18, "town": "Wheaton", "address": "1766 S Blanchard Street, Wheaton, IL 60189", "website": "https://www.cytchicago.org/dupage/", "note": "After-school theater program with weekly term classes in drama, voice and dance ending in a showcase, plus mainstage youth productions. Summer week-long camps are held at venues including a church in Naperville.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "cyt-chicago-aurora-sugar-grove", "name": "CYT Chicago Aurora", "category": "Music & Theater", "offers": ["musical theater", "acting", "dance", "voice"], "formats": ["classes"], "ages": "8 to 18", "age_min": 8, "age_max": 18, "town": "Sugar Grove", "address": "847 State Route 47, Sugar Grove, IL 60554", "website": "https://www.cytchicago.org/aurora/", "note": "Christian Youth Theater's Aurora chapter meets at Village Bible Church for weekly two-hour classes in three 9-10 week sessions a year, each ending with a showcase. Class students can audition for CYT Chicago shows.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "edge-music-academy-naperville", "name": "Edge Music Academy", "category": "Music & Theater", "offers": ["guitar", "piano", "voice", "drums", "ukulele", "band instruments"], "formats": ["classes", "private lessons"], "town": "Naperville", "address": "32 Foxcroft Road, Suite 112, Naperville, IL 60565", "phone": "(630) 216-9190", "website": "https://edgemusicacademy.com/music-lessons-homer-glen-naperville-mokena/", "note": "In-studio and virtual lessons, plus early-childhood groups and performance groups. Also has Mokena and Homer Glen studios.", "special_needs": "Offers adaptive lessons", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "guitar-center-lessons-aurora", "name": "Guitar Center Lessons (Aurora)", "category": "Music & Theater", "offers": ["guitar", "bass", "drums", "piano", "voice"], "formats": ["private lessons"], "ages": "kids and adults", "town": "Aurora", "address": "996 N Route 59, Aurora, IL 60504", "phone": "(630) 375-1466", "website": "https://stores.guitarcenter.com/il/aurora/361/lessons", "cost": "$120 for four 30-minute lessons or $230 for four 60-minute lessons, billed every 28 days", "note": "One-on-one lessons for beginners through advanced players at the Route 59 store; many other instruments are also listed.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "illinois-conservatory-for-the-arts-naperville", "name": "Illinois Conservatory for the Arts", "category": "Music & Theater", "offers": ["musical theater", "acting", "music", "dance"], "formats": ["classes", "camps"], "ages": "middle and high school students", "age_min": 11, "age_max": 18, "town": "Naperville", "phone": "(630) 243-5100", "website": "https://ilconservatory.org/", "note": "Performing arts school running week-long IMPACT intensives over winter and summer breaks that end in a showcase, plus The Studio, evening and weekend music, dance and theatre classes in two 12-week sessions a year. The site gives no street address.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "jerry-evans-school-of-music-wheaton", "name": "Jerry Evans School of Music", "category": "Music & Theater", "offers": ["early childhood music", "children's choir", "rock band", "instrument lessons"], "formats": ["classes", "private lessons"], "ages": "Mini Musicians classes: newborn to 5 years", "age_min": 0, "town": "Wheaton", "address": "210 N Main St, Wheaton, IL 60187", "phone": "(630) 359-7725", "website": "https://jerryevansguitar.com/about/childrens-program/kids-music-classes-wheaton-il/", "note": "Mini Musicians parent-and-child classes run in 8-week sessions split into 0-2 and 3-5 groups; the school also lists a youth choir, rock band program and private lessons.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kidz-kabaret-naperville", "name": "Kidz Kabaret", "category": "Music & Theater", "offers": ["musical theater", "acting", "stage performance"], "formats": ["classes", "private lessons", "camps"], "ages": "Pre-K shows for ages 3.5-5 and 5-8, up to grades K-12 for junior musicals", "age_min": 3.5, "age_max": 18, "town": "Naperville", "address": "1665 Quincy Avenue, Suite 143, Naperville, IL 60540", "phone": "(630) 355-9212", "website": "https://www.kidzkabaret.com/", "note": "Children's theater company where kids rehearse and perform in non-audition youth musicals, with separate shows for preschoolers and younger kids. It also lists acting classes and workshops, private coaching and a theater camp.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "music-together-yns-naperville", "name": "Music Together (Young Naperville Singers)", "category": "Music & Theater", "offers": ["early childhood music", "family music class"], "formats": ["classes"], "ages": "birth through age 5, with a parent or caregiver", "age_min": 0, "age_max": 5, "town": "Naperville", "address": "750 Aurora Avenue, Naperville, IL 60540", "phone": "(630) 369-9679", "website": "https://ynschoirs.org/musictogether", "cost": "$191 for the 10-week winter session (first child), $115 per extra sibling", "note": "Young Naperville Singers runs licensed Music Together parent-and-child classes at St. John's Episcopal Church, in 10-week sessions plus a short holiday session.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "music-together-with-mrs-tara-plainfield", "name": "Music Together with Mrs. Tara", "category": "Music & Theater", "offers": ["early childhood music", "family music class"], "formats": ["classes"], "town": "Plainfield", "address": "24024 W. Main St, Plainfield, IL 60544", "phone": "(618) 978-3489", "website": "http://musicwithmrstara.com/locations.aspx", "note": "Licensed Music Together mixed-age family classes held at Peace Lutheran Church in seasonal sessions; a second class site is in Yorkville.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "musical-expressions-naperville", "name": "Musical Expressions", "category": "Music & Theater", "offers": ["piano", "guitar", "violin", "voice", "drums", "band instruments"], "formats": ["classes", "private lessons"], "ages": "all ages", "town": "Naperville", "address": "538 W 5th Ave, Naperville, IL 60563", "phone": "(630) 355-1110", "website": "https://www.ensembleschools.com/musicalexpressions/", "note": "Lesson studio teaching strings, piano, guitar, voice, drums, brass and woodwinds, with ensemble groups and online lessons also offered.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-music-academy-aurora", "name": "Naperville Music Academy", "category": "Music & Theater", "offers": ["piano", "violin", "voice", "guitar", "drums", "ukulele"], "formats": ["classes", "private lessons"], "ages": "all ages, kids and adults", "town": "Aurora", "address": "4260 Westbrook Dr., Suite 102-103, Aurora, IL 60504", "phone": "(630) 585-6000", "website": "https://www.napervillemusicacademy.com/", "cost": "2026 tuition per lesson: piano $28.90 (20 min) or $41.90 (30 min); guitar and drums $26.80 or $38.90", "note": "Despite the name it sits on the Aurora side near Route 59. Offers 20- or 30-minute individual lessons, some group classes, and exams, competitions and recitals.", "special_needs": "Site has a section for students with special needs", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "noteable-notes-music-academy-wheaton", "name": "Noteable Notes Music Academy", "category": "Music & Theater", "offers": ["piano", "violin", "voice", "guitar", "percussion", "music theory"], "formats": ["classes", "private lessons"], "ages": "toddlers to seniors", "age_min": 1, "town": "Wheaton", "address": "406 S. Main St., Wheaton, IL 60187", "phone": "(630) 456-1804", "website": "https://www.noteablenotes.org/", "note": "Private and group music instruction with recitals, exams and competitions; also teaches at a Bloomingdale Park District site.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "paramount-school-of-the-arts-aurora", "name": "Paramount School of the Arts", "category": "Music & Theater", "offers": ["acting", "musical theater", "improv", "on-camera acting", "hip hop dance", "piano"], "formats": ["classes", "private lessons", "camps"], "ages": "kindergarten through grade 12 (youth classes)", "age_min": 5, "age_max": 18, "town": "Aurora", "address": "20 S Stolp Ave, Aurora, IL 60505", "phone": "(630) 896-6810", "website": "https://paramountaurora.com/school/school-classes", "cost": "Fall 2026 youth classes listed from $170 to $500 per session; payment plans offered", "note": "The school of the Paramount Theatre runs group classes by grade band in theater, dance and some music, plus private lessons and a large summer camp line-up. Spring 2027 registration is open, and scholarships are offered for group classes.", "special_needs": "Says it accommodates children with special needs; families note requests on the registration form", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "school-of-rock-naperville", "name": "School of Rock Naperville", "category": "Music & Theater", "offers": ["guitar", "drums", "vocals", "bass", "keyboard", "rock band"], "formats": ["classes", "private lessons"], "ages": "4 to 18 in age-based kids' programs; adult program too", "age_min": 4, "age_max": null, "town": "Naperville", "address": "220 N Washington St, Naperville, IL 60540", "phone": "(630) 922-5400", "website": "https://www.schoolofrock.com/locations/naperville", "note": "Kids get a weekly private lesson plus a weekly band rehearsal and play live shows; under-8s take group-only classes. Auditioned House Band and AllStars touring groups for advanced students.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "school-of-rock-plainfield", "name": "School of Rock Plainfield", "category": "Music & Theater", "offers": ["guitar", "drums", "vocals", "bass", "keyboard", "rock band"], "formats": ["classes", "private lessons"], "town": "Plainfield", "website": "https://schoolofrock.com/locations/plainfield", "note": "Franchise music school with the same band-based programs as other School of Rock sites; students played a spring 2026 season show at Settlers Park. Its pages read today gave no street address or phone.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "stacey-de-and-company-lisle", "name": "Stacey De & Company", "category": "Music & Theater", "offers": ["piano", "guitar", "voice", "drums", "violin", "acting"], "formats": ["classes", "private lessons"], "ages": "violin from about age 5; adults also taught", "age_min": 5, "town": "Lisle", "address": "1946 University Ln, Lisle, IL 60532", "phone": "(630) 541-6072", "website": "https://www.staceydemusic.com/music-lessons-lisle-naperville-wheaton-glen-ellyn-downers-grove-woodridge.html", "note": "Weekly 30- or 60-minute private lessons with two recitals a year; also acting classes, audition coaching and youth rock band sessions.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "wheaton-college-community-school-of-the-arts-wheaton", "name": "Wheaton College Community School of the Arts", "category": "Music & Theater", "offers": ["early childhood music", "piano", "violin", "cello", "guitar", "keyboard class"], "formats": ["classes", "private lessons"], "ages": "early childhood classes from babies; private lessons ages 6 to adult", "age_min": 0, "town": "Wheaton", "address": "501 College Ave, Wheaton, IL 60187", "phone": "(630) 752-5567", "website": "https://www.wheaton.edu/community/csa/", "note": "Community music school at Wheaton College with Suzuki and traditional lessons, keyboard classes, ensembles and chamber music. Need-based scholarships are offered.", "special_needs": "Beethoven's Buddies: piano lessons and a hand chime ensemble for students with developmental delays, ages 6 to adult", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "forest-preserve-district-of-dupage-county-day-camps", "name": "Forest Preserve District of DuPage County Summer Day Camps", "category": "Nature & Outdoors", "offers": ["nature exploration", "outdoor skills"], "formats": ["camps"], "ages": "kids entering first through eighth grades", "age_min": 6, "age_max": 14, "town": "DuPage County", "phone": "(630) 933-7248", "website": "https://www.dupageforest.org/things-to-do/day-camps", "note": "County forest preserve summer day camps held at its preserves and centers. The 2026 season is over and the 2027 lineup is due Feb. 1, 2027.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "lyman-woods-nature-center-downers-grove", "name": "Lyman Woods Nature Center", "category": "Nature & Outdoors", "offers": ["nature camp", "nature preschool", "homeschool science"], "formats": ["classes", "camps"], "ages": "ages 4-14", "age_min": 4, "age_max": 14, "town": "Downers Grove", "address": "901 31st St., Downers Grove, IL 60515", "phone": "(630) 963-9388", "website": "https://www.dgparks.org/nature-camps", "note": "Downers Grove Park District nature center running half-day and all-day summer nature camps by grade (pre-K to 5th, plus teen wilderness explorers), a nature preschool and seasonal programs.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "the-conservation-foundation-mcdonald-farm-naperville", "name": "The Conservation Foundation - McDonald Farm Summer Camps", "category": "Nature & Outdoors", "offers": ["nature", "farm", "outdoor exploration"], "formats": ["camps"], "ages": "entering 1st-3rd grades and entering 4th-6th grades", "age_min": 6, "age_max": 12, "town": "Naperville", "address": "10S404 Knoch Knolls Road, Naperville, IL 60565", "phone": "(630) 428-4500", "website": "https://theconservationfoundation.org/educating-empowering/youth/summer-camps/", "note": "Half-day (9-noon) week-long nature camps on the foundation's farm in July and August, split into early and late elementary groups; scholarships available. 2026 camps are closed.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "aurora-steam-academy-aurora", "name": "Aurora STEAM Academy", "category": "STEM & Coding", "offers": ["steam", "science", "engineering", "technology"], "formats": ["classes"], "ages": "Aurora students in K-8th Grades", "age_min": 5, "age_max": 14, "town": "Aurora", "address": "APS Institute, 105 E. Galena Blvd., Aurora, IL", "website": "https://www.aurora.il.us/Recreation-and-Amenities/Youth-Activities-and-Services/Aurora-STEAM-Academy", "cost": "free", "note": "Free City of Aurora after-school STEAM classes of up to 10 students, run four sessions a year at two Galena Blvd. sites; applications open two weeks before each session. Open to Aurora students.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "code-ninjas-naperville-lisle", "name": "Code Ninjas Naperville", "category": "STEM & Coding", "offers": ["coding", "game design", "robotics", "ai"], "formats": ["classes", "camps"], "ages": "ages 5-14 (JR 5-7, CREATE 8-14)", "age_min": 5, "age_max": 14, "town": "Lisle", "address": "2765 Maple Ave, Lisle, IL 60532", "phone": "(630) 300-3636", "website": "https://www.codeninjas.com/locations/en-us/il/lisle/coding-school-cn-273.html", "note": "Kids build video games while moving up a belt system, with a no-reading-needed track for ages 5-7, clubs, robotics/AI academies and break camps. The center is called Naperville but sits in Lisle; a South Naperville center on Route 59 is listed by the company as coming soon.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "college-of-dupage-youth-academy-naperville", "name": "College of DuPage Youth Academy", "category": "STEM & Coding", "offers": ["stem", "robotics", "arts", "writing", "chess", "test prep"], "formats": ["classes", "camps"], "ages": "summer camps for kindergarten through grade 10; classes for grades 1-12", "age_min": 5, "age_max": 18, "town": "Naperville", "phone": "(630) 942-2208", "website": "https://www.cod.edu/academics/continuing-education/youth-academy/", "cost": "Listed spring classes $29-$99", "note": "Community college enrichment classes (STEM, arts, acting, chess, culinary, test prep) and summer camp weeks June 2-July 30, 2027, at the Glen Ellyn campus and the Naperville, Westmont and Carol Stream centers. Spring 2027 registration is open; summer opens Jan. 4.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "downers-grove-public-library-downers-grove", "name": "Downers Grove Public Library", "category": "STEM & Coding", "offers": ["coding club", "storytime", "reading program"], "formats": ["classes"], "ages": "infants through grade school; Girls Who Code club for 3rd and 4th graders", "age_min": 0, "age_max": 12, "town": "Downers Grove", "address": "1050 Curtiss Street, Downers Grove, IL 60515", "phone": "(630) 960-1200", "website": "https://dglibrary.org/just-for-kids/", "note": "Public library kids' room with events for babies through grade schoolers and a Girls Who Code club for 3rd-4th graders that meets weekly from January to March, with spots given by lottery.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "dupage-childrens-museum-naperville", "name": "DuPage Children's Museum", "category": "STEM & Coding", "offers": ["steam", "science", "engineering"], "formats": ["camps"], "ages": "Grades K-3", "age_min": 5, "age_max": 9, "town": "Naperville", "address": "301 N Washington St, Naperville, IL 60540", "phone": "(630) 637-8000", "website": "https://dupagechildrens.org/day-off-camp/", "cost": "$100 a day for members, $125 for non-members", "note": "Single-day themed STEAM camps on school days off (e.g., Dec. 21-23, 2026 and Feb.-Mar. 2027), 8:30-4:00 with museum playtime included.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "icode-naperville", "name": "iCode Naperville", "category": "STEM & Coding", "offers": ["coding", "robotics", "ai", "digital creativity"], "formats": ["classes", "camps"], "town": "Naperville", "address": "632 Amersale Drive Suite 124, Naperville, IL 60563", "phone": "(630) 402-6765", "website": "https://icodeschool.com/naperville-il/camps", "note": "Weekly classes run on a belt-style progression, plus school tech clubs and camps on school breaks and holidays. No 2027 camp dates posted yet.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "id-tech-camps-benedictine-university-lisle", "name": "iD Tech Camps at Benedictine University", "category": "STEM & Coding", "offers": ["coding", "game development", "robotics", "3d printing"], "formats": ["camps"], "ages": "7-17", "age_min": 7, "age_max": 17, "town": "Lisle", "address": "Benedictine University, 5700 College Rd, Lisle, IL 60532", "phone": "(888) 709-8324", "website": "https://www.idtech.com/locations/illinois-summer-camps/benedictine-university", "cost": "From $1,049 a week (payment plans available)", "note": "National tech camp running week-long day camps on the Benedictine campus from mid-June to the end of July. The phone is iD Tech's national line.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kids-stem-studio-naperville", "name": "Kids STEM Studio", "category": "STEM & Coding", "offers": ["robotics", "coding", "game design", "minecraft", "engineering"], "formats": ["classes", "camps"], "ages": "children ages 4-14; summer camp for grades 1-7", "age_min": 4, "age_max": 14, "town": "Naperville", "address": "2960 Artesian Rd, Unit 120, Naperville, IL 60564", "phone": "(312) 757-5000", "website": "https://kidsstemstudio.com/naperville/", "note": "Weekly STEM classes, after-school enrichment and break camps; camp days split between a technology half and an engineering half. Summer 2027 dates not posted yet (site shows Summer Camp 2026); the phone number is the site-wide one, not labeled for Naperville.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-youth-club-naperville", "name": "Naperville Youth Club", "category": "STEM & Coding", "offers": ["coding", "robotics", "drones", "math", "reading"], "formats": ["camps"], "ages": "K-8th grade", "age_min": 5, "age_max": 14, "town": "Naperville", "address": "1635 Emerson Ln, Naperville, IL 60540", "phone": "(630) 822-6530", "website": "https://napervilleyouthclub.org/programs/", "note": "Nonprofit full-day summer STEM camp held inside the Yellow Box at Community Christian Church: mornings of reading and math, afternoons of Scratch coding with robots and drones, plus weekly field trips. Only 2026 camp info is posted; 2027 dates are not up yet.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "russian-school-of-mathematics-naperville", "name": "RSM Naperville (Russian School of Mathematics)", "category": "STEM & Coding", "offers": ["math", "competition math"], "formats": ["classes"], "ages": "grades K-12", "age_min": 5, "age_max": 18, "town": "Naperville", "address": "24 W. 500 Maple Ave, #113, Naperville, IL 60540", "phone": "(331) 202-8254", "website": "https://www.mathschool.com/locations/naperville", "note": "After-school math classes grouped by grade from elementary through high school, plus a competition track; classes meet 1.5 to 4 hours a week. The site offers a free evaluation before enrolling; tuition comes by request.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "skill-samurai-aurora-naperville-aurora", "name": "Skill Samurai Aurora-Naperville", "category": "STEM & Coding", "offers": ["coding", "robotics", "game development", "math", "3d printing", "ai"], "formats": ["classes", "camps"], "ages": "MathCode for ages 4 to 12; camps for ages 8 to 14", "age_min": 4, "age_max": 14, "town": "Aurora", "address": "4008 Fox Valley Center Dr, Aurora, IL 60504", "phone": "(331) 707-5964", "website": "https://skillsamurai.com/il-aurora-naperville", "cost": "monthly membership for weekly classes (amount not listed)", "note": "Weekly coding, robotics and app/game-building classes plus a combined math-and-coding program, with holiday and summer camps (Roblox, Minecraft, drones). Address taken from its own registration site.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "stem-and-buds-naperville", "name": "STEM & Buds Naperville", "category": "STEM & Coding", "offers": ["stem projects", "science", "engineering"], "formats": ["classes", "camps"], "ages": "elementary and middle school students", "age_min": 5, "age_max": 14, "town": "Naperville", "website": "https://stemandbudsnaperville.org/", "cost": "free", "note": "Student-run chapter that meets on Mondays during the school year at Commissioners Park for hands-on STEM topics, ending with each child's own project, plus a yearly multi-day summer camp. Dates are on its linked calendar.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "imsa-summer-imsa-aurora", "name": "Summer@IMSA (Illinois Mathematics and Science Academy)", "category": "STEM & Coding", "offers": ["stem", "computer science"], "formats": ["camps"], "town": "Aurora", "address": "1500 Sullivan Road, Aurora, IL 60506", "phone": "(630) 907-5987", "website": "https://www.imsa.edu/youth-outreach/summerimsa/", "note": "The state math and science academy runs summer day camps and a CS+X residential program. The 2026 season has ended and the page does not yet list 2027 dates or grades.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "abc-climbing-academy-naperville", "name": "ABC Climbing Academy Naperville", "category": "Sports", "offers": ["rock climbing"], "formats": ["classes", "camps"], "town": "Naperville", "address": "2639 Aurora Avenue, Unit 103, Naperville, IL 60540", "phone": "(847) 977-1335", "website": "https://naperville.abcclimbingacademy.com/", "note": "Kids' climbing gym with level-based classes (Mini Monkey, Monkey, Super Monkey), kids' clubs, a homeschool club and summer camps, plus weekend open gym.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "all-seasons-ice-rinks-naperville", "name": "All Seasons Ice Rinks", "category": "Sports", "offers": ["ice skating", "figure skating", "hockey"], "formats": ["classes", "private lessons", "camps", "teams & leagues"], "ages": "skate school from age 3 and up, plus adult classes", "age_min": 3, "age_max": null, "town": "Naperville", "address": "31W330 North Aurora Road, Naperville, IL 60563", "phone": "(630) 851-0755", "website": "https://allseasonsicerinks.com/pages/learn-to-skate-skate-school", "cost": "Learn to Skate USA membership $20 per skater per season; class tuition not listed", "note": "Family ice rink with a leveled skate school (including parent-and-tot classes), figure skating freestyle and private lessons, developmental hockey classes, hockey camps and youth hockey leagues.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "aurora-juventud-futbol-club-aurora", "name": "Aurora Juventud Futbol Club", "category": "Sports", "offers": ["soccer", "speed and agility"], "formats": ["teams & leagues"], "town": "Aurora", "website": "https://aurorajuventudfutbol.club/", "note": "Non-profit Aurora youth soccer club holding tryouts and offering speed and agility training. No ages, prices or address on the site.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "aurora-skate-center-aurora", "name": "Aurora Skate Center", "category": "Sports", "offers": ["roller skating", "speed skating", "artistic skating"], "formats": ["classes", "teams & leagues"], "ages": "Learn to Skate geared to ages 5 and up, open to all ages", "age_min": 5, "age_max": null, "town": "Aurora", "address": "34W113 Montgomery Rd, Aurora, IL 60504", "phone": "(630) 898-5830", "website": "https://skateaurora.com/", "cost": "Saturday Learn to Skate $12 (includes the afternoon matinee); skate rental $5 extra", "note": "Long-running roller rink with a Saturday learn-to-skate class in beginner and advanced groups. It also hosts an artistic/dance club and a speed team for skaters past the basics.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "breakthrough-basketball-camp-villa-park", "name": "Breakthrough Basketball Camp (Villa Park)", "category": "Sports", "offers": ["basketball"], "formats": ["camps"], "ages": "boys and girls entering grades 3-8", "age_min": 8, "age_max": 14, "town": "Villa Park", "address": "Willowbrook High School, 1250 S. Ardmore Avenue, Villa Park, IL 60181", "phone": "(866) 846-7892", "website": "https://www.breakthroughbasketball.com/camps/camp.asp?name=NapervilleCamp", "cost": "$340, or $272 with the listed registration discount", "note": "Four-day, 9 am-3 pm skills camp July 6-9, 2027, grouped by grade, gender and skill, capped at 60 players. The page naperkids links for a Naperville camp now shows only this Villa Park session.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "canlan-sports-romeoville", "name": "Canlan Sports Romeoville", "category": "Sports", "offers": ["ice skating", "figure skating", "hockey"], "formats": ["classes", "teams & leagues"], "town": "Romeoville", "address": "1581 W. Normantown Road, Romeoville, IL 60446", "phone": "(815) 886-4423", "website": "https://www.canlansports.com/locations/us/il/romeoville/", "note": "Ice facility with skating lessons for kids and adults, kids' figure skating, hockey lessons, and youth hockey leagues and tournaments.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "center-ice-of-dupage-glen-ellyn", "name": "Center Ice of DuPage", "category": "Sports", "offers": ["ice skating", "figure skating", "hockey"], "formats": ["classes", "private lessons", "teams & leagues"], "town": "Glen Ellyn", "address": "1N450 Highland Avenue, Glen Ellyn, IL 60137", "phone": "(630) 790-9696", "website": "https://www.centericeofdupage.com/", "note": "Ice rink with learn-to-skate classes for all ages, figure skating freestyle and private coaching, a learn-to-play hockey program that lends gear to first-timers, youth rat hockey for 15 and under, and travel hockey.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "darien-sportsplex-darien", "name": "Darien Sportsplex", "category": "Sports", "offers": ["hockey", "ice skating", "indoor soccer"], "formats": ["classes", "teams & leagues"], "town": "Darien", "address": "451 Plainfield Road, Darien, IL 60561", "phone": "(630) 789-6666", "website": "https://www.darienparks.com/sportsplex/", "note": "Darien Park District ice and turf facility with a Little Hawks beginner hockey program, a skate school run by Chicago Edge Skating Academy, an indoor soccer league and summer 3-on-3 hockey. Several youth clubs are based there.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "detailed-basketball-hinsdale", "name": "Detailed Basketball", "category": "Sports", "offers": ["basketball"], "formats": ["classes", "private lessons", "camps", "teams & leagues"], "town": "Hinsdale", "phone": "(630) 297-9044", "website": "http://www.detailedbasketball.com/", "note": "Basketball training with individual, small-group and group workouts, a shooting school, holiday-break clinics, and boys' and girls' travel teams. Little-kid programs Tiny 'Tails (ages 3-5) and 'Tail Blazers (ages 6-8); training sites in Hinsdale and Oakbrook Terrace.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "eola-tennis-academy-aurora", "name": "Eola Tennis Academy", "category": "Sports", "offers": ["tennis"], "formats": ["classes", "private lessons", "teams & leagues"], "ages": "from age 3 (Pre Tournament Prep 3-5, Tournament Prep 4-12, Junior Varsity 13+)", "age_min": 3, "age_max": null, "town": "Aurora", "address": "2390 S. Eola Road, Aurora, IL", "phone": "(630) 556-1199", "website": "https://www.eolatennis.com", "note": "Junior tennis academy with age- and level-based group programs from preschoolers to high-performance players, plus private lessons, match play and tournament preparation. New experienced players are evaluated for placement.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "fox-valley-ice-arena-geneva", "name": "Fox Valley Ice Arena", "category": "Sports", "offers": ["ice skating", "figure skating", "hockey"], "formats": ["classes", "private lessons", "teams & leagues"], "town": "Geneva", "address": "1996 S. Kirk Rd., Geneva, IL 60134", "phone": "(630) 262-0690", "website": "https://www.fvia.us/", "note": "Ice rink with learn-to-skate classes for children through adults, figure skating classes and private coaching, learn-to-play hockey and an in-house hockey league for players 12 and under. A winter learn-to-skate session starts in early January 2027.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "healthtrack-sports-wellness-glen-ellyn", "name": "HealthTrack Sports & Wellness", "category": "Sports", "offers": ["swim lessons", "tennis"], "formats": ["classes"], "town": "Glen Ellyn", "address": "875 Roosevelt Road, Glen Ellyn, IL 60137", "phone": "(630) 942-9600", "website": "https://www.htsw.net", "note": "Health club with youth group swim lessons, youth and junior tennis lessons and other kids' programs, plus a supervised children's area while parents work out.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "i9-sports-naperville-aurora", "name": "i9 Sports Naperville/Aurora", "category": "Sports", "offers": ["flag football", "soccer", "basketball", "baseball", "volleyball", "multi-sport"], "formats": ["teams & leagues"], "ages": "3 to 14", "age_min": 3, "age_max": 14, "town": "Naperville", "phone": "(630) 246-4718", "website": "https://www.i9sports.com/franchises/chicago-naperville-aurora-plainfield/398", "note": "Franchise running recreational youth leagues for boys and girls across Naperville, Aurora and Plainfield, at venues such as Madison Junior High, Naperville Yard and Shoot 360. Seasons run through the year.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "indian-boundary-ymca-downers-grove", "name": "Indian Boundary YMCA", "category": "Sports", "offers": ["summer camp", "youth sports", "swimming"], "formats": ["camps", "teams & leagues"], "town": "Downers Grove", "address": "711 59th St, Downers Grove, IL 60516", "phone": "(630) 968-8400", "website": "https://www.ymcachicago.org/indian-boundary/", "note": "YMCA of Metro Chicago branch with summer camp, school-days-out care, youth sports and a pool. The branch page gives no ages or prices; members get preferred pricing.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "lil-kickers-just-for-kicks-plainfield", "name": "Lil' Kickers at Just for Kicks", "category": "Sports", "offers": ["soccer"], "formats": ["classes", "camps", "teams & leagues"], "ages": "18 months to 12 years", "age_min": 1.5, "age_max": 12, "town": "Plainfield", "address": "10200 Soccer Dr., Plainfield, IL 60585", "phone": "(630) 270-9962", "website": "https://www.lilkickers.com/location/illinois/plainfield/just-for-kicks/", "note": "Age-grouped soccer classes for toddlers and young kids, an older Skills Institute track with camps, and a small-sided league for ages 5 to 7.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "lisle-fc-lisle", "name": "Lisle FC", "category": "Sports", "offers": ["soccer"], "formats": ["camps", "teams & leagues"], "ages": "age 5 and older", "age_min": 5, "town": "Lisle", "website": "https://lislefc.com/", "note": "Runs the Dragons travel teams and a recreational Classic league, plus a summer camp and footskills program. The newest standings posted were from fall 2025.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "m14-hoops-basketball-academy-aurora", "name": "M14 Hoops", "category": "Sports", "offers": ["basketball", "speed and agility"], "formats": ["classes", "private lessons", "camps", "teams & leagues"], "ages": "kindergarten through 12th grade (by program)", "age_min": 5, "age_max": 18, "town": "Aurora", "address": "2414 Church Rd, Aurora, IL 60502", "phone": "(331) 281-0192", "website": "https://chicagoland.m14hoops.com", "note": "Six-court basketball academy with an in-house league for grades 3-8, a K-2 starter league, holiday clinics and camps, travel teams through high school, and private and team instruction.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-yard-naperville", "name": "Mighty Tykes Soccer at Naperville Yard", "category": "Sports", "offers": ["soccer", "toddler soccer"], "formats": ["classes", "camps", "teams & leagues"], "ages": "2 to 6 years", "age_min": 2, "age_max": 6, "town": "Naperville", "address": "1607 Legacy Circle, Naperville, IL 60563", "phone": "(630) 245-1100", "website": "https://naperville.the-yard.com/mighty-tykes-soccer/", "cost": "$69 a month for one class a week; $124.20 a month for two", "note": "40-minute soccer classes in four age bands, with a parent on the field for the youngest group. Billed monthly with one make-up a month.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-soccer-academy-naperville", "name": "Naperville Soccer Academy (NSA)", "category": "Sports", "offers": ["soccer", "futsal", "goalkeeping"], "formats": ["camps", "teams & leagues"], "town": "Naperville", "website": "https://napervillesoccer.com/", "note": "Club travel soccer that is part of the United Elite Soccer Club group, with youth and junior academy programs, winter futsal and summer camps. Tryouts for 2026/27 teams are held at the Naperville Yard.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-tennis-club-naperville", "name": "Naperville Tennis Club", "category": "Sports", "offers": ["tennis", "pickleball", "swim team"], "formats": ["classes", "private lessons"], "ages": "beginning juniors through high school", "age_max": 18, "town": "Naperville", "address": "1011 East Benton Avenue, Naperville, IL 60540", "phone": "(630) 355-5600", "website": "https://www.napervilletennis.com/tennis/", "note": "Ten-court indoor tennis club with junior group lessons and drills, private lessons and USTA junior tournaments. Also has indoor pickleball and an outdoor pool with a swim team.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "nike-basketball-camp-shoot-360-naperville", "name": "Nike Basketball Camp at Shoot 360 Naperville", "category": "Sports", "offers": ["basketball"], "formats": ["camps"], "ages": "coed, ages 8-16", "age_min": 8, "age_max": 16, "town": "Naperville", "address": "2012 Corporate Lane STE 140, Naperville, IL 60563", "phone": "(800) 645-3226", "website": "https://www.ussportscamps.com/basketball/nike/nike-basketball-camp-shoot360-naperville-il/", "cost": "$199 per 3-day session", "note": "US Sports Camps runs half-day holiday break basketball camps at Shoot 360, with sessions Dec. 21-23 and Dec. 28-30, 2026, 12-3 pm.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "north-central-college-soccer-camps-naperville", "name": "North Central College Summer Camps (soccer)", "category": "Sports", "offers": ["soccer", "goalkeeping"], "formats": ["camps"], "town": "Naperville", "website": "https://www.northcentralcollege.edu/camps", "note": "The college hosts week-long summer soccer camps run by outside camp companies on its downtown campus; sessions listed were for summer 2026. Registration goes through each camp's own site.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "plainfield-united-soccer-club-plainfield", "name": "Plainfield United Soccer Club", "category": "Sports", "offers": ["soccer"], "formats": ["teams & leagues"], "ages": "players aged 4 to 19", "age_min": 4, "age_max": 19, "town": "Plainfield", "website": "https://plainfieldunitedsoccerclub.com/", "note": "Plainfield youth soccer club, formerly known as Chicago Fire Juniors West. Its home page gave few program details.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "plainfields-best-summer-camp-plainfield", "name": "Plainfield's Best Summer Camp & After School", "category": "Sports", "offers": ["sports", "martial arts", "dance", "arts and crafts", "field trips"], "formats": ["camps"], "town": "Plainfield", "address": "23808 W. Andrew Rd., Suite 2, Plainfield, IL 60585", "phone": "(815) 608-1119", "website": "https://plainfieldsbest.com/", "note": "Active day camp in summer and on school days off, mixing outdoor sports, martial arts, kickboxing, dance, games, crafts and weekly field trips. Its after-school program is not enrolling now and the site gives no ages.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "rocket-ice-arena-bolingbrook", "name": "Rocket Ice Arena", "category": "Sports", "offers": ["learn to skate", "figure skating", "synchronized skating", "hockey"], "formats": ["classes", "teams & leagues"], "town": "Bolingbrook", "address": "180 Canterbury Ln, Bolingbrook, IL 60440", "phone": "(630) 679-1700", "website": "https://www.rocketice.com/", "note": "Ice rink offering learn-to-skate lessons for all ages, learn-to-play hockey and stick-and-puck sessions, and freestyle figure skating. It is home to the Starfire synchronized skating teams and the Sabre youth hockey association.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "seven-bridges-ice-arena-woodridge", "name": "Seven Bridges Ice Arena", "category": "Sports", "offers": ["ice skating", "figure skating", "hockey"], "formats": ["classes", "private lessons", "teams & leagues"], "town": "Woodridge", "address": "6690 IL-53, Woodridge, IL 60517", "phone": "(630) 271-4400", "website": "https://www.sevenbridgesicearena.com/", "note": "Ice arena with learn-to-skate classes, figure skating freestyle ice and private coaching, a learn-to-play hockey program, youth rat hockey and DuPage Black Bears travel hockey.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "shoot-360-naperville", "name": "Shoot 360 Naperville", "category": "Sports", "offers": ["basketball", "shooting"], "formats": ["classes", "private lessons", "camps"], "town": "Naperville", "address": "2012 Corporate Lane, Suite 140, Naperville, IL 60563", "phone": "(630) 593-3006", "website": "https://www.shoot360.com/naperville", "cost": "featured holiday clinic $30 for members; other prices not listed", "note": "Basketball training center with shot-tracking technology, offering camps and clinics, group classes and one-on-one training. Recent clinics were split into middle school and high school sessions.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "spiders-fc-north-aurora", "name": "Spiders FC", "category": "Sports", "offers": ["soccer"], "formats": ["classes", "teams & leagues"], "ages": "U7 to U14", "age_min": 6, "age_max": 13, "town": "North Aurora", "address": "340 SmokeTree Plaza Dr, North Aurora, IL 60542", "phone": "(630) 740-9921", "website": "https://spidersfc.com/", "note": "Competitive and recreational soccer with winter training at its North Aurora facility and summer training in Oswego. The site also lists the address as 340 SmokeTree Ln.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "stormz-united-soccer-academy-naperville", "name": "Stormz United Soccer Academy", "category": "Sports", "offers": ["soccer"], "formats": ["classes", "teams & leagues"], "town": "Naperville", "website": "https://stormzunited.com/", "note": "Naperville youth soccer academy running tryouts for its teams and a winter training clinic. The site gives no ages or prices.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "team-chicago-soccer-club-aurora", "name": "Team Chicago Soccer Club", "category": "Sports", "offers": ["soccer"], "formats": ["camps", "teams & leagues"], "ages": "travel teams from U7 to U23", "age_min": 6, "age_max": 22, "town": "Aurora", "phone": "(630) 978-8244", "website": "https://www.teamchicagosoccer.org/", "note": "Competitive travel club with boys and girls teams in national league platforms, plus pre-travel, indoor leagues, camps and clinics. Lists an Aurora 60502 contact address.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "the-picklr-naperville", "name": "The Picklr Naperville", "category": "Sports", "offers": ["pickleball"], "formats": ["classes", "camps", "teams & leagues"], "town": "Naperville", "address": "740 Illinois Rte. 59, Naperville, IL 60540", "phone": "(630) 504-6294", "website": "https://thepicklr.com/academy/junior-academy/", "note": "Indoor pickleball club whose Junior Academy runs seasonal youth clinics, coached play, junior leagues and development camps for all skill levels. Not every season's program runs at every club, so check the Naperville schedule.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "toca-soccer-center-naperville", "name": "TOCA Soccer Center Naperville", "category": "Sports", "offers": ["soccer", "multi-sport"], "formats": ["classes", "private lessons", "camps", "teams & leagues"], "ages": "1 to 13 years (kids classes)", "age_min": 1, "age_max": 13, "town": "Naperville", "address": "1740 Quincy Ave, Naperville, IL 60540", "phone": "(630) 470-6400", "website": "https://www.tocafootball.com/center-programs/naperville-2soccer-06kidsclasses", "cost": "$105 a month for 4 classes, plus a $42 yearly class pass; twice-weekly and unlimited memberships cost more", "note": "Large indoor soccer center with membership-based kids classes, youth leagues, clinics, camps and private training. New players can join at any time.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "valhallan-esports-plainfield", "name": "Valhallan Plainfield", "category": "Sports", "offers": ["esports", "video game teams"], "formats": ["camps", "teams & leagues"], "town": "Plainfield", "address": "12736 Illinois Rte 59 Suite 2A, Plainfield, IL 60585", "phone": "(815) 267-0135", "website": "https://arenas.valhallan.com/plainfield-il-us", "note": "Youth esports arena where kids join year-round teams that meet weekly for coaching and competition, plus coach-led camps and tournaments.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "westmont-yard-westmont", "name": "Westmont Yard", "category": "Sports", "offers": ["soccer", "toddler soccer", "flag football", "multi-sport"], "formats": ["classes", "camps", "teams & leagues"], "ages": "18 months to 6 (Mighty Tykes); grades K-8 for rec soccer and camps; U8 to U18 travel league", "age_min": 1.5, "town": "Westmont", "address": "233 W. 63rd St., Westmont, IL 60559", "phone": "(630) 737-1000", "website": "https://westmont.the-yard.com/", "cost": "Mighty Tykes $69 a month; sports camp from $45 a day", "note": "Indoor sports complex with toddler soccer classes, seasonal rec soccer for grade-schoolers, an indoor travel league and summer and school-break camps. Same company as the Naperville Yard.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "wheatland-athletic-association-aurora", "name": "Wheatland Athletic Association (WAA)", "category": "Sports", "offers": ["soccer", "basketball", "baseball", "softball", "flag football"], "formats": ["classes", "camps", "teams & leagues"], "ages": "Feet First soccer 18 months to 5 years; soccer leagues, camps and classes K-8th grade", "age_min": 1.5, "age_max": 14, "town": "Aurora", "address": "2323 Liberty St, Aurora, IL 60502", "phone": "(630) 978-2855", "website": "https://www.waasports.org/soccer/home.aspx", "note": "Nonprofit youth sports association with recreational leagues, clinics and camps in several sports, plus travel programs: Team Chicago soccer, Wizards basketball, Ducks baseball and Spikes fastpitch softball.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "willowbrook-ice-arena-willowbrook", "name": "Willowbrook Ice Arena", "category": "Sports", "offers": ["ice skating", "figure skating", "hockey"], "formats": ["classes", "private lessons"], "town": "Willowbrook", "address": "201 63rd St., Willowbrook, IL 60527", "phone": "(630) 581-5044", "website": "https://willowbrookicearena.com/", "note": "Ice rink with group learn-to-skate classes, youth hockey classes including an intro level, and figure skating freestyle ice with private lessons.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "woodridge-soccer-association-woodridge", "name": "Woodridge Soccer Association", "category": "Sports", "offers": ["soccer"], "formats": ["teams & leagues"], "ages": "ages 6 through 14 (kindergarten to 10th grade divisions)", "age_min": 6, "age_max": 14, "town": "Woodridge", "phone": "(630) 353-3300", "website": "https://www.woodridgeparks.org/programs-events/woodridge-soccer-association/", "note": "Non-profit recreational league run with the Woodridge Park District, with spring and fall seasons and no travel teams. Phone is the park district's.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "advocate-good-samaritan-health-wellness-center-downers-grove", "name": "Advocate Good Samaritan Health & Wellness Center", "category": "Swimming", "offers": ["swim lessons"], "formats": ["classes"], "ages": "6 months to 14 years", "age_min": 0.5, "age_max": 14, "town": "Downers Grove", "phone": "(630) 275-2874", "website": "https://www.advocatehealth.com/gsam/health-services/fitness-wellness/childrens-programming", "note": "Hospital-run fitness center offering small-group swim lessons for all skill levels, focused on technique and water safety. The page does not say whether membership is required; the phone listed is the swim lesson contact.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "aqua-tots-swim-schools-wheaton", "name": "Aqua-Tots Swim Schools Wheaton", "category": "Swimming", "offers": ["swim lessons", "baby swim"], "formats": ["classes", "private lessons"], "ages": "4 months to 12 years", "age_min": 0.33, "age_max": 12, "town": "Wheaton", "address": "1245 Butterfield Rd., Wheaton, IL 60189", "phone": "(630) 348-6550", "website": "https://www.aqua-tots.com/wheaton/", "cost": "Group lessons $130 a month for one day a week ($30 single lesson); semi-private and private cost more; $30 annual registration per child", "note": "Year-round indoor swim school with 30-minute lessons in group (4:1), semi-private (2:1) or private format, with sibling discounts.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "bear-paddle-swim-school-aurora", "name": "Bear Paddle Swim School", "category": "Swimming", "offers": ["swim lessons", "infant swim"], "formats": ["classes", "private lessons", "camps"], "town": "Aurora", "website": "https://www.bearpaddle.com/", "note": "Swim school with group, private and infant lessons and swim camps; Aurora is one of its locations. Its home page gave no Aurora address or ages.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "big-blue-swim-school-naperville", "name": "Big Blue Swim School", "category": "Swimming", "offers": ["swim lessons", "swim team prep"], "formats": ["classes"], "ages": "3 months and up, plus adult lessons", "age_min": 0.25, "age_max": null, "town": "Naperville", "address": "1265 S Naper Blvd, Naperville, IL 60540", "phone": "(630) 793-2581", "website": "https://bigblueswimschool.com/locations/illinois/naperville", "cost": "From $35 a lesson, plus a $35 yearly membership per child", "note": "Weekly lessons in levels from babies to advanced swimmers, with drop-in lessons and a junior swim team prep track.", "special_needs": "Adaptive swim lessons (call to sign up)", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "bolingbrook-recreation-and-aquatic-complex-bolingbrook", "name": "Bolingbrook Recreation and Aquatic Complex (Pelican Harbor)", "category": "Swimming", "offers": ["swim lessons", "baby swim", "swim team"], "formats": ["classes", "private lessons", "teams & leagues"], "ages": "3 months to 2 years with an adult; group lessons ages 3-14; private lessons ages 3 and up", "age_min": 0.25, "age_max": null, "town": "Bolingbrook", "address": "200 Lindsey Lane, Bolingbrook, IL 60440", "phone": "(630) 739-1700", "website": "https://bolingbrookparks.org/programs/swimming/swim-class/", "cost": "Group lessons $108 resident / $132 non-resident for the fall 2026 session; $160 / $192 for winter 2027", "note": "Bolingbrook Park District runs year-round lessons at this complex, home of the Pelican Harbor indoor/outdoor pools: parent-and-baby classes, skill-placed group and semi-private lessons, private lessons and a swim team.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "british-swim-school-dupage-naperville", "name": "British Swim School of DuPage", "category": "Swimming", "offers": ["swim lessons", "water survival", "baby swim"], "formats": ["classes"], "ages": "3 months and up, including adults", "age_min": 0.25, "age_max": null, "town": "Naperville", "phone": "(630) 833-8145", "website": "https://britishswimschool.com/dupage/", "note": "Survival-first lessons from infants through stroke development, taught at partner pools; Naperville is one of its pool areas. Use its location finder for the exact pool.", "special_needs": "Dolphin adaptive aquatics program for swimmers of all ages", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "c-w-avery-family-ymca-plainfield", "name": "C.W. Avery Family YMCA", "category": "Swimming", "offers": ["swim lessons", "youth sports", "dance"], "formats": ["classes", "private lessons"], "town": "Plainfield", "address": "15120 Wallin Drive, Plainfield, IL 60544", "phone": "(815) 267-8600", "website": "https://www.jolietymca.org/locations/c-w-avery-family-ymca/", "note": "Branch of the Joliet-area YMCA with swim lessons, youth sports, a dance studio with private lesson requests, and before/after-school care. The branch page gives no ages or prices for these programs.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "centennial-beach-naperville", "name": "Centennial Beach (Naperville Park District)", "category": "Swimming", "offers": ["swim lessons", "preschool swim", "deep water test prep", "swim team"], "formats": ["classes", "private lessons", "teams & leagues"], "ages": "Preschool ages 3-5; Elementary ages 6-14", "age_min": 3, "age_max": 14, "town": "Naperville", "address": "500 Jackson Ave, Naperville, IL 60540", "phone": "(630) 848-5092", "website": "https://napervilleparks.org/swimlessons", "cost": "Private lessons $30 per 30 minutes, sold in packages of 4", "note": "Summer (June-July) group lessons at the park district's quarry beach: two preschool levels and seven elementary levels, plus a class to pass the beach's deep-water test. It also hosts the Mudrats swim team and special needs nights.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "downers-grove-swim-and-racquet-club-downers-grove", "name": "Downers Grove Swim and Racquet Club", "category": "Swimming", "offers": ["swim lessons", "swim team"], "formats": ["classes", "private lessons", "teams & leagues"], "ages": "Level 1 for ages 3 and up", "age_min": 3, "age_max": null, "town": "Downers Grove", "address": "5560 Fairview Ave, Downers Grove, IL 60516", "phone": "(630) 515-9444", "website": "https://dgsrc.net/swim-programs/swim-lessons/", "cost": "$50 for a four-day group lesson session", "note": "Summer outdoor club with group lessons in Levels 1-5, private lessons and a swim team. Lessons are for paid club members only.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "dupage-swimming-center-aurora", "name": "DuPage Swimming Center", "category": "Swimming", "offers": ["swim lessons"], "formats": ["classes"], "ages": "all ages and abilities", "town": "Aurora", "website": "https://www.dupageswimmingcenter.com/", "note": "Indoor swim school in Aurora teaching lessons since 2003; new swimmers start with an evaluation, and its stated goal is for students to swim 400 yards nonstop. The site lists no street address, phone or session year, so call ahead to confirm schedules.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "goldfish-swim-school-naperville", "name": "Goldfish Swim School", "category": "Swimming", "offers": ["swim lessons", "baby swim"], "formats": ["classes"], "ages": "4 months to 12 years", "age_min": 0.33, "age_max": 12, "town": "Naperville", "address": "1688 Quincy Ave., Naperville, IL 60540", "phone": "(630) 556-8921", "website": "https://goldfishswimschool.com/naperville/", "cost": "From $35 a lesson", "note": "Warm-pool lessons in levels from infant classes through stroke work, plus technique and jump-start clinics and family swim times.", "free_trial": true, "checked": "2026-12-18", "lead": "naperkids"}, {"id": "maplebrook-ii-swim-racquet-club-naperville", "name": "Maplebrook II Swim & Racquet Club", "category": "Swimming", "offers": ["swim lessons", "swim team", "tennis", "pickleball"], "formats": ["classes", "teams & leagues"], "town": "Naperville", "address": "52 W Bailey Rd, Naperville, IL 60565", "phone": "(630) 420-9633", "website": "https://mb2pool.com", "note": "Neighborhood membership pool club with swim lessons and a swim team, plus tennis and pickleball courts. Membership is open to the public as space allows.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naper-carriage-hill-swim-racquet-club-naperville", "name": "Naper Carriage Hill Swim & Racquet Club", "category": "Swimming", "offers": ["swim lessons", "swim team"], "formats": ["classes", "teams & leagues"], "ages": "children ages 3 and older (3 by May 31, potty trained)", "age_min": 3, "age_max": null, "town": "Naperville", "address": "400 Leamington Ct., Naperville, IL 60565", "phone": "(630) 420-0026", "website": "https://www.nchsrc.org/swim-lessons", "cost": "$60 per two-week session for members, $90 for non-members", "note": "Summer club running three two-week lesson sessions in five Red Cross-based levels, 30 minutes four days a week. Non-members may register.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "swim-with-bill-aurora", "name": "Swim With Bill", "category": "Swimming", "offers": ["swim lessons", "preschool swim", "swim team"], "formats": ["classes", "teams & leagues"], "town": "Aurora", "address": "1975 Melissa Lane, Aurora, IL 60506", "phone": "(630) 659-8415", "website": "https://www.swimwithbill.com/", "note": "Learn-to-swim program using the SwimAmerica goal-and-reward approach, with a preschool program and a swim team. The site does not list ages or prices.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "wheaton-park-district-swim-lessons-wheaton", "name": "Wheaton Park District Swim Lessons (Rice Pool & Water Park)", "category": "Swimming", "offers": ["swim lessons", "preschool swim"], "formats": ["classes"], "ages": "ages 3-5 (Toddler levels) and youth ages 6 and up", "age_min": 3, "age_max": null, "town": "Wheaton", "address": "1777 S. Blanchard Street, Wheaton, IL 60189", "phone": "(630) 690-4880", "website": "https://wheatonparkdistrict.com/facilities/pools/lessons-programs/", "note": "Summer park-district lessons at Rice Pool & Water Park and Northside Family Aquatic Center (1509 N. West Street), placed by skill in toddler and youth levels; children must be toilet-trained.", "special_needs": "The park district names Rice Pool & Water Park as its accessible site for swim lessons for people with special needs.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "wheaton-sport-center-wheaton", "name": "Wheaton Sport Center", "category": "Swimming", "offers": ["swim lessons", "junior tennis", "pickleball", "dance", "volleyball"], "formats": ["classes", "private lessons"], "town": "Wheaton", "address": "1000 West Prairie Avenue, Wheaton, IL 60187", "phone": "(630) 690-0887", "website": "https://www.wheatonsportcenter.com/kids-swim-lessons", "cost": "Private 30-minute swim lessons $52-$60 for members, $62-$70 for guests", "note": "Athletic club whose kids' Swim Academy runs nine ability levels from Parent & Tot up to Sharks, plus private lessons; it also lists junior tennis, pickleball, dance and volleyball for kids. Non-members can book private lessons at guest rates.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "a-grade-ahead-aurora", "name": "A Grade Ahead Academy - Aurora", "category": "Tutoring & Academics", "offers": ["math", "english"], "formats": ["classes"], "town": "Aurora", "address": "95 Trade Street, Suite 110, Aurora, IL 60504", "website": "https://academy.agradeahead.com/locations/aurora-60504/", "note": "Weekly teacher-led after-school enrichment classes in math and English, capped at 8 students per teacher, with weekly homework. Held in person or online.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "edge-homeschool-cooperative-glen-ellyn", "name": "EDGE Homeschool Cooperative", "category": "Tutoring & Academics", "offers": ["art", "science", "drama", "music", "gym", "writing"], "formats": ["classes"], "ages": "preschoolers to teens (each class sets its own age group)", "age_min": 3, "age_max": 18, "town": "Glen Ellyn", "website": "https://edgehomeschool.com", "cost": "$45 to $55 registration per child each semester (the amount differs between its pages), plus class fees", "note": "Christian homeschool co-op that meets Fridays at a Glen Ellyn church, with about 20-25 classes a semester over 12 weeks. Parents must help teach or assist, stay on site and attend a parent meeting before registering.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "elite-tutoring-place-naperville", "name": "Elite Tutoring Place", "category": "Tutoring & Academics", "offers": ["math", "science", "test prep", "study skills", "college admissions", "esl"], "formats": ["private lessons"], "ages": "kindergarten through grade 12, plus early learning and college admissions", "age_min": 5, "age_max": 18, "town": "Naperville", "address": "111 E. Ogden Ave, Naperville, IL", "phone": "(630) 418-8946", "website": "http://www.elitetutoringplace.com/", "note": "In-person tutoring in school subjects plus prep for tests such as the ACT, SAT, ISEE and CogAT. It runs several centers, including one in Aurora.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "eye-level-naperville-east", "name": "Eye Level Naperville East Learning Center", "category": "Tutoring & Academics", "offers": ["math", "english"], "formats": ["classes"], "ages": "kindergarten through grade 12 (grades on its sign-up form)", "age_min": 5, "age_max": 18, "town": "Naperville", "address": "32 Foxcroft Road, Suite 104, Naperville, IL", "phone": "(630) 708-7271", "website": "https://www.myeyelevel.com/us/center/napervilleeast", "note": "Self-paced math and English program at a learning center, held Tuesday to Thursday afternoons and Saturday mornings.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "gradepower-learning-naperville", "name": "GradePower Learning Naperville", "category": "Tutoring & Academics", "offers": ["reading", "writing", "math", "science", "sat/act prep", "study skills"], "formats": ["classes", "private lessons"], "ages": "ages 3 and up, preschool through college prep", "age_min": 3, "age_max": null, "town": "Naperville", "address": "3075 Book Road #119, Naperville, IL 60564", "phone": "(630) 355-1600", "website": "https://gradepowerlearning.com/locations/naperville-tutoring/", "note": "Tutoring center in the 95th Street Shops with programs by age, from early reading for ages 3-6 to high school and college prep, plus group study-skills programs. Listed on naperkids as Naperville Tutoring.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "huntington-learning-center-naperville", "name": "Huntington Learning Center", "category": "Tutoring & Academics", "offers": ["math", "reading", "writing", "science", "test prep", "study skills"], "formats": ["private lessons"], "ages": "K-12", "age_min": 5, "age_max": 18, "town": "Naperville", "address": "1112 S. Washington Street, Suite 120, Naperville, IL 60540", "phone": "(630) 369-6966", "website": "https://huntingtonhelps.com/locations/naperville-il/about-this-center", "note": "K-12 tutoring in core subjects, including ADHD-focused tutoring, and prep for the ACT, SAT, AP and private high school entrance exams. Offered in center or online, with summer tutoring.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kumon-naperville-south-naperville", "name": "Kumon Math and Reading Center of Naperville - South", "category": "Tutoring & Academics", "offers": ["math", "reading"], "formats": ["classes"], "town": "Naperville", "address": "2744 Forgue Drive, Naperville, IL 60564", "phone": "(630) 689-9889", "website": "https://www.kumon.com/naperville-south/aboutcenter", "cost": "$180 per subject a month, plus an $80 registration fee and a $30 materials fee", "note": "Kumon's self-paced math and reading program, with center sessions on weekday afternoons and Saturday mornings. Starts with a placement test.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "kumon-naperville-west-naperville", "name": "Kumon Math and Reading Center of Naperville - West", "category": "Tutoring & Academics", "offers": ["math", "reading"], "formats": ["classes"], "town": "Naperville", "address": "632 Amersale Drive, Naperville, IL 60563", "phone": "(630) 778-6050", "website": "https://www.kumon.com/naperville-west/aboutcenter", "cost": "$135 to $160 per subject a month, plus an $80 registration fee", "note": "Kumon's worksheet-based math and reading program, done at the center a few afternoons a week and at home. A placement test comes first.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "mathnasium-of-naperville-naperville", "name": "Mathnasium of Naperville", "category": "Tutoring & Academics", "offers": ["math", "math facts", "test prep"], "formats": ["classes"], "ages": "grades 1-12, plus an early childhood program for preschool and kindergarten", "age_min": 3, "age_max": 18, "town": "Naperville", "address": "3344 Illinois Rte 59, #110, Naperville, IL 60564", "phone": "(630) 219-0505", "website": "https://mathnasium.com/naperville", "note": "Math learning center on Route 59 offering remedial and advanced math, test prep and summer programs after an initial assessment.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "mathnasium-of-naperville-north-naperville", "name": "Mathnasium of Naperville North", "category": "Tutoring & Academics", "offers": ["math", "math facts", "test prep"], "formats": ["classes"], "ages": "preschool and kindergarten through high school", "age_min": 3, "age_max": 18, "town": "Naperville", "address": "8 West Gartner Road, Suite 132, Naperville, IL 60540", "phone": "(630) 281-2384", "website": "https://www.mathnasium.com/napervillenorth", "cost": "flat monthly membership with no long-term contract; prices not listed", "note": "Math instruction for catching up, keeping up or getting ahead, after a diagnostic assessment; kids usually come 2-3 times a week, in center or online. Also has summer programs.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "naperville-safety-town-naperville", "name": "Naperville Safety Town", "category": "Tutoring & Academics", "offers": ["safety education", "babysitting safety"], "formats": ["classes"], "ages": "children entering kindergarten or first grade; Safe Sitter classes for ages 11 to 15", "age_min": 5, "age_max": 15, "town": "Naperville", "phone": "(630) 369-8400", "website": "https://www.naperville.il.us/services/naperville-police-department/programs-and-services/youth-programs-and-resources/safety-town/", "note": "A miniature town with streets and signals where young children take a week-long summer safety class; run by a non-profit commission with Naperville police and fire. Also offers babysitter training and Scout badge workshops.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "the-waldorf-school-of-dupage-warrenville", "name": "The Waldorf School of DuPage", "category": "Tutoring & Academics", "offers": ["parent-child class", "early childhood"], "formats": ["classes"], "ages": "18 months to 3 years (parent-child classes)", "age_min": 1.5, "age_max": 3, "town": "Warrenville", "address": "30W160 Calumet Avenue West, Warrenville, IL 60555", "phone": "(630) 836-9400", "website": "http://www.waldorfdupage.org/", "note": "A private Pre-K to 8th grade school whose parent-child classes for toddlers and caregivers are open to outside families; a winter session starts in January.", "checked": "2026-12-18", "lead": "naperkids"}, {"id": "tutoring-club-naperville", "name": "Tutoring Club Naperville", "category": "Tutoring & Academics", "offers": ["math", "reading", "writing", "phonics", "test prep", "study skills"], "formats": ["private lessons"], "ages": "Pre-K through 12th grade", "age_min": 4, "age_max": 18, "town": "Naperville", "address": "3124 Illinois Route 59, Suite 138, Naperville, IL 60564", "phone": "(630) 922-8886", "website": "https://tutoringclub.com/naperville", "note": "Tutoring from early reading and math through high school courses, plus SAT/ACT and college prep. Starts with an academic assessment; open weekday afternoons and evenings and Saturday mornings.", "checked": "2026-12-18", "lead": "naperkids"}]};
+  var PROGRAMS = DATA.programs;
+
+  // Keep in step with CATEGORIES in build_classes.py.
+  var CATEGORY_COLORS = {
+    "Art": "#C2417C",
+    "Dance": "#8B5FBF",
+    "Gymnastics & Ninja": "#E06A2C",
+    "Martial Arts": "#B3392F",
+    "Music & Theater": "#4A6FD1",
+    "Sports": "#3F6B4F",
+    "Swimming": "#3E86A0",
+    "STEM & Coding": "#2F8F9D",
+    "Tutoring & Academics": "#B5622E",
+    "Languages & Culture": "#B08A1E",
+    "Cooking": "#C46F12",
+    "Horseback Riding": "#7A5A3A",
+    "Fitness & Yoga": "#2E9E6B",
+    "Nature & Outdoors": "#5C7A3A"
+  };
+  // Age bands overlap-test against a program's age_min/age_max (years).
+  var AGES = [
+    {id: "", label: "Any age"},
+    {id: "baby", label: "Babies & toddlers", sub: "0-2", lo: 0, hi: 2.99},
+    {id: "preschool", label: "Preschool", sub: "3-5", lo: 3, hi: 5.99},
+    {id: "kids", label: "Kids", sub: "6-12", lo: 6, hi: 12.99},
+    {id: "teens", label: "Teens", sub: "13-18", lo: 13, hi: 18}
+  ];
+  var FORMAT_LABELS = {"classes": "Group classes", "private lessons": "Private lessons",
+                       "camps": "Camps", "teams & leagues": "Teams & leagues"};
+
+  var state = {cat: "", age: "", town: "", type: "", trial: false, sn: false, q: ""};
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+  }
+  function safeUrl(u){ return /^https?:\/\//i.test(u || '') ? u : '#'; }
+  function telHref(p){ var d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? 'tel:+1' + d : ''; }
+  function cap(s){ s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function fmtDate(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return iso || '';
+    var names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return names[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1];
+  }
+  function hasAges(p){ return typeof p.age_min === 'number' || typeof p.age_max === 'number'; }
+  function ageOk(p, band){
+    if (!band || band.lo == null) return true;
+    if (!hasAges(p)) return true;          // ages not posted: keep it, the card says so
+    var lo = typeof p.age_min === 'number' ? p.age_min : 0;
+    var hi = typeof p.age_max === 'number' ? p.age_max : 99;
+    return lo <= band.hi && hi >= band.lo;
+  }
+  function searchText(p){
+    return [p.name, p.category, p.town, p.note, p.ages, p.cost, p.special_needs,
+            (p.offers || []).join(' '), (p.formats || []).join(' ')].join(' ').toLowerCase();
+  }
+  PROGRAMS.forEach(function(p){ p._s = searchText(p); });
+
+  function matches(p, skip){
+    if (skip !== 'cat' && state.cat && p.category !== state.cat) return false;
+    if (skip !== 'age' && !ageOk(p, bandById(state.age))) return false;
+    if (skip !== 'town' && state.town && p.town !== state.town) return false;
+    if (state.type && (p.formats || []).indexOf(state.type) < 0) return false;
+    if (state.trial && !p.free_trial) return false;
+    if (state.sn && !p.special_needs) return false;
+    if (state.q){
+      var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < words.length; i++) if (p._s.indexOf(words[i]) < 0) return false;
+    }
+    return true;
+  }
+  function bandById(id){ for (var i = 0; i < AGES.length; i++) if (AGES[i].id === id) return AGES[i]; return null; }
+
+  // Naperville first, then the other towns A to Z; names A to Z inside each.
+  function byPlace(a, b){
+    var an = a.town === 'Naperville' ? 0 : 1, bn = b.town === 'Naperville' ? 0 : 1;
+    if (an !== bn) return an - bn;
+    return a.name.localeCompare(b.name);
+  }
+
+  // ---- filters ----
+  var catChips = document.getElementById('catChips');
+  var ageChips = document.getElementById('ageChips');
+  var townSel = document.getElementById('townSel');
+  var typeSel = document.getElementById('typeSel');
+  var trialChk = document.getElementById('trialChk');
+  var snChk = document.getElementById('snChk');
+  var search = document.getElementById('search');
+
+  function renderCatChips(){
+    var counts = {};
+    PROGRAMS.forEach(function(p){ if (matches(p, 'cat')) counts[p.category] = (counts[p.category] || 0) + 1; });
+    var total = 0; for (var k in counts) total += counts[k];
+    var html = '<button type="button" class="chip" data-cat="" aria-pressed="' + (!state.cat) + '">All <span class="n">' + total + '</span></button>';
+    DATA.categories.forEach(function(c){
+      var n = counts[c] || 0;
+      if (!n && state.cat !== c) return;
+      html += '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '" style="--c:' + (CATEGORY_COLORS[c] || '') + '">' +
+              '<span class="dot" aria-hidden="true"></span>' + esc(c) + ' <span class="n">' + n + '</span></button>';
+    });
+    catChips.innerHTML = html;
+  }
+  function renderAgeChips(){
+    ageChips.innerHTML = AGES.map(function(a){
+      return '<button type="button" class="chip" data-age="' + a.id + '" aria-pressed="' + (state.age === a.id) + '">' +
+             esc(a.label) + (a.sub ? ' <span class="n">' + a.sub + '</span>' : '') + '</button>';
+    }).join('');
+  }
+  function renderTowns(){
+    var counts = {};
+    PROGRAMS.forEach(function(p){ if (matches(p, 'town')) counts[p.town] = (counts[p.town] || 0) + 1; });
+    var towns = Object.keys(counts);
+    PROGRAMS.forEach(function(p){ if (towns.indexOf(p.town) < 0 && p.town === state.town) towns.push(p.town); });
+    towns.sort(function(a, b){ return (a === 'Naperville' ? -1 : b === 'Naperville' ? 1 : a.localeCompare(b)); });
+    var html = '<option value="">Every town</option>';
+    towns.forEach(function(t){
+      html += '<option value="' + esc(t) + '"' + (t === state.town ? ' selected' : '') + '>' + esc(t) + ' (' + (counts[t] || 0) + ')</option>';
+    });
+    townSel.innerHTML = html;
+  }
+
+  catChips.addEventListener('click', function(e){
+    var b = e.target.closest('[data-cat]'); if (!b) return;
+    state.cat = b.getAttribute('data-cat'); update(true);
+  });
+  ageChips.addEventListener('click', function(e){
+    var b = e.target.closest('[data-age]'); if (!b) return;
+    state.age = b.getAttribute('data-age'); update(true);
+  });
+  townSel.addEventListener('change', function(){ state.town = townSel.value; update(true); });
+  typeSel.addEventListener('change', function(){ state.type = typeSel.value; update(true); });
+  trialChk.addEventListener('change', function(){ state.trial = trialChk.checked; update(true); });
+  snChk.addEventListener('change', function(){ state.sn = snChk.checked; update(true); });
+  var qTimer;
+  if (search) search.addEventListener('input', function(){
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ state.q = search.value.trim(); update(true); }, 150);
+  });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    state = {cat: "", age: "", town: "", type: "", trial: false, sn: false, q: ""};
+    if (search) search.value = '';
+    update(true);
+  });
+
+  // ---- cards ----
+  function card(p){
+    var c = CATEGORY_COLORS[p.category] || '';
+    var out = '<article class="cl-card" style="--c:' + c + '">';
+    out += '<div class="cl-top"><span class="cl-cat">' + esc(p.category) + '</span><span class="cl-town">' + esc(p.town) + '</span>' +
+           (p.free_trial ? '<span class="cl-badge">Free trial</span>' : '') + '</div>';
+    out += '<h3 class="cl-name">' + esc(p.name) + '</h3>';
+    if (p.offers && p.offers.length) out += '<ul class="cl-offers">' + p.offers.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>';
+    out += '<p class="cl-note">' + esc(p.note) + '</p>';
+    out += '<dl class="cl-facts">';
+    out += '<dt>Ages</dt><dd>' + (p.ages ? esc(cap(p.ages)) : 'Not listed on its site') + '</dd>';
+    out += '<dt>Kind</dt><dd>' + (p.formats || []).map(function(f){ return esc(FORMAT_LABELS[f] || f); }).join(', ') + '</dd>';
+    if (p.cost) out += '<dt>Cost</dt><dd>' + esc(cap(p.cost)) + '</dd>';
+    if (p.address) out += '<dt>Where</dt><dd>' + esc(p.address) + '</dd>';
+    out += '</dl>';
+    if (p.special_needs) out += '<p class="cl-sn"><strong>Special needs:</strong> ' + esc(p.special_needs) + '</p>';
+    out += '<div class="cl-actions">';
+    out += '<a class="cl-btn primary" href="' + esc(safeUrl(p.website)) + '" target="_blank" rel="noopener">Website</a>';
+    var tel = telHref(p.phone);
+    if (tel) out += '<a class="cl-btn" href="' + tel + '">Call ' + esc(p.phone) + '</a>';
+    if (p.address) out += '<a class="cl-btn" href="https://www.google.com/maps/search/?api=1&amp;query=' +
+                          encodeURIComponent(p.name + ', ' + p.address) + '" target="_blank" rel="noopener">Directions</a>';
+    out += '</div>';
+    out += '<p class="cl-checked">Checked on its own site ' + esc(fmtDate(p.checked)) + '</p>';
+    return out + '</article>';
+  }
+
+  var results = document.getElementById('results');
+  var countEl = document.getElementById('count');
+  var clearBtn = document.getElementById('clearBtn');
+
+  function renderResults(){
+    var list = PROGRAMS.filter(function(p){ return matches(p); });
+    countEl.textContent = list.length === 1 ? '1 place' : list.length + ' places';
+    var active = state.cat || state.age || state.town || state.type || state.trial || state.sn || state.q;
+    clearBtn.hidden = !active;
+    if (!list.length){
+      results.innerHTML = '<div class="cl-empty"><p>Nothing matches all of those filters.</p></div>';
+      return;
+    }
+    var html = '';
+    DATA.categories.forEach(function(c){
+      var items = list.filter(function(p){ return p.category === c; }).sort(byPlace);
+      if (!items.length) return;
+      html += '<section class="cl-section" style="--c:' + (CATEGORY_COLORS[c] || '') + '">' +
+              '<h2><span class="dot" aria-hidden="true"></span>' + esc(c) + ' <span class="n">' + items.length + '</span></h2>' +
+              '<div class="cl-grid">' + items.map(card).join('') + '</div></section>';
+    });
+    results.innerHTML = html;
+  }
+
+  // ---- the address bar keeps the filters, so a filtered view can be shared ----
+  function writeHash(){
+    var parts = [];
+    if (state.cat) parts.push('cat=' + encodeURIComponent(state.cat));
+    if (state.age) parts.push('age=' + state.age);
+    if (state.town) parts.push('town=' + encodeURIComponent(state.town));
+    if (state.type) parts.push('type=' + encodeURIComponent(state.type));
+    if (state.trial) parts.push('trial=1');
+    if (state.sn) parts.push('sn=1');
+    if (state.q) parts.push('q=' + encodeURIComponent(state.q));
+    var h = parts.length ? '#' + parts.join('&') : '';
+    if (h !== location.hash) history.replaceState(null, '', location.pathname + location.search + h);
+  }
+  function readHash(){
+    var h = location.hash.replace(/^#/, '');
+    state = {cat: "", age: "", town: "", type: "", trial: false, sn: false, q: ""};
+    h.split('&').forEach(function(kv){
+      var i = kv.indexOf('='); if (i < 0) return;
+      var k = kv.slice(0, i), v;
+      try { v = decodeURIComponent(kv.slice(i + 1)); } catch (e) { return; }
+      if (k === 'cat' && DATA.categories.indexOf(v) >= 0) state.cat = v;
+      else if (k === 'age' && bandById(v)) state.age = v;
+      else if (k === 'town') state.town = v;
+      else if (k === 'type' && FORMAT_LABELS[v]) state.type = v;
+      else if (k === 'trial') state.trial = v === '1';
+      else if (k === 'sn') state.sn = v === '1';
+      else if (k === 'q') state.q = v;
+    });
+  }
+
+  function update(fromUser){
+    renderCatChips(); renderAgeChips(); renderTowns();
+    typeSel.value = state.type; trialChk.checked = state.trial; snChk.checked = state.sn;
+    if (search && search.value.trim() !== state.q) search.value = state.q;
+    renderResults();
+    if (fromUser) writeHash();
+  }
+  readHash();
+  update(false);
+  window.addEventListener('hashchange', function(){ readHash(); update(false); });
+})();
+</script>
+</body>
+</html>

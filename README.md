@@ -11,7 +11,10 @@ also holds **Kids' care**: nearby children's ERs, urgent care, and pediatric
 dentists; a "Show" switch picks Everything, Things to do or Kids' care. A second section, the **Parenting guide** (`guide/`), is a
 knowledge base from planning a pregnancy to the teen years, with every claim
 cited to a primary source and our own charts and interactive tools. Edit its
-articles in `guide/src/` and run `python3 build_guide.py` (see `CLAUDE.md`).
+articles in `guide/src/` and run `python3 build_guide.py` (see `CLAUDE.md`). A third page,
+**Classes & lessons** (`classes.html`), lists places that run kids' classes,
+lessons, camps and leagues, each checked on its own website; edit
+`classes.json` and run `python3 build_classes.py`.
 
 > **Project status:** development has stopped. A similar site, naperkids.com,
 > already exists, so this repo is shared as-is for anyone who finds it useful.
@@ -161,11 +164,13 @@ change.
 | `index_template.html` | The actual source (markup/CSS/JS) — edit this, not `index.html` |
 | `venues.json` | The data the dashboard reads |
 | `build.py` | Regenerates `index.html` from the two files above |
-| `site.css`, `site_shell.py` | The shared look (colors, fonts, header and nav, chips, footer) used by the map page and the parenting guide |
+| `site.css`, `site_shell.py` | The shared look (colors, fonts, header and nav, chips, footer) used by the map, the parenting guide and the classes page |
+| `classes.json`, `classes_template.html`, `build_classes.py` | The Classes & lessons page: its data, its source, and the script that writes `classes.html` |
 | `update_venues.py` | Refreshes `venues.json` from Google Places |
 | `test_update_venues.py` | Checks the updater can't lose your hand-written data (no key needed) |
 | `CLAUDE.md` | Dev notes — architecture, constraints, what's not done yet |
 | `CARE.md` | Research log for the Kids' care list: source conflicts, gaps, leads |
+| `CLASSES.md` | Research log for the Classes & lessons list: leads left out and why |
 | `ROADMAP.md` | Ideas and planned features, in priority order |
 | `.github/workflows/update-venues.yml` | Runs the script on a schedule if hosted on GitHub |
 

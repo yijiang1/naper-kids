@@ -104,6 +104,12 @@ a:hover{color:var(--link-hover);}
 .nav-kid-lv{flex:none;padding:2px 7px;border-radius:var(--r-pill);background:rgba(227,168,59,.22);color:#7a5200;font-size:12px;}
 .nav-item[aria-current="page"] .nav-kid-lv{background:rgba(255,255,255,.2);color:#fff;}
 .site-search{margin-left:auto;flex:1 1 200px;max-width:320px;min-width:0;}
+/* "Parenting guide" becomes "Guide" on phones, where four pills share a row. */
+.nav-short{display:none;}
+@media (max-width: 560px){
+  .nav-long{display:none;}
+  .nav-short{display:inline;}
+}
 
 /* One search box style for every page. */
 .search-input{
