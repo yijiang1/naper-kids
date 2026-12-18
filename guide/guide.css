@@ -192,7 +192,7 @@ mark{background:#FFE7A8;border-radius:2px;padding:0 1px;}
    length; tables, tools and diagrams use the full width. */
 .a-summary,.a-body > p,.a-body > ul,.a-body > ol,.a-body > h2,.a-body > h3,
 .a-body > .callout,.a-body > .callout-warn,.a-body > .callout-urgent,.a-body > .note-box,
-.a-body > .takeaways,.g-article > .note-box,.refs-intro{max-width:900px;}
+.a-body > .takeaways,.a-main > .note-box,.a-main > .kid-box,.refs-intro{max-width:900px;}
 .a-body table{border-collapse:collapse;width:100%;margin:6px 0 18px;font-size:15px;}
 .a-body th,.a-body td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
 .a-body th{background:var(--bg);font-weight:600;}
