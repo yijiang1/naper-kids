@@ -154,9 +154,23 @@ mark{background:#FFE7A8;border-radius:2px;padding:0 1px;}
 /* Article */
 .crumbs{font-size:14px;margin:18px 0 6px;color:var(--ink-soft);grid-column:1/-1;}
 .crumbs a{color:var(--ink-soft);}
-.g-article-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:36px;align-items:start;}
-@media (max-width:960px){.g-article-layout{grid-template-columns:minmax(0,1fr);} .a-side{display:none;}}
+.g-article-layout{display:block;}
 .g-article{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 36px 30px;border-top:6px solid var(--stage);margin-bottom:40px;min-width:0;}
+/* The article card fills the page. Inside it: the text column and, right beside
+   it, the section list ("On this page"), which stays in view while you scroll.
+   The text column stops at 940px (running text in it at 900px), so the list sits
+   next to the words instead of across a wide gap. At 960px and below the list
+   folds into the top of the article instead. */
+.g-article{display:grid;grid-template-columns:minmax(0,940px) minmax(240px,1fr);column-gap:48px;align-items:start;}
+.a-main{min-width:0;}
+.a-side{align-self:stretch;min-width:0;}
+.a-side .toc{position:sticky;top:16px;max-width:400px;max-height:calc(100vh - 32px);overflow-y:auto;}
+.toc-fold{display:none;}
+@media (max-width:960px){
+  .g-article{display:block;}
+  .a-side{display:none;}
+  .toc-fold{display:block;margin:16px 0 6px;max-width:900px;}
+}
 @media (max-width:640px){.g-article{padding:20px 16px 22px;border-radius:var(--r-md);} }
 .a-head h1{font-size:36px;line-height:1.15;margin:0 0 8px;}
 @media (max-width:640px){.a-head h1{font-size:29px;}}
@@ -210,8 +224,15 @@ sup.ref a:hover{text-decoration:underline;}
 .ref-note{color:var(--ink-soft);}
 .related{margin-top:30px;}
 .related h2{font-family:var(--font-display);font-size:22px;margin:0 0 10px;}
-.a-side{position:sticky;top:16px;margin-top:0;}
-.toc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;font-size:14px;}
+.toc{background:color-mix(in srgb, var(--stage) 4%, var(--panel));border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;font-size:14px;}
+/* Folded list on narrow screens: a tap opens it. */
+.toc-fold{padding:0;}
+.toc-fold > summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-height:44px;padding:0 16px;cursor:pointer;list-style:none;}
+.toc-fold > summary::-webkit-details-marker{display:none;}
+.toc-fold > summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .15s;}
+.toc-fold[open] > summary::after{transform:rotate(-135deg);margin-top:3px;}
+.toc-fold ol{padding:0 8px 10px;}
+.toc-fold a{min-height:40px;display:flex;align-items:center;}
 .toc-h{font-weight:600;margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);}
 .toc ol{list-style:none;margin:0;padding:0;}
 .toc li{margin:0;}

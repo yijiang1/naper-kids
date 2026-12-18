@@ -42,7 +42,9 @@ After editing `site.css` or `site_shell.py`, rerun all three builds:
   Article paragraphs, lists, headings and callouts are capped at 900px
   (`guide.css`); the page lede at 780px; the footer's paragraphs at 900px; the
   Classes "about" text at 820px. Tables, card grids, tools and diagrams use
-  the full width.
+  the full width of their column. Where the reading width leaves room beside
+  the text, put something useful there, like the guide's section list (see
+  "Article section list"), rather than leaving it empty.
 - **Card grids** use `repeat(auto-fill, minmax(N, 1fr))` so the column count
   follows the width: 320px for Classes cards, 260px for guide cards and tools,
   220px for small cards. One column on phones.
@@ -225,6 +227,26 @@ same tokens and add it here.
 - **Toast:** dark ink pill fixed near the bottom, white 600 text, fades in.
 - **Tables:** full width, `--line` row borders, `--bg` header row, wrapped in
   `.table-wrap` so they scroll sideways on phones instead of breaking the page.
+
+### Article section list ("On this page")
+
+Every guide article has a list of its sections, so the space beside the text
+is useful on a wide screen. `build_guide.py` writes it twice from the
+article's h2s, plus "Sources" at the end:
+
+- **Wide screens (over 960px):** inside the article card, right beside the text.
+  The card is a two-column grid: the text column (`.a-main`) stops at 940px,
+  and the list (`.a-side .toc`) sits next to it, up to 400px wide, and stays in
+  view while you scroll (`position:sticky`). The section you're reading is
+  highlighted (`.active`, `aria-current="location"`, set by `initToc()` in
+  `guide.js`).
+- **Narrow screens (960px and below):** the side column hides and the same list
+  shows folded at the top of the article, under the title, as a
+  `details.toc-fold` ("On this page", 44px tall). Picking a section closes it.
+
+Use the same pattern for any other long page with several sections: text on
+the left, a sticky list beside it, folded at the top on phones. Don't put
+other things in the side column; it is for finding your place.
 
 ## Drawings, icons and animation
 

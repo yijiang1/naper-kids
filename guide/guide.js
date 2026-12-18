@@ -435,17 +435,21 @@ function initReadMark(){
 function initToc(){
   var links = $$('.toc a');
   if (!links.length || !('IntersectionObserver' in window)) return;
+  // The list is on the page twice (beside the text on wide screens, folded at the
+  // top on narrow ones), so each heading id maps to every link that points to it.
   var map = {};
-  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  links.forEach(function(a){ var id = a.getAttribute('href').slice(1); (map[id] = map[id] || []).push(a); });
   var heads = Object.keys(map).map(function(id){ return document.getElementById(id); }).filter(Boolean);
   var obs = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
-      if (e.isIntersecting){
-        links.forEach(function(a){ a.classList.remove('active'); });
-        var a = map[e.target.id]; if (a) a.classList.add('active');
+      if (e.isIntersecting && map[e.target.id]){
+        links.forEach(function(a){ a.classList.remove('active'); a.removeAttribute('aria-current'); });
+        map[e.target.id].forEach(function(a){ a.classList.add('active'); a.setAttribute('aria-current', 'location'); });
       }
     });
   }, { rootMargin: '0px 0px -70% 0px' });
+  // Picking a section in the folded list closes it, so the section shows.
+  $$('.toc-fold a').forEach(function(a){ a.addEventListener('click', function(){ var d = a.closest('details'); if (d) d.open = false; }); });
   heads.forEach(function(el){ obs.observe(el); });
 }
 

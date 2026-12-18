@@ -330,6 +330,12 @@ def render_article(a, site, articles):
                ' <span aria-hidden="true">/</span> <a href="index.html#stage=%s">%s</a></nav>'
                % (first_stage["id"], esc(first_stage["label"])))
     out.append('<article class="g-article" data-age="%s" style="--stage:%s">' % (age_look(meta, site), first_stage["color"]))
+    # Inside the article: the text column (.a-main) and, on wide screens, the
+    # section list beside it (.a-side, sticky). Narrow screens get the same list
+    # folded at the top instead (.toc-fold). See DESIGN.md, "Article section list".
+    toc_items = ['<li><a href="#%s">%s</a></li>' % (hid, esc(text)) for hid, text in a["toc"]]
+    toc_items.append('<li><a href="#refs-h">Sources</a></li>')
+    out.append('<div class="a-main">')
     out.append('<header class="a-head">')
     out.append('<span class="a-art" aria-hidden="true">%s</span>' % first_stage["icon"])
     out.append('<h1 class="display">%s</h1>' % esc(meta["title"]))
@@ -348,6 +354,8 @@ def render_article(a, site, articles):
     # The current child's quest steps and to-dos for this page (tools.js fills it
     # in from what's saved on this device; hidden with no child saved).
     out.append('<aside class="kid-box" id="kidBox" aria-label="Your child\'s quests" hidden></aside>')
+    out.append('<details class="toc toc-fold"><summary class="toc-h">On this page</summary><ol>%s</ol></details>'
+               % "".join(toc_items))
     out.append('<div class="a-body">')
     out.append(a["body"])
     out.append('</div>')
@@ -383,13 +391,10 @@ def render_article(a, site, articles):
         for r in related[:4]:
             out.append(card(r[3], site))
         out.append('</ul></section>')
+    out.append('</div>')   # .a-main
+    out.append('<aside class="a-side"><nav class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol>%s</ol></nav></aside>'
+               % "".join(toc_items))
     out.append('</article>')
-
-    # Sidebar: table of contents.
-    out.append('<aside class="a-side" aria-label="On this page"><div class="toc"><p class="toc-h">On this page</p><ol>')
-    for hid, text in a["toc"]:
-        out.append('<li><a href="#%s">%s</a></li>' % (hid, esc(text)))
-    out.append('<li><a href="#refs-h">Sources</a></li></ol></div></aside>')
     out.append('</main>')
     out.append(stamp_assets(FOOT))
     return "\n".join(out)
