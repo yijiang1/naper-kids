@@ -97,7 +97,7 @@ color, a drawing), not "close to an existing one".
 | `--ink` | `#223028` | Text; also the "selected" fill of pills and chips |
 | `--ink-soft` | `#55635A` | Secondary text, labels, counts, dates |
 | `--line` / `--line-strong` | `#DDE3D6` / `#C9D2C2` | Borders; `--line-strong` on hover |
-| `--accent` / `--accent-hover` | `#3F6B4F` / `#355C43` | The brand green: primary buttons, focus rings, the logo, progress bars |
+| `--accent` / `--accent-hover` | `#3F6B4F` / `#355C43` | The brand green: a card's main link-out button, focus rings, the logo, progress bars |
 | `--accent-ink` | `#FFFFFF` | Text on accent |
 | `--accent-tint` | `#EEF3EA` | Soft green fills (offer tags, tool icons) |
 | `--gold` | `#E3A83B` | Star ratings, favorites, the kid dot |
@@ -119,8 +119,8 @@ next to it. White text goes on category colors only at 600 weight and 12px or
 larger (pins, stage dots).
 
 Selected state is always dark ink (`--ink` fill, white text), not green, on
-nav pills, chips and segmented switches. Green fills are for actions
-(primary buttons) and for the guide's age stage (`--stage`).
+nav pills, chips and segmented switches. The accent green fill is kept for a
+card's main link out, and `--stage` for the guide's age color (see Buttons).
 
 ## Type
 
@@ -181,9 +181,16 @@ same tokens and add it here.
   16px text on phones.
 - **Buttons:** the standard is a pill, 38px tall (44px on touch), 14px 600,
   white with a `--line` border (`.cl-btn` on Classes, `.step-btn` and
-  `.stage-all` in the guide). A primary action is filled `--accent` with white
-  text and `--accent-hover` on hover; one primary per card at most. Text-only
-  actions ("Clear filters") are link-colored and underlined. The map card's
+  `.stage-all` in the guide). Two filled kinds, each for one job, at most one
+  filled button per card or tool:
+  - the main action of a tool or form ("Add your first child", "Add" a plan) is
+    a filled **dark ink** pill, white text (`.qs-btn`, `.pc-btn`); in a guide
+    article it may take the age's `--stage` color ("Mark as read");
+  - a card's main link out ("Website" on Classes) is filled **accent green**,
+    `--accent-hover` on hover (`.cl-btn.primary`).
+
+  Don't add other fills. Text-only actions ("Clear filters") are
+  link-colored and underlined. The map card's
   square-cornered `.act` buttons are an older exception; don't copy them to
   new pages.
 - **Cards:** white panel, 1px `--line` border, `--r-md` corners, a 4px top
