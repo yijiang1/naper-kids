@@ -21,7 +21,7 @@ and update it when you add a shared component or change a token.
 
 ## How the pieces fit together
 
-- **`venues.json`** — the actual content. `venues` is the curated list (154
+- **`venues.json`** — the actual content. `venues` is the curated list (158
   entries as of Dec 2026: id, name, category, lat/lng, address, rating, phone, website,
   hours, cost, age, note, plus `place_id` once the updater has matched it
   to Google). Also hand-curated, and always optional (missing = the
@@ -539,7 +539,9 @@ and run `node --check` on it. (The first commit shipped with a missing
 
   A second batch (same day) added 11 more — Outback, IHOP, MISSION BBQ,
   Steak 'n Shake, McAlister's, Smashburger, Rock Bottom, Uncle Julio's, Honey
-  Berry, Home Run Inn and Colonial Cafe — for 28 restaurants in all. Same
+  Berry, Home Run Inn and Colonial Cafe — for 28 restaurants in all (32 after
+  four Bolingbrook-area picks in Dec 2026: White Fence Farm, Wholey Granoly,
+  Honey-Jam Cafe, Tasty Biscuit). Same
   rules, plus what that batch taught: many chains build their menu only after
   you pick a store, so open the *store-specific* menu URL in the browser (Outback:
   `/menu/naperville/category/<id>`; Rock Bottom's Popmenu site: the "Kid's

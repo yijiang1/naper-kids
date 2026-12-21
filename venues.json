@@ -4189,6 +4189,255 @@
       "cost": "Not posted; check website",
       "age": "Babies to 6",
       "indoor": true
+    },
+    {
+      "id": "white-fence-farm-romeoville",
+      "place_id": "ChIJpXbYPptbDogRAGEnq2bbv20",
+      "name": "White Fence Farm",
+      "category": "Restaurants",
+      "lat": 41.6758586,
+      "lng": -88.0572583,
+      "address": "1376 Joliet Rd, Romeoville, IL 60446",
+      "phone": "(630) 739-1720",
+      "website": "https://whitefencefarm-il.com/",
+      "hours": "Tue–Sat 4–8 PM, Sun noon–8 PM, closed Mon",
+      "note": "Old-fashioned fried chicken dinner house just south of Bolingbrook. Kids can feed and pet the alpacas and a mini goat by the red barn, and the lobby is a small museum of antique cars and collections. The menu also points families to a game area.",
+      "cost": "Youth dinners $11–$12",
+      "age": "All ages (youth portions for under 10)",
+      "indoor": "partly",
+      "kids_menu": {
+        "url": "https://whitefencefarm-il.com/dine-in-menu",
+        "summary": "Youth portions are for children under 10. The relish dishes are served family style, so a child who doesn't order a dinner is charged $5.20; under 2 is free.",
+        "sections": [
+          {
+            "title": "Youth portions",
+            "items": [
+              {
+                "name": "Chicken Dinner",
+                "desc": "2 pieces bone-in, strips or nuggets",
+                "price": "$12.37"
+              },
+              {
+                "name": "Shrimp Dinner",
+                "price": "$12.37"
+              },
+              {
+                "name": "Macaroni & Cheese Dinner",
+                "price": "$11.12"
+              }
+            ]
+          }
+        ],
+        "checked": "2026-12-21"
+      }
+    },
+    {
+      "id": "wholey-granoly-bolingbrook",
+      "place_id": "ChIJzWF2wHdbDogRGEDCNAaKbVA",
+      "name": "Wholey Granoly",
+      "category": "Restaurants",
+      "lat": 41.7249042,
+      "lng": -88.0375923,
+      "address": "714 E Boughton Rd, Bolingbrook, IL 60440",
+      "phone": "(630) 410-2913",
+      "website": "https://wholeygranoly.com/",
+      "hours": "Daily 7 AM–3 PM",
+      "note": "Breakfast and lunch cafe on Boughton Rd with separate gluten-free, vegan and halal menus, handy for kids with food allergies. Most kids' plates also come gluten-free. You can reserve a table by phone.",
+      "cost": "Kids meals $6–$8",
+      "age": "All ages",
+      "indoor": true,
+      "kids_menu": {
+        "url": "https://wholeygranoly.com/bolingbrook-wholey-granoly-food-menu",
+        "summary": "Open the \"Kids Menu\" tab on the menu page. Items marked GF are gluten-free; others can be made gluten-free for $1 more.",
+        "sections": [
+          {
+            "title": "Breakfast",
+            "items": [
+              {
+                "name": "WG Mini Sampler",
+                "desc": "1 egg, 2 mini pancakes, sausage link or bacon",
+                "price": "$7.25"
+              },
+              {
+                "name": "Mini Chocolate Cakes or Birthday Cakes",
+                "desc": "With sausage link or bacon",
+                "price": "$6.25"
+              },
+              {
+                "name": "French Toast or Waffle",
+                "desc": "With sausage link or bacon",
+                "price": "$6.25"
+              }
+            ]
+          },
+          {
+            "title": "Lunch",
+            "items": [
+              {
+                "name": "Grilled Cheese",
+                "price": "$6.25"
+              },
+              {
+                "name": "Chicken Chunks & Fries (GF)",
+                "price": "$6.25"
+              },
+              {
+                "name": "Orange Chicken & Jasmine Rice (GF)",
+                "price": "$6.25"
+              },
+              {
+                "name": "Kids Cheeseburger & Fries",
+                "price": "$6.25"
+              },
+              {
+                "name": "Grilled Chicken & Broccoli",
+                "price": "$7.25"
+              }
+            ]
+          }
+        ],
+        "checked": "2026-12-21"
+      }
+    },
+    {
+      "id": "honey-jam-cafe-bolingbrook",
+      "place_id": "ChIJ9aqyoElaDogRuGnHG4NgTMk",
+      "name": "Honey-Jam Cafe",
+      "category": "Restaurants",
+      "lat": 41.7124519,
+      "lng": -88.0675888,
+      "address": "120 E Boughton Rd, Bolingbrook, IL 60440",
+      "phone": "(630) 739-1010",
+      "website": "https://www.honeyjamcafe.com/location/illinois-bolingbrook/",
+      "hours": "Mon–Fri 6:30 AM–2:30 PM, Sat–Sun 6 AM–3 PM",
+      "note": "Breakfast and lunch cafe on Boughton Rd, part of a small local chain. The kids' list is mostly breakfast: silver-dollar pancakes (add M&Ms or chocolate chips), French toast sticks and a pancake spelled out as \"Mickey Mouse\".",
+      "cost": "Kids meals $8.49–$9.49",
+      "age": "All ages",
+      "indoor": true,
+      "kids_menu": {
+        "url": "https://toast.app/r/honey-jam-cafe/order",
+        "summary": "From the Bolingbrook cafe's online ordering menu (Kids tab), which its own website links to. Rainbow (mini M&Ms) or chocolate chips add $0.50 on the pancake plates.",
+        "sections": [
+          {
+            "title": "Breakfast",
+            "items": [
+              {
+                "name": "The Junior",
+                "desc": "1 egg, bacon or sausage, 2 silver-dollar pancakes",
+                "price": "$8.49"
+              },
+              {
+                "name": "The Superhero",
+                "desc": "2 eggs, 2 sausage links, hash browns",
+                "price": "$9.49"
+              },
+              {
+                "name": "Ninja Toast Stix",
+                "desc": "French toast strips with bacon or sausage",
+                "price": "$8.49"
+              },
+              {
+                "name": "Silver Dollar Pancakes",
+                "desc": "Six small pancakes",
+                "price": "$8.49"
+              },
+              {
+                "name": "Piggies on the Moon",
+                "desc": "Half Belgian waffle with bacon or sausage",
+                "price": "$8.49"
+              },
+              {
+                "name": "Teeter Toddler",
+                "desc": "2 silver-dollar pancakes with bacon or sausage",
+                "price": "$8.49"
+              },
+              {
+                "name": "Mickey Mouse Pancake",
+                "desc": "With bacon or sausage",
+                "price": "$9.09"
+              }
+            ]
+          },
+          {
+            "title": "Lunch",
+            "items": [
+              {
+                "name": "Kid's Grilled Cheezey",
+                "price": "$8.49"
+              },
+              {
+                "name": "Mini Burger",
+                "desc": "Quarter-pound, plain; cheese $0.30",
+                "price": "$9.49"
+              },
+              {
+                "name": "Three Lil' Clucks",
+                "desc": "3 chicken tenders",
+                "price": "$9.49"
+              },
+              {
+                "name": "Mac N' Cheese",
+                "price": "$8.49"
+              }
+            ]
+          }
+        ],
+        "checked": "2026-12-21"
+      }
+    },
+    {
+      "id": "tasty-biscuit-bolingbrook",
+      "place_id": "ChIJlTsB3r5bDogRnlqzKegEEbY",
+      "name": "Tasty Biscuit",
+      "category": "Restaurants",
+      "lat": 41.6884094,
+      "lng": -88.0675155,
+      "address": "372 S Bolingbrook Dr, Bolingbrook, IL",
+      "website": "https://order.online/business/tasty-biscuit-s-bolingbrook-dr-1040224",
+      "note": "Breakfast and lunch diner on S Bolingbrook Dr with big pancakes, waffles and skillets. It has no website of its own beyond its online ordering page, so check hours before you go.",
+      "cost": "Kids meals $9.99",
+      "age": "All ages",
+      "indoor": true,
+      "kids_menu": {
+        "url": "https://order.online/business/tasty-biscuit-s-bolingbrook-dr-1040224",
+        "summary": "From the restaurant's own online ordering page (\"Breakfast - Kids Menu\"). Every kids' plate is $9.99 there.",
+        "sections": [
+          {
+            "title": "Breakfast",
+            "items": [
+              {
+                "name": "Kids Chocolate Chip Pancakes",
+                "price": "$9.99"
+              },
+              {
+                "name": "Silver Dollar Pancakes",
+                "desc": "With 1 piece of bacon",
+                "price": "$9.99"
+              },
+              {
+                "name": "Mickey Mouse Pancake",
+                "price": "$9.99"
+              },
+              {
+                "name": "Sweet Waffle and Chicken Tenders",
+                "desc": "3 tenders with maple syrup",
+                "price": "$9.99"
+              },
+              {
+                "name": "1 Egg, 2 Strips of Bacon and Hash Browns",
+                "desc": "No toast",
+                "price": "$9.99"
+              },
+              {
+                "name": "Short Stack Pancakes",
+                "desc": "With 1 pork sausage link",
+                "price": "$9.99"
+              }
+            ]
+          }
+        ],
+        "checked": "2026-12-21"
+      }
     }
   ],
   "care": [

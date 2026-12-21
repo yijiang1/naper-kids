@@ -4,8 +4,9 @@ What's here: everything learned about which Naperville-area restaurants have a
 kids' menu **that did not end up on the page** — the dead ends, the
 "has one but I couldn't read it yet" leads, and the not-yet-checked backlog —
 so nobody re-does the same digging. Restaurants that did make it live in
-`venues.json` (`"category": "Restaurants"`, 28 as of 2026-09-30: 17 in the
-first pass, 11 in a second pass the same day).
+`venues.json` (`"category": "Restaurants"`, 32 as of 2026-12-21: 17 in the
+first pass, 11 in a second pass the same day, and 4 Bolingbrook-area picks on
+2026-12-21).
 
 Dates are 2026-09-30 unless noted. **First-party** means the restaurant's own
 website, never a listicle. Listicles and search-result summaries were wrong
@@ -21,6 +22,9 @@ evidence.
 | Restaurant | Evidence |
 |---|---|
 | Lou Malnati's (131 W Jefferson Ave downtown; 2879 95th St) | Zero mentions of "kid" or "child" in the raw HTML of its menu, home, FAQ and downtown-location pages. That only means no kids' menu is *published* — it says nothing about whether kids are welcome. Re-check if they ever add one. |
+| Steven's Restaurant (2393 63rd St, Woodridge) | 2026-12-21: the full text of its `/menus` page (breakfast, lunch, dinner, sides, desserts) has no "kid" or "child" anywhere. It stays in `candidates`. Re-check if a kids' menu appears. |
+| MAGO (641 E Boughton Rd, Bolingbrook) | 2026-12-21: its dinner menu PDF (`MagoDinnerMenu_0426V11`) has no kids' section; the only child prices are ages 5-10 on the group "Comida con Amigos" packages for 6 or more. Bolingbrook page and Menus page don't mention one either. |
+| Papa's Pizza Place (8258 Janes Ave, Woodridge) | 2026-12-21: neither its menu pages nor its carry-out PDF has a kids' section (it does sell nuggets, mac & cheese and hot dogs, unlabeled). |
 
 ## Looked at, found no kids' menu (weak evidence — only the landing page was checked)
 
@@ -46,6 +50,7 @@ missed, so treat each as "probably none published", not proof.
 | 2Toots Train Whistle Grill | Its own locations page lists only Bartlett and Glen Ellyn. An OpenTable listicle and OpenStreetMap still put it at 1567 N Aurora Rd, Naperville — probably closed; confirm by phone before ever re-listing. |
 | Everdine's Grilled Cheese Co. | The downtown Naperville store (24 W Jefferson Ave) closed in July 2020 per local-news search results (not first-party). OpenStreetMap still lists it; a Batavia store remains. |
 | Walker's Charhouse (8 W Gartner Rd) | `walkerscharhouse.com` now redirects to an unrelated gambling-spam site. Probably closed and the domain lapsed. **Don't visit it again.** |
+| Charlie's Restaurant (Bolingbrook's Clow airport) | 2026-12-21: `ordercharliesrestaurant.com`, the site Google lists for it, now redirects to an unrelated gambling-spam site. No other site of its own found. **Don't visit that domain again.** Re-add only if it gets a real site with its menu. |
 | Pancake Cafe (1292 Rickert Dr) | `pancakecafenaperville.com` doesn't resolve (no DNS answer). Probably closed; confirm elsewhere. |
 | Honey Berry — Warrenville store (28361 W Diehl Rd) | The listed `/warrenville/` page is a 404 and Honey Berry's own locations list has no Warrenville. OpenStreetMap is stale. The **Aurora** store (451 N Commons Dr) is the one on the page. |
 | Houlihan's (2860 Showplace Dr) | One search result says the Naperville restaurant is permanently closed (not first-party, unverified). Its own store locator is a script-only page. Confirm before trying again. |
@@ -88,6 +93,13 @@ missed, so treat each as "probably none published", not proof.
 - **Home Run Inn (Bolingbrook).** The kids' items are on that restaurant's
   location page; the Bolingbrook store is ~4.9 miles from downtown Naperville, so
   it's the one outside the city proper.
+- **Tasty Biscuit (Bolingbrook).** It has no website of its own; the kids' menu
+  and address come from its own DoorDash storefront (`order.online/business/...`,
+  online-ordering prices, which may differ from dine-in). No phone, ZIP or dine-in
+  hours were on that page, so they were left off. The pin is Google's listing.
+- **Honey-Jam Cafe (Bolingbrook).** The kids' menu is from the Bolingbrook cafe's
+  Toast ordering page (`toast.app/r/honey-jam-cafe/order`, titled "Honey-Jam Cafe -
+  Bolingbrook"); the chain's own menu page and PDF have no kids' section.
 
 ## Not researched yet
 
