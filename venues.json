@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15",
+  "generated_at": "2026-12-21",
   "center": {
     "lat": 41.7508,
     "lng": -88.1535
@@ -4452,7 +4452,7 @@
       "phone": "(630) 527-3000",
       "website": "https://www.endeavorhealth.org/locations/edward-hospital-emergency-pediatric-emergency-department",
       "rating": 3.6,
-      "rating_count": 1014,
+      "rating_count": 1018,
       "hours": "ER open 24/7",
       "insurance": {
         "summary": "List not readable here; call to check your plan",
@@ -4555,7 +4555,7 @@
       "phone": "(800) 323-2862",
       "website": "https://www.advocatehealth.com/gsam/health-services/emergency-services",
       "rating": 3.4,
-      "rating_count": 689,
+      "rating_count": 690,
       "hours": "ER open 24/7",
       "insurance": {
         "summary": "Most big carriers, marketplace plans and most HealthChoice Illinois plans",
@@ -4690,7 +4690,7 @@
       "phone": "(630) 470-4878",
       "website": "https://pmpediatriccare.com/location/naperville/",
       "rating": 4.6,
-      "rating_count": 1306,
+      "rating_count": 1308,
       "hours": "Mon–Sat 10 AM–10 PM, Sun 8 AM–10 PM (final registration 20 min before close)",
       "age": "0–26",
       "insurance": {
@@ -4757,7 +4757,7 @@
       "phone": "(630) 984-9480",
       "website": "https://www.afcurgentcare.com/naperville/patient-services/childrens-urgent-care/",
       "rating": 4.5,
-      "rating_count": 348,
+      "rating_count": 351,
       "insurance": {
         "summary": "Seven carriers including Medicare; self-pay available",
         "plans": [
@@ -4915,7 +4915,7 @@
       "phone": "(630) 778-9500",
       "website": "https://www.endeavorhealth.org/providers/cory-grathwol",
       "rating": 4.9,
-      "rating_count": 400,
+      "rating_count": 404,
       "insurance": {
         "summary": "No list published; call the office",
         "medicaid": "unknown",
@@ -5626,7 +5626,7 @@
       "lng": -87.6268441,
       "address": "25 E Washington St, Chicago, IL 60602",
       "rating": 4.6,
-      "phone": "(720) 769-6505",
+      "phone": "(312) 265-0966",
       "website": "https://www.museumofillusions.com/chicago/",
       "hours": null,
       "note": "",
@@ -5833,7 +5833,7 @@
       "lat": 41.9157886,
       "lng": -87.9388228,
       "address": "572 N Michigan St, Elmhurst, IL 60126",
-      "rating": 4.9,
+      "rating": 4.8,
       "phone": "(312) 731-4799",
       "website": "http://www.marshmallowplay.com/",
       "hours": null,
@@ -5961,7 +5961,7 @@
       "lat": 41.954157,
       "lng": -87.7203136,
       "address": "4024 N Elston Ave, Chicago, IL 60618",
-      "rating": 4.3,
+      "rating": 4.4,
       "phone": "(312) 744-0900",
       "website": "https://www.chipublib.org/locations/37/",
       "hours": null,
@@ -9573,6 +9573,74 @@
       "cost": "",
       "age": "",
       "rating_count": 2721
+    },
+    {
+      "id": "splash-pad",
+      "place_id": "ChIJVX9iCsyJDogRao7XgXowguQ",
+      "name": "Splash Pad",
+      "category": "Splash Pads & Pools",
+      "lat": 41.4709058,
+      "lng": -88.182803,
+      "address": "FRC8+MV6, 23304 W McClintock Rd, Channahon, IL 60410",
+      "rating": 4.6,
+      "phone": "(815) 467-7275",
+      "website": "https://www.channahonpark.org/229/Splash-Pad-at-Community-Park",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 85
+    },
+    {
+      "id": "chicago-ridge-public-library",
+      "place_id": "ChIJ6_5avoA5DogRmH6T2PfZgso",
+      "name": "Chicago Ridge Public Library",
+      "category": "Libraries",
+      "lat": 41.7030057,
+      "lng": -87.7778996,
+      "address": "10400 Oxford Ave, Chicago Ridge, IL 60415",
+      "rating": 4.4,
+      "phone": "(708) 423-7753",
+      "website": "https://chicagoridgelibrary.org/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 111
+    },
+    {
+      "id": "kelly-branch-chicago-public-library",
+      "place_id": "ChIJZYCT7N0uDogR7eyacGyqMYo",
+      "name": "Kelly Branch, Chicago Public Library",
+      "category": "Libraries",
+      "lat": 41.7820183,
+      "lng": -87.6372605,
+      "address": "6151 S Normal Blvd, Chicago, IL 60621",
+      "rating": 4.6,
+      "phone": "(312) 747-8418",
+      "website": "https://www.chipublib.org/locations/40/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 91
+    },
+    {
+      "id": "brookfield-woods",
+      "place_id": "ChIJLQq4JpM1DogRsERRFUZ_r8I",
+      "name": "Brookfield Woods",
+      "category": "Forest Preserves & Trails",
+      "lat": 41.8363874,
+      "lng": -87.8391467,
+      "address": "Salt Creek Trail System - Brown Unpaved Spur, Brookfield, IL 60513",
+      "rating": 4.7,
+      "phone": "(800) 870-3666",
+      "website": "https://fpdcc.com/places/locations/brookfield-woods/",
+      "hours": null,
+      "note": "",
+      "cost": "",
+      "age": "",
+      "rating_count": 505
     }
   ]
 }
