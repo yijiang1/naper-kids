@@ -853,3 +853,101 @@ a.rd-kid:hover{border-color:var(--line-strong);box-shadow:var(--shadow-1);color:
 .kx-list li span{color:var(--ink-soft);font-size:14px;}
 .kids-reading{margin-top:10px;}
 .kids-privacy p{margin:18px 0 28px;color:var(--ink-soft);font-size:14.5px;max-width:860px;}
+
+/* ---- Newborn day simulator (newborn-day.js, tool "newborn-day").
+   One scene at a time: the drawing beside the text on wide screens, above it
+   on phones. Answers are full-width option boxes; after a pick, the chosen one
+   shows its verdict colour and the others can be tapped to read about them. */
+.nd-loading{color:var(--ink-soft);}
+.nd-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 16px;margin:0 0 16px;}
+.nd-clock{display:flex;flex-direction:column;line-height:1.15;}
+.nd-clock span{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+.nd-clock strong{font-family:var(--font-display);font-weight:600;font-size:26px;color:var(--stage);}
+.nd-bar{height:8px;border-radius:var(--r-pill);background:var(--bg);border:1px solid var(--line);overflow:hidden;}
+.nd-bar span{display:block;height:100%;background:var(--stage);border-radius:inherit;transition:width .3s;}
+.nd-counts{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.nd-counts li{display:flex;flex-direction:column;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);min-width:0;}
+.nd-counts b{font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.1;}
+.nd-counts span{font-size:13px;font-weight:600;}
+.nd-counts small{font-size:12px;color:var(--ink-soft);}
+.nd-counts li.met{background:var(--done-bg);border-color:var(--done-line);}
+.nd-counts li.met b{color:var(--ok);}
+.nd-scene{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);gap:20px;align-items:start;}
+.nd-art .ms-anim,.nd-art .ms-anim-slot{display:block;width:100%;max-width:none;height:auto;aspect-ratio:240/150;margin:0;border-radius:12px;}
+.nd-art .ms-anim-slot{background:#F6F0E6;}
+.nd-text{min-width:0;max-width:760px;}
+.nd-kicker{margin:0 0 2px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+.nd-drill{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:var(--r-pill);background:var(--gold-bg);color:var(--gold-ink);letter-spacing:.04em;}
+.nd h4{margin:0 0 8px;font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.25;outline:none;}
+.nd-opts{display:grid;gap:8px;margin:14px 0 0;}
+.nd-opt{font:inherit;font-size:15px;line-height:1.4;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--panel);color:var(--ink);cursor:pointer;}
+.nd-opt:hover{border-color:var(--stage);}
+.nd-opt.picked{font-weight:600;border-width:2px;padding:9px 13px;}
+.nd-opt.picked.v-good{background:var(--done-bg);border-color:var(--ok);}
+.nd-opt.picked.v-ok,.nd-opt.picked.v-no{background:var(--warn-bg);border-color:var(--warn-line);}
+.nd-opt.picked.v-unsafe{background:var(--danger-bg);border-color:var(--bad);}
+.nd-opt.other{color:var(--ink-soft);background:var(--bg);}
+.nd-opt.other.peek{color:var(--ink);border-color:var(--ink-soft);}
+.nd-fb:empty{display:none;}
+.nd-fb{margin-top:14px;}
+.nd-verdict{border-radius:12px;padding:12px 16px;border:1px solid var(--line);background:#F4F7F0;outline:none;}
+.nd-verdict.v-good{background:var(--done-bg);border-color:var(--done-line);}
+.nd-verdict.v-ok,.nd-verdict.v-no{background:var(--warn-bg);border-color:var(--warn-line);}
+.nd-verdict.v-unsafe{background:var(--danger-bg);border-color:var(--danger-line);}
+.nd-verdict p{margin:0 0 8px;}
+.nd-verdict > :last-child{margin-bottom:0;}
+.nd-vlabel{font-weight:600;}
+.nd-verdict.v-good .nd-vlabel,.nd-vlabel.v-good{color:var(--ok);}
+.nd-verdict.v-unsafe .nd-vlabel,.nd-vlabel.v-unsafe{color:var(--bad);}
+.nd-src,.nd-read,.nd-hint{font-size:13.5px;color:var(--ink-soft);}
+.nd-hint{margin:10px 0 0;}
+.nd-other{margin-top:8px;padding:10px 14px;border:1px dashed var(--line-strong);border-radius:12px;font-size:14.5px;}
+.nd-other p{margin:0 0 6px;}
+.nd-other > :last-child{margin-bottom:0;}
+.nd-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+.nd-feedtype{border:0;margin:14px 0 0;padding:0;}
+.nd-feedtype legend{font-weight:600;margin-bottom:8px;padding:0;}
+.nd-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-pill);}
+.nd-seg button{font:inherit;font-size:14px;font-weight:600;min-height:38px;padding:0 16px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ink);cursor:pointer;}
+.nd-seg button:hover{background:var(--panel);}
+.nd-logfold{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;}
+.nd-logfold summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;}
+.nd-log{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
+.nd-log th,.nd-log td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+.nd-log thead th{background:var(--bg);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);}
+.nd-log td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.nd-log tr.k-feed td:nth-child(2){color:var(--stage);font-weight:600;}
+.nd-log tr.k-note td{color:var(--ink-soft);}
+.nd-empty{color:var(--ink-soft);font-size:14px;}
+.nd-foot{margin:10px 0 0;}
+.nd-link{font:inherit;font-size:13.5px;background:none;border:0;padding:0;color:var(--link);text-decoration:underline;cursor:pointer;}
+.nd-check{list-style:none;padding:0;margin:12px 0 8px;display:grid;gap:8px;}
+.nd-check li{padding:8px 12px 8px 36px;border-radius:var(--r-sm);border:1px solid var(--line);position:relative;font-size:15px;}
+.nd-check li::before{position:absolute;left:12px;top:8px;font-weight:700;}
+.nd-check li.met{background:var(--done-bg);border-color:var(--done-line);}
+.nd-check li.met::before{content:"\2713";color:var(--ok);}
+.nd-check li.short{background:var(--warn-bg);border-color:var(--warn-line);}
+.nd-check li.short::before{content:"!";color:var(--bad);}
+.nd-well{margin:10px 0 0;}
+.nd-h5{font-family:var(--font-display);font-weight:600;font-size:19px;margin:22px 0 8px;}
+.nd-review{margin:0;padding-left:20px;max-width:900px;}
+.nd-review li{margin:0 0 8px;}
+.nd-tip{max-width:900px;}
+@media (max-width:760px){
+  .nd-scene{grid-template-columns:minmax(0,1fr);gap:12px;}
+  .nd-art{max-width:420px;}
+  .nd-counts{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .nd h4{font-size:20px;}
+}
+@media (max-width:860px), (pointer:coarse){
+  .nd-seg button{min-height:44px;}
+  .nd-link{min-height:44px;}
+}
+/* "Print the log" prints the end-of-day card only (the article's print rules hide tools). */
+@media print{
+  body.nd-print .site-header,body.nd-print .site-footer,body.nd-print .page-intro,body.nd-print .a-side,body.nd-print .toc-fold,
+  body.nd-print .a-head,body.nd-print .a-body > :not([data-tool="newborn-day"]),body.nd-print .a-main > :not(.a-body),body.nd-print .related{display:none !important;}
+  body.nd-print .tool[data-tool="newborn-day"]{display:block;border:0;box-shadow:none;}
+  .nd-art,.nd-actions,.nd-opts,.nd-hint,.nd-foot,.nd-bar,.tool-head{display:none !important;}
+  .nd-logfold{display:block;}
+}

@@ -1659,6 +1659,118 @@ MS_ANIM.art.lang = [
     maBubble(70, 30, 'More agua, please!', 't1', 1) + maBubble(170, 22, 'More water? Here!', 't2', 1)
 ];
 
+/* ---- Newborn day simulator (newborn-day.js): MS_ANIM.art.nb[0..13], one
+   drawing per kind of moment. Scene numbers are named in newborn-day.js. */
+// A bassinet on legs, centre x, floor y; baby is drawn between its back and front walls.
+function nbBassinet(x, y, baby){
+  var t = y - 66;
+  return '<path d="M' + (x - 36) + ' ' + y + 'L' + (x - 22) + ' ' + (t + 44) + 'M' + (x + 36) + ' ' + y + 'L' + (x + 22) + ' ' + (t + 44) + 'M' + (x - 30) + ' ' + (y - 6) + 'H' + (x + 30) + '" stroke="#C9B79C" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M' + (x - 52) + ' ' + t + 'H' + (x + 52) + 'V' + (t + 36) + 'Q' + (x + 52) + ' ' + (t + 46) + ' ' + (x + 42) + ' ' + (t + 46) + 'H' + (x - 42) + 'Q' + (x - 52) + ' ' + (t + 46) + ' ' + (x - 52) + ' ' + (t + 36) + 'Z" fill="#E8F0F4" stroke="#C3D2DA" stroke-width="1.5"/>' +
+    (baby || '') +
+    '<path d="M' + (x - 52) + ' ' + (t + 20) + 'H' + (x + 52) + 'V' + (t + 36) + 'Q' + (x + 52) + ' ' + (t + 46) + ' ' + (x + 42) + ' ' + (t + 46) + 'H' + (x - 42) + 'Q' + (x - 52) + ' ' + (t + 46) + ' ' + (x - 52) + ' ' + (t + 36) + 'Z" fill="#F7FAFB" stroke="#C3D2DA" stroke-width="1.5"/>' +
+    '<path d="M' + (x - 44) + ' ' + (t + 27) + 'H' + (x + 44) + 'M' + (x - 44) + ' ' + (t + 35) + 'H' + (x + 44) + '" stroke="#DCE6EB" stroke-width="1.5"/>' +
+    '<rect x="' + (x - 56) + '" y="' + (t - 3) + '" width="112" height="6" rx="3" fill="#C3D2DA"/>';
+}
+// A baby asleep on their back in a sleep sack, head to the left at x, y (fits inside nbBassinet).
+function nbSleeper(x, y, o){
+  o = o || {};
+  var sack = o.sack || '#BFD9C4', sackS = o.sackS || '#A3C6AB';
+  return '<path d="M' + (x + 8) + ' ' + (y - 10) + 'Q' + (x + 60) + ' ' + (y - 16) + ' ' + (x + 62) + ' ' + (y + 4) + 'Q' + (x + 58) + ' ' + (y + 16) + ' ' + (x + 8) + ' ' + (y + 12) + 'Z" fill="' + sack + '"/>' +
+    '<path d="M' + (x + 22) + ' ' + (y - 11) + 'V' + (y + 12) + '" stroke="' + sackS + '" stroke-width="1.5" stroke-dasharray="2 3"/>' +
+    '<path d="M' + (x + 14) + ' ' + (y - 9) + 'q8 -6 14 -2" fill="none" stroke="' + sack + '" stroke-width="6" stroke-linecap="round"/><circle cx="' + (x + 29) + '" cy="' + (y - 11) + '" r="3.4" fill="' + MA.baby + '"/>' +
+    '<g transform="translate(' + (x - 30) + ' ' + (y - 21) + ') rotate(-82 20 21) scale(.95)">' + maBabyProfile({ eyes: o.eyes || 'happy', mouth: o.mouth }) + '</g>';
+}
+// A bassinet with a sleeping baby, centre x, floor y, scaled by k.
+function nbBed(x, y, k, o){ return maAt(x, y, k, nbBassinet(0, 0, nbSleeper(-22, -50, o))); }
+// A grown-up in an armchair holding a swaddled baby; head is the baby's head (maBabyHead), extra goes on top.
+function nbChair(head, o){
+  o = o || {};
+  var shirt = o.shirt || MA.teal, shirtS = o.shirtS || MA.tealS, sk = o.skin || MA.adA, skS = o.skinS || MA.adAS, wrap = o.wrap || MA.yellow, wrapS = o.wrapS || MA.yellowS;
+  var inner = maAt(95, 24, 1, maTorso(shirt, shirtS) + maAdultHead({ skin: sk, shade: skS, hair: o.hair, style: o.style || 'long', look: o.look || [-1.2, 1.3], eyes: o.eyes, mouth: o.mouth || 'smile', mouthCls: o.mouthCls })) +
+    '<path d="M80 98Q78 86 96 84H150Q168 86 162 104Q156 118 136 116H96Q80 114 80 98Z" fill="' + wrap + '"/><path d="M100 88Q124 96 150 88M104 108Q126 114 150 106" fill="none" stroke="' + wrapS + '" stroke-width="2"/>' +
+    '<g transform="translate(74 71) rotate(-14 20 21) scale(.92)">' + head + '</g>' +
+    '<path d="M70 108Q88 126 130 120Q152 116 160 106" fill="none" stroke="' + sk + '" stroke-width="9" stroke-linecap="round"/>' + maHand(146, 92, -18, 1.2, sk, skS) + (o.prop || '');
+  return '<path d="M58 150V64Q58 48 74 48H166Q182 48 182 64V150Z" fill="' + (o.chair || '#C7B293') + '"/><path d="M50 150V100Q50 92 60 92H72V150ZM168 150V92H180Q190 92 190 100V150Z" fill="' + (o.chairS || '#B49D7C') + '"/>' +
+    (o.rock ? maG('mv', { o: '120px 150px', '--f': 'rotate(-3deg)', '--t': 'rotate(3deg)', '--d': '2.6s' }, inner) : inner);
+}
+// A digital thermometer lying at x, y, with text on its little screen.
+function nbThermo(x, y, ang, txt){
+  return '<g transform="translate(' + x + ' ' + y + ') rotate(' + ang + ')"><rect x="-34" y="-7" width="62" height="14" rx="7" fill="#fff" stroke="#B9C3CC" stroke-width="1.5"/><path d="M28 -3H38Q41 0 38 3H28Z" fill="#B9C3CC"/>' +
+    '<rect x="-24" y="-4.5" width="30" height="9" rx="2" fill="#DDEBD5"/><text x="-9" y="2.6" text-anchor="middle" font-size="7" font-weight="700" fill="#2B4A35" font-family="system-ui,sans-serif">' + txt + '</text><circle cx="16" cy="0" r="3" fill="#7FB7D0"/></g>';
+}
+// A small phone on its side at x, y.
+function nbPhone(x, y, ang){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (ang || 0) + ')"><rect x="-9" y="-16" width="18" height="32" rx="4" fill="#3D4148"/><rect x="-7" y="-12" width="14" height="22" rx="1.5" fill="#9FD0E2"/><path d="M-4 -4q4-3 8 0M-2 -1q2-1.6 4 0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g>'; }
+// A baby's crib seen from the front: bars over the baby's head.
+function nbCrib(x, y, w, inner){
+  var t = y - 70, s = '<rect x="' + (x - w / 2) + '" y="' + (t + 30) + '" width="' + w + '" height="34" fill="#F7FAFB"/>' + (inner || '');
+  for (var bx = x - w / 2 + 8; bx < x + w / 2 - 4; bx += 11) s += '<path d="M' + bx + ' ' + (t + 6) + 'V' + (t + 62) + '" stroke="#D3B48D" stroke-width="3"/>';
+  return s + '<rect x="' + (x - w / 2 - 6) + '" y="' + t + '" width="8" height="70" rx="3" fill="#C9A27C"/><rect x="' + (x + w / 2 - 2) + '" y="' + t + '" width="8" height="70" rx="3" fill="#C9A27C"/>' +
+    '<rect x="' + (x - w / 2 - 6) + '" y="' + (t + 2) + '" width="' + (w + 12) + '" height="6" rx="3" fill="#C9A27C"/><rect x="' + (x - w / 2 - 6) + '" y="' + (t + 60) + '" width="' + (w + 12) + '" height="7" rx="3" fill="#C9A27C"/>';
+}
+
+MS_ANIM.art.nb = [
+  // 0 Early hunger cues: a fist finds the mouth and the head turns, searching.
+  MS_ANIM['2m'].movement[2] + maBubble(196, 26, 'Early cues', 't1', -1),
+  // 1 Late hunger cue: hard crying.
+  maRoom({ floor: 160 }) + '<path d="M0 118Q120 98 240 118V138Q240 150 228 150H12Q0 150 0 138Z" fill="' + MA.yellow + '"/>' +
+    '<path d="M66 150Q70 104 120 100Q170 104 174 150Z" fill="' + MA.onesie + '"/><path d="M106 102Q120 112 134 102" fill="none" stroke="' + MA.onesieS + '" stroke-width="2.5"/>' +
+    maG('sh', { o: '120px 100px', '--f': 'rotate(-3deg)', '--t': 'rotate(3deg)', '--d': '.5s' },
+      '<g transform="translate(86 32) scale(1.7)">' + maBabyHead({ eyes: 'cry', mouth: 'cry' }) + '<circle cx="10" cy="27" r="4.5" fill="' + MA.red + '" opacity=".35"/><circle cx="30" cy="27" r="4.5" fill="' + MA.red + '" opacity=".35"/></g>') +
+    '<path d="M56 40l-12-6M54 56l-14 0M184 40l12-6M186 56l14 0" stroke="' + MA.red + '" stroke-width="3" stroke-linecap="round" class="fl"/>' +
+    '<path d="M74 112Q60 124 64 140M166 112Q180 124 176 140" fill="none" stroke="' + MA.onesie + '" stroke-width="12" stroke-linecap="round"/>' +
+    '<circle cx="64" cy="142" r="7.5" fill="' + MA.baby + '"/><circle cx="176" cy="142" r="7.5" fill="' + MA.baby + '"/>',
+  // 2 Feeding in the armchair: content, eyes closed, a heart floats up.
+  maRoom({ win: 168, floor: 122 }) + nbChair(maBabyHead({ eyes: 'shut', mouth: 'o', mouthCls: 'tk' }), { look: [-1.4, 1.6] }) + maHeart(186, 80, 'fl') + maHeart(202, 92, 'fl', { '--dl': '1.3s' }, 12),
+  // 3 Diaper change, face to face.
+  MS_ANIM['2m'].social[1],
+  // 4 Asleep on the back, in a sleep sack, in a bare bassinet.
+  maRoom({ win: 24, plant: 200, floor: 120 }) + nbBed(120, 146, 1) + maZ(150, 52, 0) + maZ(162, 40, 1) + maZ(174, 28, 2),
+  // 5 Tummy time with you close by.
+  MS_ANIM['2m'].movement[0],
+  // 6 From the car seat to the bassinet.
+  maRoom({ win: 92, floor: 120 }) +
+    '<path d="M18 132Q16 96 46 90H70Q88 92 88 112V132Q88 140 80 140H26Q18 140 18 132Z" fill="#5E6B7A"/><path d="M26 130Q26 102 48 98H68Q80 100 80 114V128" fill="none" stroke="#4A5562" stroke-width="2"/>' +
+    '<path d="M14 104Q52 58 92 104" fill="none" stroke="#4A5562" stroke-width="5" stroke-linecap="round"/>' +
+    '<g transform="translate(34 92) scale(.8)">' + maBabyHead({ eyes: 'shut', mouth: 'smile' }) + '</g><path d="M36 124Q52 112 70 124V136H36Z" fill="' + MA.onesie + '"/><path d="M40 116L58 136M66 116L48 136" stroke="#2B2F36" stroke-width="2.5"/>' +
+    maG('lp', { '--f': 'translateX(-6px)', '--t': 'translateX(6px)', '--d': '1.6s' }, '<path d="M98 108H126" stroke="' + MA.green + '" stroke-width="4" stroke-linecap="round"/><path d="M120 100L130 108L120 116" fill="none" stroke="' + MA.green + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>') +
+    nbBed(190, 146, .82),
+  // 7 Checking for a fever: a digital thermometer, and the phone to call.
+  maRoom({ floor: 160 }) + '<path d="M0 118Q120 98 240 118V138Q240 150 228 150H12Q0 150 0 138Z" fill="' + MA.mat + '"/>' +
+    '<path d="M46 150Q50 108 96 104Q142 108 146 150Z" fill="' + MA.onesie + '"/>' +
+    '<g transform="translate(64 38) scale(1.6)">' + maBabyHead({ eyes: 'shut', mouth: 'smile' }) + '<circle cx="10" cy="27" r="4" fill="' + MA.red + '" opacity=".3"/><circle cx="30" cy="27" r="4" fill="' + MA.red + '" opacity=".3"/></g>' +
+    nbThermo(186, 76, -20, '°F') + maG('lp', { '--t': 'translateY(-4px)', '--d': '1.4s' }, nbPhone(200, 122, 12)) + maBubble(190, 30, 'Check, then call', 't1', 1),
+  // 8 Looking after you: a friend takes over so you can rest.
+  maRoom({ win: 24, floor: 120 }) + maCouch(84, 148, 120, '#8FA9C4') +
+    maAdult(70, 150, { sit: 1, s: .6, skin: 'B', hair: MA.hairB, style: 'curly', shirt: MA.pink, shirtS: '#963A65', face: { look: [1.6, .6], eyes: 'smile', mouth: 'smile' }, armL: -10, armR: 120, propR: maCup(0, 0, '#F3EDE2', 11) }) +
+    nbBed(196, 146, .78) +
+    maAdult(134, 150, { s: .62, skin: 'C', hair: MA.hairA, shirt: MA.green, shirtS: MA.greenS, face: { look: [-1.6, .6], mouth: 'talk', mouthCls: 'tk' }, armL: 20, armR: 20 }) +
+    maBubble(150, 26, 'I\'ve got the baby', 't1', -1) + maHeart(60, 62, 'fl'),
+  // 9 Jaundice check in daylight: a yellow tint by the window.
+  maRoom({ win: 172, floor: 122 }) + '<path d="M172 36L120 150H226Z" fill="#FFF6D6" opacity=".7"/>' +
+    nbChair(maBabyHead({ sk: '#F2DA92', skS: '#E2C36E', eyes: 'shut', mouth: 'smile' }), { look: [-1.6, 1.4], mouth: 'o', shirt: MA.green, shirtS: MA.greenS, skin: MA.adB, skinS: MA.adBS, hair: MA.hairB, style: 'curly' }),
+  // 10 Long crying: rocking and singing until the crying settles.
+  MS_ANIM['2m'].social[0],
+  // 11 Stepping away: the baby is safe on their back in the crib, and you breathe outside the door.
+  maRoom({ floor: 120 }) + nbCrib(76, 136, 104, '<g transform="translate(52 82) scale(.9)">' + maBabyHead({ eyes: 'cry', mouth: 'cry' }) + '</g><rect x="28" y="96" width="96" height="10" fill="#D9E8DC"/>') +
+    '<rect x="150" y="28" width="52" height="96" rx="2" fill="#B98A5E"/><rect x="156" y="34" width="40" height="40" rx="2" fill="#A97B52"/><circle cx="194" cy="80" r="2.6" fill="#E2C57F"/>' +
+    maAdult(214, 150, { s: .56, skin: 'A', style: 'long', shirt: MA.teal, shirtS: MA.tealS, face: { eyes: 'smile', mouth: 'o' }, armL: 30, armR: 10, propL: nbPhone(0, 6, 10) }) +
+    maBubble(206, 18, 'Breathe', 't1', 1) + maBubble(196, 18, '10 minutes', 't2', 1),
+  // 12 The night feed: sitting up in bed, the bassinet beside it.
+  maRoom({ floor: 120 }) + maNightWin(26, 16) + '<path d="M226 118V70" stroke="#8E9AA6" stroke-width="2"/><circle cx="226" cy="64" r="18" fill="#F6E7A8" opacity=".35"/><path d="M216 70h20l-4-14h-12z" fill="#F3DC9E"/>' +
+    '<rect x="96" y="58" width="96" height="62" rx="8" fill="#A7896B"/>' +
+    maAt(120, 50, .8, maTorso(MA.pink, '#963A65') + maAdultHead({ skin: MA.adB, shade: MA.adBS, hair: MA.hairB, style: 'long', eyes: 'smile', mouth: 'smile' })) +
+    '<path d="M126 100Q124 92 136 90H160Q170 92 166 102Q162 110 150 110H134Q126 108 126 100Z" fill="' + MA.yellow + '"/><g transform="translate(120 82) scale(.62)">' + maBabyHead({ eyes: 'shut', mouth: 'o', mouthCls: 'tk' }) + '</g>' +
+    '<path d="M118 104Q134 116 160 108" fill="none" stroke="' + MA.adB + '" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M90 110H200V140Q200 146 194 146H96Q90 146 90 140Z" fill="#E9E2F0"/><path d="M90 118H200" stroke="#D3C8DE" stroke-width="2"/>' +
+    nbBed(54, 146, .74) + maZ(180, 60, 0),
+  // 13 Morning: sunrise, a sleeping baby and the day's care log.
+  maRoom({ floor: 120 }) + '<g transform="translate(26 16)"><rect x="-4" y="-3" width="60" height="5" rx="2" fill="#C9B79C"/><rect width="52" height="44" rx="2" fill="#FBE3C4" stroke="#fff" stroke-width="3"/><circle cx="26" cy="40" r="12" fill="#F6B45C"/><path d="M26 0V44M0 22H52" stroke="#fff" stroke-width="2"/></g>' +
+    nbBed(90, 146, 1) +
+    '<g transform="translate(166 30) rotate(4)"><rect width="56" height="74" rx="5" fill="#C9A27C"/><rect x="5" y="8" width="46" height="62" rx="2" fill="#fff"/><rect x="18" y="2" width="20" height="9" rx="3" fill="#8E9AA6"/>' +
+      '<path d="M11 22l3 3 5-6M11 36l3 3 5-6M11 50l3 3 5-6" fill="none" stroke="' + MA.green + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 23h20M24 37h20M24 51h16M11 63h30" stroke="#B9A88F" stroke-width="2.4" stroke-linecap="round"/></g>' +
+    maSparkle(160, 26, 'fl', null) + maSparkle(228, 110, 'fl', { '--dl': '1.2s' })
+];
+
 window.NaperMsAnim = {
   svg: function(id, dom, i){
     var a = MS_ANIM[id] && MS_ANIM[id][dom] && MS_ANIM[id][dom][i];

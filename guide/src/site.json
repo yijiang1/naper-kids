@@ -63,6 +63,8 @@
      "icon": "<svg viewBox='0 0 24 24'><path d='M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4'/></svg>"},
     {"id": "play-finder", "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"], "label": "Toys and activities by age", "desc": "Toys that fit, things to do together and what to watch out for, from newborn to teen.",
      "icon": "<svg viewBox='0 0 24 24'><rect x='3' y='13' width='8' height='8' rx='1'/><rect x='13' y='13' width='8' height='8' rx='1'/><rect x='8' y='4' width='8' height='8' rx='1'/></svg>"},
+    {"id": "newborn-day", "stages": ["newborn"], "label": "A day with your newborn", "desc": "Practice 24 hours of feeds, diapers, sleep and crying, with the guidance behind every choice.",
+     "icon": "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>"},
     {"id": "formula-amounts", "stages": ["newborn", "baby"], "label": "Feeding amounts by age", "desc": "Roughly how much formula babies take as they grow.",
      "icon": "<svg viewBox='0 0 24 24'><path d='M9 3h6M10 3v3l-2 3v11a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9l-2-3V3M8 13h8'/></svg>"},
     {"id": "screen-plan", "stages": ["newborn", "baby", "toddler", "preschool", "school", "teen"], "label": "Screen time by age", "desc": "What pediatricians and the 2026 federal advisory suggest at each age.",

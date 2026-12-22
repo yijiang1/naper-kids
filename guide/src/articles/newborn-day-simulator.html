@@ -1,0 +1,77 @@
+<!--meta
+{
+  "title": "A day with your newborn: practice simulator",
+  "summary": "Practice a full day and night with a 5-day-old: feeds, diapers, safe sleep, long crying spells and the moments that mean calling the doctor, with what pediatric guidance says about every choice.",
+  "stages": ["newborn"],
+  "topics": ["feeding", "sleep", "health", "safety"],
+  "order": 5,
+  "reviewed": "2026-12-22",
+  "keywords": ["simulator", "practice", "newborn care", "first week", "new parent", "baby care log", "feeding log", "diaper count", "hunger cues", "cluster feeding", "burping", "spit up", "umbilical cord", "cord stump", "fever newborn", "jaundice", "crying", "couch", "safe sleep", "game"],
+  "sources": {
+    "cdc-newborn": {"org": "CDC", "title": "Newborn Breastfeeding Basics", "url": "https://www.cdc.gov/infant-toddler-nutrition/breastfeeding/newborn-basics.html", "accessed": "2026-12-22", "date": "reviewed October 18, 2024"},
+    "cdc-howoften": {"org": "CDC", "title": "How Much and How Often to Breastfeed", "url": "https://www.cdc.gov/infant-toddler-nutrition/breastfeeding/how-much-and-how-often.html", "accessed": "2026-12-22", "date": "reviewed April 16, 2026"},
+    "cdc-cues": {"org": "CDC", "title": "Signs Your Child Is Hungry or Full", "url": "https://www.cdc.gov/infant-toddler-nutrition/mealtime/signs-your-child-is-hungry-or-full.html", "accessed": "2026-12-22", "date": "reviewed March 11, 2026"},
+    "cdc-vitd": {"org": "CDC", "title": "Vitamin D", "url": "https://www.cdc.gov/infant-toddler-nutrition/vitamins-minerals/vitamin-d.html", "accessed": "2026-12-22", "date": "reviewed April 14, 2026"},
+    "aap-formula": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Amount and Schedule of Baby Formula Feedings", "url": "https://www.healthychildren.org/English/ages-stages/baby/formula-feeding/Pages/amount-and-schedule-of-formula-feedings.aspx", "accessed": "2026-12-22", "date": "updated May 16, 2022"},
+    "aap-homemade": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Is Homemade Baby Formula Safe?", "url": "https://www.healthychildren.org/English/ages-stages/baby/formula-feeding/Pages/Is-Homemade-Baby-Formula-Safe.aspx", "accessed": "2026-12-22", "date": "updated February 4, 2026"},
+    "fda-formula": {"org": "FDA", "title": "Infant Formula: Safety Do's and Don'ts", "url": "https://www.fda.gov/consumers/consumer-updates/infant-formula-safety-dos-and-donts", "accessed": "2026-12-04", "date": "current as of May 31, 2023"},
+    "aap-burp": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Baby Burping, Hiccups & Spit-Up", "url": "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/Baby-Burping-Hiccups-and-Spit-Up.aspx", "accessed": "2026-12-22", "date": "updated December 31, 2024"},
+    "aap-cord": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Umbilical Cord Care", "url": "https://www.healthychildren.org/English/ages-stages/baby/bathing-skin-care/Pages/Umbilical-Cord-Care.aspx", "accessed": "2026-12-22", "date": "updated July 6, 2025"},
+    "aap-sleep": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "How to Keep Your Sleeping Baby Safe: AAP Policy Explained", "url": "https://healthychildren.org/English/ages-stages/baby/sleep/Pages/A-Parents-Guide-to-Safe-Sleep.aspx", "accessed": "2026-12-22", "date": "updated September 11, 2026"},
+    "aap-newsleep": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Getting Your Baby to Sleep", "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/getting-your-baby-to-sleep.aspx", "accessed": "2026-12-04", "date": "updated June 4, 2024"},
+    "aap-fever": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Fever and Your Baby", "url": "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/Fever-and-Your-Baby.aspx", "accessed": "2026-12-22", "date": "updated September 23, 2025"},
+    "aap-temp": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "How to Take Your Child's Temperature", "url": "https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/How-to-Take-a-Childs-Temperature.aspx", "accessed": "2026-12-22", "date": "updated April 17, 2024"},
+    "aap-jaundice": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Jaundice in Newborns", "url": "https://www.healthychildren.org/English/ages-stages/baby/Pages/jaundice.aspx", "accessed": "2026-12-22", "date": "updated August 8, 2024"},
+    "aap-colic": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "Colic Relief Tips for Parents", "url": "https://www.healthychildren.org/English/ages-stages/baby/crying-colic/Pages/Colic.aspx", "accessed": "2026-12-22", "date": "updated April 22, 2024"},
+    "aap-calm": {"org": "American Academy of Pediatrics (HealthyChildren.org)", "title": "How to Calm a Fussy Baby", "url": "https://www.healthychildren.org/English/ages-stages/baby/crying-colic/Pages/Calming-A-Fussy-Baby.aspx", "accessed": "2026-12-22", "date": "updated March 21, 2022"},
+    "cdc-aht": {"org": "CDC", "title": "About Abusive Head Trauma", "url": "https://www.cdc.gov/child-abuse-neglect/about/about-abusive-head-trauma.html", "accessed": "2026-12-22", "date": "reviewed May 16, 2024"},
+    "nimh-ppd": {"org": "National Institute of Mental Health (NIMH)", "title": "Perinatal Depression", "url": "https://www.nimh.nih.gov/health/publications/perinatal-depression", "accessed": "2026-12-04", "date": "revised 2023"},
+    "hrsa-hotline": {"org": "Health Resources and Services Administration (HRSA)", "title": "National Maternal Mental Health Hotline", "url": "https://mchb.hrsa.gov/programs-impact/national-maternal-mental-health-hotline", "accessed": "2026-12-04"},
+    "acog-736": {"org": "Lamaze International (summarizing ACOG Committee Opinion 736)", "title": "New Postpartum Care Recommendations Released by ACOG", "url": "https://lamaze.org/Connecting-the-Dots/Post/new-postpartum-care-recommendations-released-by-acog", "accessed": "2026-12-04", "date": "April 24, 2018", "note": "secondary summary; acog.org could not be opened"}
+  }
+}
+-->
+<div class="takeaways">
+<h2>The short version</h2>
+<ul>
+<li>Feed at the <strong>early hunger cues</strong>, like hands to the mouth and lip smacking. Crying is a late sign.[[cdc-cues]]</li>
+<li>Count feeds and diapers. By day 5, expect 8 to 12 feeds and at least 6 wet and 3 dirty diapers in 24 hours.[[cdc-newborn]]</li>
+<li>Under 3 months, a rectal temperature of 100.4°F or higher means calling the pediatrician right away. If crying gets to be too much, put your baby down safely on their back and step away.[[aap-fever,aap-calm]]</li>
+</ul>
+</div>
+
+<p>This is a practice day for new and expecting parents. You look after a 5-day-old for 24 hours, from 7 AM to 7 AM, and choose what to do at each moment. After every choice you see what the American Academy of Pediatrics, the CDC and other public health sources say, with a link to the source and to the guide page that explains more. A few <strong>What if</strong> moments let you practice rarer situations, like a fever or jaundice, without changing your day. At the end you get the day as a care log.</p>
+
+<div data-tool="newborn-day"></div>
+
+<p class="tool-preset">Your progress stays in this browser only. Nothing is scored, and it isn't a care plan: your own pediatrician knows your baby.</p>
+
+<h2>Feeds and diapers on day 5</h2>
+<p>Newborns eat 8 to 12 times in 24 hours, about every 1 to 3 hours, day and night.[[cdc-newborn]] Watch for hunger cues: hands to the mouth, turning toward the breast or bottle, puckering or smacking the lips, and clenched hands. A full baby closes their mouth, turns away and relaxes their hands.[[cdc-cues]] Some babies feed as often as every hour for a stretch, often in the evening. This is called cluster feeding and is normal. A sleepy newborn may need waking to feed: undressing, patting or a diaper change can help.[[cdc-howoften]]</p>
+<p>Formula-fed babies eat on demand at first. In the first week they usually take no more than about 1 to 2 ounces per feed, and in the first few weeks the AAP suggests waking a baby who sleeps longer than 4 to 5 hours and is missing feeds.[[aap-formula]] Mix formula exactly as the label says, never water it down or make your own, throw away what's left in the bottle after a feed, and never warm it in the microwave.[[aap-homemade,fda-formula]] Babies who get any breast milk need 400 IU of vitamin D drops every day; babies on formula alone don't once they drink 32 ounces or more a day.[[cdc-vitd]]</p>
+<p>Diapers are how you know your baby is getting enough. For a breastfed baby the CDC's minimums are 1 wet and 1 dirty on day 1, 2 wet and 3 dirty on day 2, 5 wet and 3 dirty on day 3, and 6 wet and 3 dirty from day 4. During the first week poop turns from black or dark green to yellow, and breast-milk poop looks seedy. Most babies are back to their birth weight by day 10 to 14.[[cdc-newborn]]</p>
+
+<h2>Burping and spit-up</h2>
+<p>To burp a baby, hold them upright with their head on your shoulder, sit them on your lap supporting their chest and head, or lay them face down across your lap, and pat their back. Burp a bottle-fed baby every 2 to 3 ounces and a breastfed baby when they switch sides. Some breastfed babies swallow little air and don't need it.[[aap-burp]] Spitting up is usually no cause for concern and almost never causes choking, even during sleep.[[aap-burp]] Call the doctor if your baby is fussy after feeds, spits up or vomits a lot, and isn't gaining weight.[[aap-calm]]</p>
+
+<h2>Cord care</h2>
+<p>Keep the umbilical cord stump clean and dry; there's no need for alcohol. Fold the diaper down below the stump so urine doesn't soak it. It should dry up and fall off by about 3 weeks. Call the pediatrician if you see a bad-smelling yellow discharge, red skin around the base, or crying when the area is touched, and call right away if it bleeds.[[aap-cord]]</p>
+
+<h2>Sleep in the simulator</h2>
+<p>Every sleep is on the back, on a firm flat surface with only a fitted sheet, in your room but not in your bed. For warmth use layers or a wearable blanket, never a loose blanket. If your baby falls asleep in a car seat, swing or carrier, move them to a flat sleep space on their back as soon as you can.[[aap-sleep]] Falling asleep with a baby on a couch or armchair raises the risk of sleep-related death up to 67 times; if you feed in bed, put your baby back in their own space before you might fall asleep.[[aap-sleep]] Tummy time is for awake babies with an awake adult watching, building up to 15 to 30 minutes a day by about 7 weeks.[[aap-sleep]] Newborns sleep about 16 to 17 hours a day, often 1 to 2 hours at a time.[[aap-newsleep]]</p>
+
+<h2>Crying</h2>
+<p>Fussing peaks at about 3 hours a day around 6 weeks and drops to 1 to 2 hours by 3 to 4 months. Check with your pediatrician that long crying isn't caused by illness.[[aap-colic]] When your baby cries, check hunger, the diaper, how warmly they're dressed and signs of illness, then try calming steps: swaddling, holding them on their side while you rub their back, white noise, rocking or a walk.[[aap-calm]] Skin-to-skin contact, a pacifier and singing or talking softly can help too.[[cdc-aht]]</p>
+<p>If you feel yourself losing patience, put your baby on their back in a crib with nothing soft in it and leave the room for 10 to 15 minutes. Check on them without picking them up, and pick them up again once you're calm.[[aap-calm]] Never shake a baby: shaking can cause blindness, brain damage and death.[[aap-colic]] Never leave your baby alone with someone who is easily irritated or has a temper.[[cdc-aht]] The National Maternal Mental Health Hotline, 1-833-852-6262, is free and open around the clock.[[hrsa-hotline]]</p>
+
+<h2>When to call the doctor</h2>
+<p>These are the moments in the practice day that mean a call to your baby's doctor:</p>
+<ul>
+<li><strong>Fever under 3 months:</strong> a rectal temperature of 100.4°F (38°C) or higher, even if your baby seems fine.[[aap-fever]] A rectal reading is the most accurate for young babies; ear thermometers aren't for babies under 6 months, and armpit readings are the least accurate.[[aap-temp]] Feeling the forehead isn't reliable.[[aap-fever]]</li>
+<li><strong>Jaundice that spreads:</strong> yellow on the belly, arms or legs, or a baby who is hard to wake, fussy or not feeding well. Sunlight is not a safe treatment.[[aap-jaundice]]</li>
+<li><strong>Too few diapers:</strong> fewer than 6 wet and 3 dirty diapers a day by day 5, fewer than 8 feeds on most days, or weight loss that continues after day 5.[[cdc-newborn]]</li>
+<li><strong>The cord stump:</strong> discharge, redness, pain when touched, or bleeding.[[aap-cord]]</li>
+</ul>
+
+<h2>Looking after yourself</h2>
+<p>Feeling weepy, worried and worn out in the first two weeks is common. These baby blues are mild and pass on their own. Low mood that lasts more than two weeks, or thoughts of harming yourself or your baby, are signs of postpartum depression, which is common and treatable.[[nimh-ppd]] Plan to be in touch with your own maternity care provider within 3 weeks of the birth.[[acog-736]] There's more in <a href="after-birth.html">After the birth: your recovery and mental health</a>.</p>

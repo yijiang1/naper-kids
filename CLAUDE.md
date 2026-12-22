@@ -165,6 +165,17 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   `<figure class="art-anim"><span class="ms-anim-slot" data-a="art NAME I"></span><figcaption>...`
   (in a `div.anim-row`), and `tools.js` loads `ms-anim.js` when one of those
   figures comes near the screen.
+- **`guide/newborn-day.js`** is the newborn day practice simulator (tool
+  `newborn-day`, hosted by `newborn-day-simulator.html`): one scripted day 5 at
+  home as a list of scenes, each choice with a verdict, a short "why", source
+  keys and a guide link. It loads lazily like `ms-anim.js` (a
+  `text/x-lazy` tag `#newborn-day-js`; `T['newborn-day']` in `tools.js` loads it
+  when the tool nears the screen) and draws its pictures from
+  `MS_ANIM.art.nb` in `ms-anim.js` (`window.NaperMsAnimLoad()` asks for that
+  file). Its `SRC` keys and URLs must match the host article's sources;
+  `build_guide.py --check` compares them. "What if" scenes (`drill: true`) are
+  practice and never change the care log. Progress stays in `localStorage`
+  (`nk-newborn-day`). Change the scenes and the article's text together.
 - **Tools** are `<div data-tool="id"></div>` in an article body; `tools.js`
   draws them into every `div[data-tool]` (the hub's links to them use
   `data-tool-link`: before Dec 2026 they used `data-tool` too and every tool

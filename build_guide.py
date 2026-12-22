@@ -235,7 +235,7 @@ def head(current="guide", **kw):
 # cached old one next to new pages.
 ASSETS = {"../site.css": ROOT / "site.css", "../kids.js": ROOT / "kids.js", "guide.css": GUIDE / "guide.css",
           "guide.js": GUIDE / "guide.js", "tools.js": GUIDE / "tools.js",
-          "ms-anim.js": GUIDE / "ms-anim.js"}
+          "ms-anim.js": GUIDE / "ms-anim.js", "newborn-day.js": GUIDE / "newborn-day.js"}
 
 
 def stamp_assets(text):
@@ -270,6 +270,7 @@ FOOT = """<footer class="site-footer">
 <script src="../kids.js"></script>
 <script src="guide.js"></script>
 <script type="text/x-lazy" id="ms-anim-js" src="ms-anim.js"></script>
+<script type="text/x-lazy" id="newborn-day-js" src="newborn-day.js"></script>
 <script src="tools.js"></script>
 </body>
 </html>
@@ -605,6 +606,33 @@ def search_index(site, articles):
                                                   ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
+def check_newborn_day(articles, errors):
+    """newborn-day.js cites sources by key: each must be one of its host
+    article's sources, with the same URL, so the tool can't cite what the page
+    doesn't list."""
+    js = GUIDE / "newborn-day.js"
+    host = [a for a in articles if a["slug"] == "newborn-day-simulator"]
+    if not js.exists() or not host:
+        return
+    src = host[0]["meta"]["sources"]
+    text = js.read_text(encoding="utf-8")
+    block = re.search(r"var SRC = \{(.*?)\n\};", text, re.S)
+    if not block:
+        errors.append("newborn-day.js: can't find the SRC block")
+        return
+    keys = set()
+    for key, url in re.findall(r"'([a-z0-9-]+)': \[.*?'(https://[^']+)'\]", block.group(1)):
+        keys.add(key)
+        if key not in src:
+            errors.append("newborn-day.js: source %r is not in newborn-day-simulator's sources" % key)
+        elif src[key]["url"] != url:
+            errors.append("newborn-day.js: source %r has a different URL than the article" % key)
+    for key in set(re.findall(r"src: \[([^\]]*)\]", text)):
+        for k in re.findall(r"'([a-z0-9-]+)'", key):
+            if k not in keys:
+                errors.append("newborn-day.js: a choice cites %r, which isn't in SRC" % k)
+
+
 def main():
     check_only = "--check" in sys.argv
     site = load_site()
@@ -616,6 +644,7 @@ def main():
             articles.append(a)
     if not articles:
         errors.append("no articles found in %s" % ARTICLES)
+    check_newborn_day(articles, errors)
     if errors:
         for e in errors:
             print("ERROR: " + e)

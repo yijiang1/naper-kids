@@ -1163,6 +1163,8 @@ function msAnimFill(){
     js.onerror = function(){ asked = false; js.remove(); };
     document.head.appendChild(js);
   }
+  // The newborn day simulator (newborn-day.js) asks for the drawings itself.
+  window.NaperMsAnimLoad = load;
   // toggle doesn't bubble, so listen while it travels down.
   document.addEventListener('toggle', function(e){
     var d = e.target;
@@ -1512,6 +1514,31 @@ T['visit-compare'] = function(el){
   }
   sel.addEventListener('change', draw);
   draw();
+};
+
+/* ================================================= newborn day simulator
+   The scenes and the engine live in newborn-day.js, loaded only when this
+   tool comes near the screen (the page names it in a text/x-lazy tag). Its
+   facts are cited in the article newborn-day-simulator. */
+T['newborn-day'] = function(el){
+  var body = G.toolShell(el, 'newborn-day', 'A day with your newborn', 'Practice');
+  body.innerHTML = '<p class="nd-loading">Loading the practice day...</p>';
+  function go(){ if (window.NaperNewbornDay) window.NaperNewbornDay.mount(el); }
+  function load(){
+    if (window.NaperNewbornDay) return go();
+    var tag = document.getElementById('newborn-day-js');
+    if (!tag) { body.innerHTML = '<p>The practice day could not load. Try reloading the page.</p>'; return; }
+    var js = document.createElement('script');
+    js.src = tag.getAttribute('src');
+    js.onload = go;
+    js.onerror = function(){ body.innerHTML = '<p>The practice day could not load. Check your connection and reload the page.</p>'; };
+    document.head.appendChild(js);
+  }
+  if (!('IntersectionObserver' in window)) return load();
+  var io = new IntersectionObserver(function(es){
+    if (es.some(function(x){ return x.isIntersecting; })) { io.disconnect(); load(); }
+  }, { rootMargin: '400px 0px' });
+  io.observe(el);
 };
 
 /* ================================================= formula amounts

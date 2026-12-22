@@ -228,6 +228,16 @@ same tokens and add it here.
 - **Tables:** full width, `--line` row borders, `--bg` header row, wrapped in
   `.table-wrap` so they scroll sideways on phones instead of breaking the page.
 
+- **Answer options** (`.nd-opt`, guide.css, the newborn day simulator): for a
+  question with one best answer, each answer is a full-width box (`--r-sm`,
+  `--line-strong` border, 44px tall, text left-aligned), not a pill. After a
+  pick, the chosen box shows its verdict with the status tokens (`--done-*` and
+  `--ok` for the recommended answer, `--warn-*` for "okay" or "not the best",
+  `--danger-*` and `--bad` for "not safe"); the others turn `--bg` and can still
+  be tapped to read about them. The verdict and its sources sit in a tinted box
+  under the options. Name the verdict in words too ("Not safe"), never by color
+  alone.
+
 ### Article section list ("On this page")
 
 Every guide article has a list of its sections, so the space beside the text
