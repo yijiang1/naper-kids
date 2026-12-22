@@ -402,7 +402,7 @@ function mount(el){
 
   function start(){
     var saved = load();
-    body.innerHTML = '<div class="nd nd-start">' +
+    body.innerHTML = '<div class="nd nd-start"><div class="nd-scene">' +
       '<div class="nd-art">' + art(0) + '</div><div class="nd-text">' +
       '<p class="nd-kicker">Day 5 at home</p><h4>A practice day with a newborn</h4>' +
       '<p>Your baby is 5 days old and came home from the hospital on day 2. You\'ll go through one day, from 7 AM to 7 AM, choosing what to do at each moment. Every answer explains what pediatric guidance says, with its source. A few <strong>What if</strong> moments let you practice rarer situations, like a fever.</p>' +
@@ -410,10 +410,10 @@ function mount(el){
       (saved && !saved.done ? '<div class="nd-actions"><button type="button" class="qs-btn" data-act="resume">Pick up at ' + clock(BY_ID[saved.q[saved.i]].t) + '</button><button type="button" class="step-btn" data-act="new">Start over</button></div>' :
         '<fieldset class="nd-feedtype"><legend>How is your baby fed?</legend><div class="nd-seg" role="group" aria-label="How is your baby fed?">' +
           '<button type="button" data-feed="breast">Breast milk</button><button type="button" data-feed="formula">Formula</button><button type="button" data-feed="both">Both</button></div></fieldset>') +
-      '</div></div>';
-    G.$$('[data-feed]', body).forEach(function(b){ b.addEventListener('click', function(){ st = fresh(b.dataset.feed); save(st); scene(); }); });
+      '</div></div></div>';
+    G.$$('[data-feed]', body).forEach(function(b){ b.addEventListener('click', function(){ st = fresh(b.dataset.feed); save(st); scene(); toTop(); }); });
     var r = body.querySelector('[data-act="resume"]'), n = body.querySelector('[data-act="new"]');
-    if (r) r.addEventListener('click', function(){ st = saved; scene(); });
+    if (r) r.addEventListener('click', function(){ st = saved; scene(); toTop(); });
     if (n) n.addEventListener('click', function(){ G.store(KEY, null); start(); });
     fillArt();
   }
@@ -475,8 +475,11 @@ function mount(el){
     if (c.then) st.q.splice(st.i, 0, c.then);
     save(st);
     scene();
-    var top = el.querySelector('.nd-top') || el;
-    if (top.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+    toTop();
+  }
+  // Keep the top of the tool in view after the scene changes, and move focus to the new heading.
+  function toTop(){
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
     var h = body.querySelector('h4'); if (h) h.focus({ preventScroll: true });
   }
 
@@ -512,7 +515,7 @@ function mount(el){
       window.print();
     });
     fillArt();
-    var h = body.querySelector('h4'); if (h) h.focus({ preventScroll: true });
+    toTop();
   }
 
   function fillArt(){ if (window.NaperMsAnimLoad) window.NaperMsAnimLoad(); }
