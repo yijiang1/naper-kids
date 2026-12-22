@@ -212,7 +212,7 @@ var SCENES = [
     text: 'Practice, continued: the rectal reading is 100.6°F (38.1°C). Your baby is 5 days old and otherwise seems fine.',
     choices: [
       { label: 'Call the pediatrician right away', v: 'good', src: ['aap-fever'], read: 'fever',
-        why: 'For a baby 3 months or younger, a rectal temperature of 100.4°F (38°C) or higher means calling the pediatrician right away, even with no other signs of illness. After hours, use the practice\'s after-hours line.' },
+        why: 'For a baby 3 months or younger, a rectal temperature of 100.4°F (38°C) or higher means calling the pediatrician right away, even with no other signs of illness.' },
       { label: 'Wait an hour and check again', v: 'unsafe', src: ['aap-fever'], read: 'fever',
         why: 'In a baby this young, a fever needs a call now, not a second reading later.' },
       { label: 'Check again under the arm to be sure', v: 'unsafe', src: ['aap-temp', 'aap-fever'], read: 'fever',
@@ -260,7 +260,7 @@ var SCENES = [
     text: 'Practice: imagine that in daylight by the window you see that your baby\'s face and the whites of their eyes look yellow, and today the yellow has spread to their belly. They\'re hard to wake for feeds.',
     choices: [
       { label: 'Call the pediatrician now', v: 'good', src: ['aap-jaundice'], read: 'jaundice',
-        why: 'Yellow on the belly, arms or legs, or a baby who is hard to wake or not feeding well, means a call to the doctor. They may want to check the bilirubin level.' },
+        why: 'Yellow on the belly, arms or legs, or a baby who is hard to wake or not feeding well, means a call to the doctor.' },
       { label: 'Keep them in the sunny window to clear it', v: 'unsafe', src: ['aap-jaundice'], read: 'jaundice',
         why: 'The AAP says sunlight is not a safe way to treat jaundice. Treatment, if needed, is light therapy from the doctor.' },
       { label: 'Mention it at the next checkup', v: 'unsafe', src: ['aap-jaundice'], read: 'jaundice',
