@@ -8,7 +8,7 @@ limit — with a ~55 mi `MAX_CANDIDATE_DISTANCE_M` covering the six-county
 metro). Renamed from "Naper Kids" to **NaperStars** in Dec 2026, with a
 night-sky redesign: every page opens under the same evening sky, the main ones
 with a hand-drawn scene of their own (see DESIGN.md). Only what visitors
-read was renamed: the repo, the Pages URL, the `naperkids_*` `localStorage`
+read was renamed: the repo, the old Pages URL, the `naperkids_*` `localStorage`
 keys, the bot and the Worker (`naper-kids-sound`, D1 `naper-kids`) keep the old
 name on purpose, since changing them would lose saved favorites or break the
 ratings. No build system beyond a tiny Python script — this stays plain
@@ -678,10 +678,22 @@ and run `node --check` on it. (The first commit shipped with a missing
   obvious ones (Morton Arboretum and Ball Factory in particular have no
   fixed per-visit price, so `cost` says "Check website" for those).
 - Shared voting exists only for "Music volume" (see above), and only once `SOUND_API` is set; "Best age?" votes and favorites stay per-browser.
-- **Hosted on GitHub Pages** at https://yijiang1.github.io/naper-kids/ (legacy
+- **The main address is https://yijiang.me/naperstars/** (since 2026-12-30). Vercel
+  project `yijiang-naperstars` deploys every push to `main`, the Monday bot commit
+  included. Its build command is in the project's settings, not in the repo: it copies
+  the root `*.html/css/js/json/jpg` (not the templates) and `guide/` without `guide/src`
+  into `_site`, so a new top-level folder that pages need must be added there. The
+  `yijiang-site` project (Yi's personal site) forwards `/naperstars/` to it with three
+  project routing rules (`vercel routes list --project yijiang-site`), also not in any
+  repo. Keep links between pages relative, or they leave `/naperstars/`.
+- **The Worker is deployed by hand** (`worker/README.md`): after a push that changes
+  `worker/`, run `schema.sql` first if it changed, then `wrangler deploy`.
+- **The old address still works:** https://yijiang1.github.io/naper-kids/, GitHub Pages (legacy
   "deploy from a branch": `main`, `/`, HTTPS enforced; checked 2026-10-04, the
   latest build matched the latest commit). Every push to `main`, including the
   Monday bot commit, rebuilds it in under a minute. Because it's served over
   https the page fetches `./venues.json` live rather than using the baked-in copy.
+  Browser-saved data (favorites, kids, votes) belongs to one address, so it doesn't
+  carry over to yijiang.me by itself; do that before ever turning this into a redirect.
 - Cosley Zoo's `note` says "~$8 admission" while its `cost` says $12 — one
   of them is stale; check the zoo's site.

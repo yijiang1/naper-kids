@@ -1,7 +1,8 @@
 # NaperStars
 
-*Big adventures for little stars.* (Formerly "Naper Kids"; the repo and web
-address still use `naper-kids`.)
+*Big adventures for little stars.* Live at **https://yijiang.me/naperstars/**.
+(Formerly "Naper Kids"; the repo still uses `naper-kids`, and the old address,
+https://yijiang1.github.io/naper-kids/, still works.)
 
 A personal dashboard of kid-friendly places in Naperville, IL — parks, splash
 pads, museums, libraries, nature centers, bowling/arcades, forest preserve

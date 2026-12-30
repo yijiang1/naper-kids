@@ -29,8 +29,8 @@ place's ratings stay in each visitor's own browser.
 3. Put that URL in `const SOUND_API = '';` in `../index_template.html`, run
    `python3 ../build.py`, then commit and push.
 
-If the site is ever hosted somewhere other than `https://yijiang1.github.io` or
-`http://localhost:8000`, add its origin to `ALLOWED_ORIGINS` in `wrangler.toml`
+If the site is ever hosted somewhere other than `https://yijiang.me`,
+`https://yijiang1.github.io` or `http://localhost:8000`, add its origin to `ALLOWED_ORIGINS` in `wrangler.toml`
 and redeploy.
 
 ## Looking at and cleaning the data

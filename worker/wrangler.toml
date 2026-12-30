@@ -4,7 +4,7 @@ compatibility_date = "2025-01-01"
 
 # Pages allowed to read and write ratings (comma-separated origins).
 [vars]
-ALLOWED_ORIGINS = "https://yijiang1.github.io,http://localhost:8000"
+ALLOWED_ORIGINS = "https://yijiang.me,https://www.yijiang.me,https://yijiang1.github.io,http://localhost:8000"
 
 # Caps bursts of writes per IP (Cloudflare's Workers rate-limiting binding).
 # Optional: the Worker still runs without it, relying on its daily per-IP check.
