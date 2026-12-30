@@ -1,8 +1,7 @@
 # NaperStars
 
 *Big adventures for little stars.* Live at **https://yijiang.me/naperstars/**.
-(Formerly "Naper Kids"; the repo still uses `naper-kids`, and the old address,
-https://yijiang1.github.io/naper-kids/, still works.)
+(Formerly "Naper Kids".)
 
 A personal dashboard of kid-friendly places in Naperville, IL — parks, splash
 pads, museums, libraries, nature centers, bowling/arcades, forest preserve
@@ -115,7 +114,7 @@ change.
 2. Upload everything in this folder to that repository (including the
    hidden `.github` folder — that's the automation).
 3. In the repo: **Settings → Pages → Deploy from a branch → main → /(root)**.
-   GitHub gives you a URL like `https://yourname.github.io/naper-kids/`.
+   GitHub gives you a URL like `https://yourname.github.io/naperstars/`.
 4. In the repo: **Settings → Secrets and variables → Actions → New repository
    secret**, name it `GOOGLE_PLACES_API_KEY`, and paste in your key from
    Option A step 1.

@@ -8,7 +8,7 @@ limit — with a ~55 mi `MAX_CANDIDATE_DISTANCE_M` covering the six-county
 metro). Renamed from "Naper Kids" to **NaperStars** in Dec 2026, with a
 night-sky redesign: every page opens under the same evening sky, the main ones
 with a hand-drawn scene of their own (see DESIGN.md). Only what visitors
-read was renamed: the repo, the old Pages URL, the `naperkids_*` `localStorage`
+read was renamed (the repo followed on 2026-12-30): the `naperkids_*` `localStorage`
 keys, the bot and the Worker (`naper-kids-sound`, D1 `naper-kids`) keep the old
 name on purpose, since changing them would lose saved favorites or break the
 ratings. No build system beyond a tiny Python script — this stays plain
@@ -651,7 +651,7 @@ and run `node --check` on it. (The first commit shipped with a missing
 
 ## Not yet done
 
-- Pushed to a **public** GitHub repo (`origin` = github.com/yijiang1/naper-kids,
+- Pushed to a **public** GitHub repo (`origin` = github.com/yijiang1/naperstars,
   branch `main`; these notes used to say "private", but `gh repo view` reports
   public as of 2026-10-03, so assume everything committed and every Actions
   log is world-readable). The key is never in the repo: `GOOGLE_PLACES_API_KEY` is only
@@ -688,12 +688,12 @@ and run `node --check` on it. (The first commit shipped with a missing
   repo. Keep links between pages relative, or they leave `/naperstars/`.
 - **The Worker is deployed by hand** (`worker/README.md`): after a push that changes
   `worker/`, run `schema.sql` first if it changed, then `wrangler deploy`.
-- **The old address still works:** https://yijiang1.github.io/naper-kids/, GitHub Pages (legacy
-  "deploy from a branch": `main`, `/`, HTTPS enforced; checked 2026-10-04, the
-  latest build matched the latest commit). Every push to `main`, including the
-  Monday bot commit, rebuilds it in under a minute. Because it's served over
-  https the page fetches `./venues.json` live rather than using the baked-in copy.
-  Browser-saved data (favorites, kids, votes) belongs to one address, so it doesn't
-  carry over to yijiang.me by itself; do that before ever turning this into a redirect.
+- **The repo was renamed from `naper-kids` to `naperstars` on 2026-12-30.** GitHub
+  forwards old repo links, but not the old Pages address
+  (https://yijiang1.github.io/naper-kids/), which Yi chose to let go. Don't create a new
+  repo called `naper-kids`, or the forwarding stops. GitHub Pages is still switched on
+  and publishes a second copy at https://yijiang1.github.io/naperstars/; browser-saved
+  data (favorites, kids, votes) from the old address is still readable there, not on
+  yijiang.me.
 - Cosley Zoo's `note` says "~$8 admission" while its `cost` says $12 — one
   of them is stale; check the zoo's site.
