@@ -1,4 +1,4 @@
-/* Naper Kids: the shared look for every page (map, classes, parenting guide, my kids).
+/* NaperStars: the shared look for every page (map, classes, parenting guide, my kids).
    DESIGN.md is the design guide: read it before adding a page or a component.
    Hand-written. build.py inlines this file into index.html (so the map page stays
    one self-contained file); the guide pages link it as ../site.css. Change the
@@ -6,19 +6,21 @@
    site_shell.py, also shared. */
 :root{
   /* Colors */
-  --bg: #F1F3EA;
+  --bg: #F4F5FB;
   --panel: #FFFFFF;
-  --ink: #223028;
-  --ink-soft: #55635A;
-  --line: #DDE3D6;
-  --line-strong: #C9D2C2;
-  --accent: #3F6B4F;
+  --ink: #1E2A4A;         /* night navy: text, selected pills, the header */
+  --ink-soft: #5C6580;
+  --line: #DFE2EF;
+  --line-strong: #C6CBE0;
+  --accent: #4549B0;      /* indigo */
   --accent-ink: #FFFFFF;
-  --accent-tint: #EEF3EA;
-  --gold: #E3A83B;
-  --link: #2C5A87;
-  --link-hover: #1C3F63;
-  --accent-hover: #355C43;   /* a filled accent button on hover */
+  --accent-tint: #ECEDFA;
+  --gold: #E9A31B;        /* stars on white */
+  --star: #FFC94A;        /* brighter star gold: on navy, or as a fill with navy text */
+  --sky-soft: #C9CFE6;    /* secondary text on the navy header */
+  --link: #3A3FA3;
+  --link-hover: #272B78;
+  --accent-hover: #363A94;   /* a filled accent button on hover */
 
   /* Status tints: a light background, its border and its text color. Use these
      rather than new hex values (DESIGN.md, "Colors"). */
@@ -35,12 +37,12 @@
   --r-md: 14px;     /* cards */
   --r-lg: 16px;     /* panels, article, tools */
   --r-pill: 999px;  /* nav, chips, toggles, search */
-  --shadow-1: 0 1px 2px rgba(34,48,40,.05);
-  --shadow-2: 0 4px 14px rgba(34,48,40,.10);
+  --shadow-1: 0 1px 2px rgba(30,42,74,.05);
+  --shadow-2: 0 4px 14px rgba(30,42,74,.10);
 
   /* Type */
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
 
   /* Layout. Every page fills the browser's width (Yi, Dec 2026): --wrap-w is
      "none", so .site-wrap is as wide as the window and only --gutter keeps the
@@ -80,47 +82,58 @@ a:hover{color:var(--link-hover);}
 .site-wrap{max-width:var(--wrap-w);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
 
 /* ---- Header: brand, the three-way nav, and a search box on the right. ---- */
-.site-header{background:var(--panel);border-bottom:1px solid var(--line);}
+/* A night sky. The first layer is solid on the left so no star sits behind the
+   brand, and the stars fade in to the right. */
+.site-header{
+  color:#fff;
+  background:
+    linear-gradient(90deg, var(--ink) 35%, rgba(30,42,74,0) 60%),
+    radial-gradient(circle at 22px 14px, rgba(255,255,255,.75) 0 1px, transparent 1.6px) 0 0/170px 78px,
+    radial-gradient(circle at 118px 58px, rgba(255,201,74,.8) 0 1.3px, transparent 2px) 0 0/230px 90px,
+    radial-gradient(circle at 70px 34px, rgba(255,255,255,.4) 0 .8px, transparent 1.4px) 0 0/110px 62px,
+    linear-gradient(90deg, var(--ink) 35%, #2B2F6B 100%);
+}
+.site-header :focus-visible{outline-color:var(--star);}
 .site-header-row{
   display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;
   min-height:var(--header-h);padding-top:10px;padding-bottom:10px;
 }
 .brand{
   display:inline-flex;align-items:center;gap:9px;flex:none;
-  color:var(--ink);text-decoration:none;
-  font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1;letter-spacing:.2px;
+  color:#fff;text-decoration:none;
+  font-family:var(--font-display);font-weight:800;font-size:25px;line-height:1;letter-spacing:-.02em;
 }
-.brand:hover{color:var(--ink);}
-.brand-logo{
-  width:32px;height:32px;border-radius:50%;flex:none;
-  background:var(--accent);color:var(--accent-ink);
-  display:grid;place-items:center;
-  font:600 18px/1 var(--font-display);
-}
+.brand:hover{color:#fff;}
+.brand-logo{width:42px;height:42px;flex:none;transform:rotate(-8deg);}
+.brand-logo svg{display:block;width:100%;height:100%;}
+.brand-name b{font-weight:inherit;color:var(--star);}
+.brand-tag{display:block;margin-top:5px;font-weight:500;font-size:13px;letter-spacing:0;color:var(--sky-soft);}
+@media (max-width: 1120px){ .brand-tag{display:none;} }   /* no room beside the nav and search */
 .site-nav{
   display:inline-flex;gap:2px;padding:3px;flex:none;
-  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);
+  border:1px solid rgba(255,255,255,.22);border-radius:var(--r-pill);background:rgba(255,255,255,.1);
 }
 .nav-item{
   display:inline-flex;align-items:center;justify-content:center;
   min-height:36px;padding:0 16px;border:0;border-radius:var(--r-pill);
-  background:transparent;color:var(--ink-soft);
+  background:transparent;color:#fff;
   font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
   text-decoration:none;white-space:nowrap;cursor:pointer;
   transition:background .15s ease, color .15s ease;
 }
-.nav-item:hover{color:var(--ink);background:rgba(255,255,255,.75);}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.14);}
 .nav-item[aria-current="page"],
-.nav-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
+.nav-item[aria-pressed="true"]{background:var(--star);color:var(--ink);}
 /* My kids: kids.js swaps the label for the current child's name and level. */
 .nav-kid{display:inline-flex;align-items:center;gap:6px;min-width:0;}
 .nav-kid[hidden],.nav-kids-label[hidden]{display:none;}
 .nav-kid-dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;
-  background:var(--gold);color:#3b2a06;font:600 12px/1 var(--font-display);}
+  background:var(--star);color:var(--ink);font:600 12px/1 var(--font-display);}
 .nav-kid-name{overflow:hidden;text-overflow:ellipsis;max-width:9em;}
-.nav-kid-lv{flex:none;padding:2px 7px;border-radius:var(--r-pill);background:rgba(227,168,59,.22);color:#7a5200;font-size:12px;}
-.nav-item[aria-current="page"] .nav-kid-lv{background:rgba(255,255,255,.2);color:#fff;}
-.site-search{margin-left:auto;flex:1 1 200px;max-width:320px;min-width:0;}
+.nav-kid-lv{flex:none;padding:2px 7px;border-radius:var(--r-pill);background:rgba(255,201,74,.2);color:var(--star);font-size:12px;}
+.nav-item[aria-current="page"] .nav-kid-lv{background:rgba(30,42,74,.14);color:var(--ink);}
+.nav-item[aria-current="page"] .nav-kid-dot{background:var(--ink);color:var(--star);}
+.site-search{margin-left:auto;flex:1 1 150px;max-width:320px;min-width:0;}
 /* "Parenting guide" becomes "Guide" on phones, where four pills share a row. */
 .nav-short{display:none;}
 @media (max-width: 560px){
@@ -135,7 +148,7 @@ a:hover{color:var(--link-hover);}
   font-family:inherit;font-size:14.5px;color:var(--ink);
   -webkit-appearance:none;appearance:none;
 }
-.search-input::placeholder{color:#7A867E;}
+.search-input::placeholder{color:#6F7893;}
 .search-input:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--panel);}
 
 /* Narrow: the nav takes its own full-width row under the brand. */
@@ -210,3 +223,6 @@ a:hover{color:var(--link-hover);}
 }
 .site-footer p{max-width:900px;margin:0 0 8px;}   /* keep the fine print readable on wide pages */
 .site-footer p:last-child{margin-bottom:0;}
+.site-footer .sign-off{font-family:var(--font-display);font-weight:500;font-size:15px;color:var(--ink);margin-bottom:12px;}
+.site-footer .sign-off b{font-weight:800;}
+.site-footer .sign-off span{color:var(--gold);}

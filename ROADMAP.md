@@ -1,4 +1,4 @@
-# Naper Kids — roadmap
+# NaperStars — roadmap
 
 Ideas for making the dashboard better, roughly in order of payoff per hour.
 The yardstick for everything here is one moment: *it's 2 pm on a Saturday,

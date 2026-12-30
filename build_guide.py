@@ -32,7 +32,7 @@ import pathlib
 import re
 import sys
 
-from site_shell import site_header
+from site_shell import SIGN_OFF, site_header
 
 ROOT = pathlib.Path(__file__).parent
 GUIDE = ROOT / "guide"
@@ -206,10 +206,10 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#3F6B4F">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1E2A4A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E2A4A'/%3E%3Cpath d='M32 12l5.9 12.6 13.8 1.7-10.2 9.5 2.6 13.7L32 42.8l-12.1 6.7 2.6-13.7-10.2-9.5 13.8-1.7z' fill='%23FFC94A' stroke='%23FFC94A' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="guide.css">
 </head>
@@ -262,6 +262,7 @@ def stale_asset_links(pages):
 
 FOOT = """<footer class="site-footer">
   <div class="site-wrap">
+    __SIGN_OFF__
     <p><strong>Not medical advice.</strong> This guide is general information for families, written from the public sources cited on each page. It isn't a substitute for your own doctor, nurse, midwife or your child's pediatrician, who know your situation. In an emergency call 911. For a possible poisoning call Poison Help at 1-800-222-1222. In a mental health crisis call or text 988.</p>
     <p>Every article lists its sources and the date it was last reviewed. Diagrams and tools are our own, drawn from those sources; no images were copied. Guidance changes, so check the linked source if a page is getting old. Spot something wrong or out of date? Open an issue on <a href="https://github.com/yijiang1/naper-kids/issues">GitHub</a>.</p>
   </div>
@@ -274,7 +275,7 @@ FOOT = """<footer class="site-footer">
 <script src="tools.js"></script>
 </body>
 </html>
-"""
+""".replace("__SIGN_OFF__", SIGN_OFF)
 
 
 def stage_map(site):
@@ -324,7 +325,7 @@ def render_article(a, site, articles):
     words = len(a["text"].split())
     minutes = max(1, int(round(words / 220.0)))
 
-    out = [head(title=esc(meta["title"] + " | Naper Kids parenting guide"),
+    out = [head(title=esc(meta["title"] + " | NaperStars parenting guide"),
                        desc=esc(meta["summary"]), body_class="g-article-page")]
     out.append('<main id="main" class="site-wrap g-article-layout">')
     out.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Parenting guide</a>'
@@ -422,7 +423,7 @@ def card(a, site, group=None):
 
 
 def render_hub(site, articles):
-    out = [head(title="Parenting guide | Naper Kids",
+    out = [head(title="Parenting guide | NaperStars",
                        desc="A sourced, plain-language guide to raising kids, from planning a pregnancy to the teen years, with interactive tools.",
                        body_class="g-hub-page")]
     newest = max(a["meta"]["reviewed"] for a in articles)
@@ -556,7 +557,7 @@ def render_kids(site, articles):
     """My kids: each child's game (the quests tool), today's to-dos, places
     explored on the map and the parent's reading achievements. Everything on it
     is drawn by guide.js and tools.js from what's saved in this browser."""
-    out = [head(current="kids", title="My kids | Naper Kids",
+    out = [head(current="kids", title="My kids | NaperStars",
                 desc="Each child's milestones, checkups and big steps as a game, plus the places you've explored together. Saved only on your device.",
                 body_class="g-kids-page")]
     out.append('<main id="main">')

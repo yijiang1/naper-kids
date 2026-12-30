@@ -1,4 +1,7 @@
-# Naper Kids
+# NaperStars
+
+*Big adventures for little stars.* (Formerly "Naper Kids"; the repo and web
+address still use `naper-kids`.)
 
 A personal dashboard of kid-friendly places in Naperville, IL — parks, splash
 pads, museums, libraries, nature centers, bowling/arcades, forest preserve

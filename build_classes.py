@@ -21,7 +21,7 @@ import pathlib
 import re
 import sys
 
-from site_shell import site_css, site_header
+from site_shell import SIGN_OFF, site_css, site_header
 
 ROOT = pathlib.Path(__file__).parent
 DATA = ROOT / "classes.json"
@@ -130,6 +130,7 @@ def render(data):
     return (template.replace("/*__SITE_CSS__*/", site_css())
                     .replace("/*__KIDS_JS__*/", KIDS_JS.read_text(encoding="utf-8"))
                     .replace("__SITE_HEADER__", header)
+                    .replace("__SIGN_OFF__", SIGN_OFF)
                     .replace("__COUNT__", str(len(data["programs"])))
                     .replace("__UPDATED__", updated)
                     .replace("__CLASSES_JSON__", blob))

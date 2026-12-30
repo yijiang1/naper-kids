@@ -1,4 +1,4 @@
-/* Naper Kids parenting guide: hub filtering + search, article table of
+/* NaperStars parenting guide: hub filtering + search, article table of
    contents, and the interactive tools. Hand-written, no dependencies. Every
    number a tool uses is cited in the article that hosts it; keep the two in
    step when guidance changes. */

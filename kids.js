@@ -1,4 +1,4 @@
-/* Naper Kids: the children saved in this browser, shared by every page.
+/* NaperStars: the children saved in this browser, shared by every page.
 
    The map page (inlined by build.py) and the guide pages (linked as ../kids.js)
    both read and write the same localStorage entry, nk-quests, through this

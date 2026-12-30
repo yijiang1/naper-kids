@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Naper Kids — things to do with the kids in Naperville</title>
+<title>NaperStars — things to do with the kids in Naperville</title>
 <meta name="description" content="A map of kid-friendly places around Naperville and the Chicago area, with kids' care (ERs, urgent care, pediatric dentists) on the same map.">
-<meta name="theme-color" content="#3F6B4F">
-<meta name="apple-mobile-web-app-title" content="Naper Kids">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233F6B4F'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1E2A4A">
+<meta name="apple-mobile-web-app-title" content="NaperStars">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E2A4A'/%3E%3Cpath d='M32 12l5.9 12.6 13.8 1.7-10.2 9.5 2.6 13.7L32 42.8l-12.1 6.7 2.6-13.7-10.2-9.5 13.8-1.7z' fill='%23FFC94A' stroke='%23FFC94A' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <style>
@@ -100,7 +100,7 @@
     cursor:pointer;
     appearance:none;
     -webkit-appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235B6960' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235C6580' stroke-width='1.5'/%3E%3C/svg%3E");
     background-repeat:no-repeat;
     background-position:right 11px center;
   }
@@ -144,7 +144,7 @@
   }
   .cost-badge.free{background:#E3EEE0;color:#33613F;}
   .cost-badge.paid{background:#F5E7D0;color:#8A5A16;}
-  .cost-badge.out-season{background:#E7E7E2;color:#5B6960;}
+  .cost-badge.out-season{background:#E8EAF2;color:#5C6580;}
 
   .card-tags{
     display:flex;
@@ -244,13 +244,13 @@
      stay easy to spot whatever the insurer. */
   .ins-chips{display:flex;flex-wrap:wrap;gap:4px 5px;margin:4px 0 2px;flex-basis:100%;order:1;}  /* order: chevron stays beside the badge */
   .ins-chip{
-    --c:#5E6E64; --t:#EEF1EC;
+    --c:#5C6580; --t:#EEF0F8;
     display:inline-flex;align-items:center;gap:5px;
     padding:2px 8px 2px 2px;
     border-radius:999px;
     background:var(--t);
     border:1px solid color-mix(in srgb, var(--c) 28%, transparent);
-    color:#223028;
+    color:#1E2A4A;
     font-size:12px;line-height:1.3;
   }
   .ins-chip .mk{
@@ -267,9 +267,9 @@
   .ins-chip.f-delta{--c:#BF4B2C;--t:#FBEBE5;}
   .ins-chip.f-gov{--c:#46525E;--t:#ECEFF2;}
   .ins-chip.mcd{background:#E4F2EA;border-color:#BFDCCB;color:#1F4F34;}
-  .ins-chip.no{background:transparent;border-style:dashed;border-color:var(--line-strong, #C9D2C2);color:var(--ink-soft);}
+  .ins-chip.no{background:transparent;border-style:dashed;border-color:var(--line-strong, #C6CBE0);color:var(--ink-soft);}
   .ins-chip.no .nm{text-decoration:line-through;}
-  .ins-chip.no .mk{background:#9AA59D;}
+  .ins-chip.no .mk{background:#959DB8;}
   .ins-chip.more{padding:2px 8px;color:var(--ink-soft);background:transparent;border-color:var(--line);}
   .ins-list{display:flex;flex-wrap:wrap;gap:4px 5px;margin:3px 0 6px;}
   .ins-foot a{color:#2F5C8A;font-weight:600;}
@@ -408,7 +408,7 @@
   .card:hover{border-color:var(--accent);}
   .card.selected{
     border-color:var(--accent);
-    box-shadow:0 0 0 2px rgba(63,107,79,0.18);
+    box-shadow:0 0 0 2px rgba(69,73,176,0.18);
   }
   .card-top{
     display:flex;
@@ -446,7 +446,7 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    color:#C5CCBF;
+    color:#C6CBE0;
     font-family:inherit;
   }
   .fav-btn:hover, .fav-btn.on{color:var(--gold);}
@@ -548,13 +548,13 @@
   }
   .pin-wrap.selected .pin{
     transform:scale(1.5);
-    box-shadow:0 0 0 3px rgba(34,48,40,0.35), 0 1px 4px rgba(0,0,0,0.5);
+    box-shadow:0 0 0 3px rgba(30,42,74,0.35), 0 1px 4px rgba(0,0,0,0.5);
   }
   .cluster{
     width:100%;height:100%;
     border-radius:50%;
-    background:var(--accent);
-    color:#fff;
+    background:var(--ink);
+    color:var(--star);
     border:3px solid rgba(255,255,255,0.92);
     box-shadow:0 1px 5px rgba(0,0,0,0.4);
     display:flex;align-items:center;justify-content:center;
@@ -562,7 +562,7 @@
   }
 
   .leaflet-popup-content{font-family:'Inter',sans-serif;font-size:13.5px;margin:12px 14px;}
-  .leaflet-popup-content b{font-family:'Fredoka',sans-serif;font-size:15px;}
+  .leaflet-popup-content b{font-family:var(--font-display);font-size:15px;}
   .leaflet-container a.popup-dir{
     display:inline-block;
     margin-top:6px;
@@ -1157,6 +1157,7 @@ __SITE_HEADER__
 
 <footer class="site-footer">
   <div class="site-wrap">
+    __SIGN_OFF__
   <p class="care-only">Hospital, urgent care and dentist details were copied by hand from each provider's own website on the date shown on its card. Hours, insurance and new-patient status change often, and the local hospitals' pediatric ERs keep different hours from their main ERs — call before you go, and call 911 in an emergency. Insurance lists show what each provider's own website (or its health system's) says it accepts, on the date shown under each one. Whether you're covered depends on your specific plan, not just the insurance company, so check with the office and your insurer. Cost sections link each hospital's own price estimator and show only prices or discounts the provider itself publishes. Star ratings and review counts come from Google and are refreshed weekly; they're one family-to-family signal, not a measure of medical quality. "Pediatric ER" here means the hospital says it is state-approved or designated for children's emergencies; this page isn't a medical referral or a ranking.</p>
   <p class="places-only">Data pulled from Google Places; admission prices, suggested ages, and kids' menus researched and kept up by hand — the age tag is a rough guide based on what's there, not an official rating. Each kids' menu is copied from the restaurant's own site on the date shown, so menus and prices may have changed since.</p>
   <p>Favorites, "Best age?" votes and the places you mark <a href="guide/my-kids.html">Been here</a> are saved in this browser only, so they won't show up for anyone opening the page elsewhere.<span class="places-only" id="soundNote"> "Music volume" ratings are anonymous, one per browser per place, and shared with other visitors; they're opinions, and a place can sound different at lunch and at Friday dinner.</span></p>
@@ -2663,11 +2664,11 @@ const MODE_TEXT = {
   places: {
     title: 'Places to go',
     blurb: "Places to take the kids around Naperville and the greater Chicago area — parks, splash pads, museums, restaurants with kids' menus, and more.",
-    search: 'Search places', cats: 'Price & category', doc: 'Naper Kids — Places to go', hash: '#places'},
+    search: 'Search places', cats: 'Price & category', doc: 'NaperStars — Places to go', hash: '#places'},
   care: {
     title: "Kids' care",
     blurb: "Children's ERs, urgent care and pediatric dentists in and around Naperville — hours, phone numbers, insurance and what each offers for kids.",
-    search: 'Search kids\' care', cats: 'Category', doc: "Naper Kids — Kids' care", hash: '#care'},
+    search: 'Search kids\' care', cats: 'Category', doc: "NaperStars — Kids' care", hash: '#care'},
 };
 function setMode(next, quiet){
   if(!MODE_TEXT[next]) next = 'all';

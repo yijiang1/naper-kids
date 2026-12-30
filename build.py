@@ -14,7 +14,7 @@ or venues.json (the data) instead; the shared look is site.css and site_shell.py
 import json
 import pathlib
 
-from site_shell import site_css, site_header
+from site_shell import SIGN_OFF, site_css, site_header
 
 KIDS_JS = pathlib.Path(__file__).parent / "kids.js"
 
@@ -62,6 +62,7 @@ def main():
     output = (template.replace("/*__SITE_CSS__*/", site_css())
                       .replace("/*__KIDS_JS__*/", KIDS_JS.read_text(encoding="utf-8"))
                       .replace("__SITE_HEADER__", header)
+                      .replace("__SIGN_OFF__", SIGN_OFF)
                       .replace("__VENUES_JSON__", venues_json_text))
     OUTPUT.write_text(output, encoding="utf-8")
     print(f"Wrote {OUTPUT} ({len(output):,} bytes)")

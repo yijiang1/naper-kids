@@ -75,21 +75,21 @@ function rangeBars(W, o){
   while ((x1 - x0) / ((max - min) / step) < textW(max + ' ' + o.unit, 11) + 10) step *= 2;
   var gridBottom = top + rows.length * rowH - (stacked ? 8 : 0);
   for (var v = min; v <= max + 1e-9; v += step){
-    s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + gridBottom + '" stroke="#E4E8DE"/>';
-    s += '<text x="' + X(v) + '" y="' + (top - 12) + '" font-size="11" text-anchor="' + (v === min && stacked ? 'start' : v >= max && stacked ? 'end' : 'middle') + '" fill="#55635A">' + v + ' ' + o.unit + '</text>';
+    s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + gridBottom + '" stroke="#DFE2EF"/>';
+    s += '<text x="' + X(v) + '" y="' + (top - 12) + '" font-size="11" text-anchor="' + (v === min && stacked ? 'start' : v >= max && stacked ? 'end' : 'middle') + '" fill="#5C6580">' + v + ' ' + o.unit + '</text>';
   }
   rows.forEach(function(r, i){
-    var y = top + i * rowH, barY, ink = r.dim ? '#8B968E' : '#223028', weight = r.on ? ' font-weight="700"' : ' font-weight="600"';
+    var y = top + i * rowH, barY, ink = r.dim ? '#868EAA' : '#1E2A4A', weight = r.on ? ' font-weight="700"' : ' font-weight="600"';
     if (stacked){
       s += '<text x="' + x0 + '" y="' + (y + 16) + '" font-size="13.5" fill="' + ink + '"' + weight + '>' + esc(r.label) + '</text>';
-      if (r.sub) s += '<text x="' + x0 + '" y="' + (y + 34) + '" font-size="12.5" fill="#55635A">' + esc(r.sub) + '</text>';
+      if (r.sub) s += '<text x="' + x0 + '" y="' + (y + 34) + '" font-size="12.5" fill="#5C6580">' + esc(r.sub) + '</text>';
       barY = y + (r.sub ? 42 : 24);
     } else {
       s += '<text x="' + (x0 - 14) + '" y="' + (y + 25) + '" font-size="13.5" text-anchor="end" fill="' + ink + '"' + (r.on ? ' font-weight="700"' : '') + '>' + esc(r.label) + '</text>';
       barY = y + 8;
     }
     if (r.lo == null){
-      s += '<text x="' + X(min) + '" y="' + (barY + 16) + '" font-size="12.5" fill="#55635A">' + esc(r.text || 'no range given') + '</text>';
+      s += '<text x="' + X(min) + '" y="' + (barY + 16) + '" font-size="12.5" fill="#5C6580">' + esc(r.text || 'no range given') + '</text>';
       return;
     }
     var a = X(r.lo), b = X(r.hi), wBar = Math.max(10, b - a);
@@ -197,19 +197,19 @@ T['due-date'] = function(el){
     s += '<text x="' + X(35) + '" y="58" font-size="13" text-anchor="middle" fill="#fff" font-weight="600">3rd trimester</text>';
     for (var wk = 0; wk <= 42; wk += 2){
       s += '<line x1="' + X(wk) + '" x2="' + X(wk) + '" y1="84" y2="' + (wk % 10 === 0 ? 94 : 89) + '" stroke="#8a7a82"/>';
-      if (wk % 4 === 0) s += '<text x="' + X(wk) + '" y="106" font-size="11" text-anchor="middle" fill="#55635A">' + wk + 'w</text>';
+      if (wk % 4 === 0) s += '<text x="' + X(wk) + '" y="106" font-size="11" text-anchor="middle" fill="#5C6580">' + wk + 'w</text>';
     }
     LANDMARKS.forEach(function(l, i){
       var y = i % 2 ? 128 : 142;
       s += '<line x1="' + X(l.w) + '" x2="' + X(l.w) + '" y1="110" y2="' + (y - 10) + '" stroke="#c9b5bf"/>';
       var lx = Math.min(Math.max(X(l.w), textW(l.short, 11) / 2 + 2), W - textW(l.short, 11) / 2 - 2);
-      s += '<text x="' + lx + '" y="' + y + '" font-size="11" text-anchor="middle" fill="#55635A">' + esc(l.short) + '</text>';
+      s += '<text x="' + lx + '" y="' + y + '" font-size="11" text-anchor="middle" fill="#5C6580">' + esc(l.short) + '</text>';
     });
     if (ga != null && ga >= 0 && ga <= 42 * 7){
       var xx = X(ga / 7);
-      s += '<line x1="' + xx + '" x2="' + xx + '" y1="22" y2="80" stroke="#223028" stroke-width="2"/>';
-      s += '<circle cx="' + xx + '" cy="22" r="5" fill="#223028"/>';
-      s += '<text x="' + Math.min(Math.max(xx, 60), W - 60) + '" y="13" font-size="12.5" text-anchor="middle" fill="#223028" font-weight="600">You are here</text>';
+      s += '<line x1="' + xx + '" x2="' + xx + '" y1="22" y2="80" stroke="#1E2A4A" stroke-width="2"/>';
+      s += '<circle cx="' + xx + '" cy="22" r="5" fill="#1E2A4A"/>';
+      s += '<text x="' + Math.min(Math.max(xx, 60), W - 60) + '" y="13" font-size="12.5" text-anchor="middle" fill="#1E2A4A" font-weight="600">You are here</text>';
     }
     return svg(W, H + 8, s, 'Timeline of pregnancy weeks 0 to 42 with trimesters and the term window');
   }
@@ -345,10 +345,10 @@ T['sleep-needs'] = function(el){
    until 13), plus the Illinois Child Passenger Protection Act (625 ILCS 25).
    See car-seats for the citations. */
 var SEAT_ART = {
-  rear: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M34 66 Q22 40 34 22 L44 18 Q54 40 66 56 L86 58 Q90 66 82 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="44" cy="30" r="7" fill="#F2C9A5"/><path d="M48 36 Q56 48 72 54" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" fill="none"/></svg>',
-  forward: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M40 68 L36 18 Q36 12 44 12 L50 12 Q54 40 56 52 L84 52 Q88 66 80 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="52" cy="22" r="7" fill="#F2C9A5"/><path d="M52 30 L54 48 L76 50" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M47 31 L58 44" stroke="#2E5D8A" stroke-width="2"/></svg>',
-  booster: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M28 68 L26 14 L38 14 L40 54 L90 54 L92 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><path d="M38 56 L86 56 L86 64 L40 64 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="46" cy="20" r="7" fill="#F2C9A5"/><path d="M46 28 L48 50 L80 52" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 30 L56 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>',
-  belt: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#9aa69d" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#9aa69d" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#55635A">front of car &#8594;</text><path d="M28 68 L26 12 L38 12 L40 54 L92 54 L94 68 Z" fill="#e6e9e2" stroke="#9aa69d" stroke-width="1.5"/><circle cx="46" cy="18" r="7.5" fill="#F2C9A5"/><path d="M46 27 L48 50 L84 52" stroke="#E08A3C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 28 L56 50 M42 50 L64 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>'
+  rear: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#959DB8" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#959DB8" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5C6580">front of car &#8594;</text><path d="M34 66 Q22 40 34 22 L44 18 Q54 40 66 56 L86 58 Q90 66 82 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="44" cy="30" r="7" fill="#F2C9A5"/><path d="M48 36 Q56 48 72 54" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" fill="none"/></svg>',
+  forward: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#959DB8" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#959DB8" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5C6580">front of car &#8594;</text><path d="M40 68 L36 18 Q36 12 44 12 L50 12 Q54 40 56 52 L84 52 Q88 66 80 68 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="52" cy="22" r="7" fill="#F2C9A5"/><path d="M52 30 L54 48 L76 50" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M47 31 L58 44" stroke="#2E5D8A" stroke-width="2"/></svg>',
+  booster: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#959DB8" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#959DB8" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5C6580">front of car &#8594;</text><path d="M28 68 L26 14 L38 14 L40 54 L90 54 L92 68 Z" fill="#E3E6F1" stroke="#959DB8" stroke-width="1.5"/><path d="M38 56 L86 56 L86 64 L40 64 Z" fill="#cfd8ea" stroke="#2E5D8A" stroke-width="2"/><circle cx="46" cy="20" r="7" fill="#F2C9A5"/><path d="M46 28 L48 50 L80 52" stroke="#E08A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 30 L56 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>',
+  belt: '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70h104" stroke="#959DB8" stroke-width="2"/><path d="M96 12 l12 6-12 6" fill="none" stroke="#959DB8" stroke-width="2"/><text x="60" y="10" font-size="8" text-anchor="middle" fill="#5C6580">front of car &#8594;</text><path d="M28 68 L26 12 L38 12 L40 54 L92 54 L94 68 Z" fill="#E3E6F1" stroke="#959DB8" stroke-width="1.5"/><circle cx="46" cy="18" r="7.5" fill="#F2C9A5"/><path d="M46 27 L48 50 L84 52" stroke="#E08A3C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 28 L56 50 M42 50 L64 50" stroke="#3F6B4F" stroke-width="2.5"/></svg>'
 };
 var SEAT_STAGES = [
   { id: 'rear', name: 'Rear-facing seat', when: 'Birth until the seat\'s rear-facing height or weight limit' },
@@ -1239,12 +1239,12 @@ function trackSvg(opts, W){
   var s = '', y = 36;
   (opts.bands || []).forEach(function(b){
     s += '<rect x="' + X(b.from) + '" y="' + y + '" width="' + (X(b.to) - X(b.from)) + '" height="30" fill="' + b.color + '"/>';
-    s += '<text x="' + ((X(b.from) + X(b.to)) / 2) + '" y="' + (y + 19) + '" font-size="12" text-anchor="middle" fill="' + (b.ink || '#223028') + '" font-weight="600">' + esc(b.label) + '</text>';
+    s += '<text x="' + ((X(b.from) + X(b.to)) / 2) + '" y="' + (y + 19) + '" font-size="12" text-anchor="middle" fill="' + (b.ink || '#1E2A4A') + '" font-weight="600">' + esc(b.label) + '</text>';
   });
   (opts.ticks || []).forEach(function(t){
-    s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 30) + '" y2="' + (y + 36) + '" stroke="#8b968e"/>';
-    s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 54) + '" y2="@GRID_END@" stroke="#E6EAE1"/>';
-    s += '<text x="' + X(t.v) + '" y="' + (y + 48) + '" font-size="11" text-anchor="middle" fill="#55635A">' + esc(t.label) + '</text>';
+    s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 30) + '" y2="' + (y + 36) + '" stroke="#868EAA"/>';
+    s += '<line x1="' + X(t.v) + '" x2="' + X(t.v) + '" y1="' + (y + 54) + '" y2="@GRID_END@" stroke="#E3E6F1"/>';
+    s += '<text x="' + X(t.v) + '" y="' + (y + 48) + '" font-size="11" text-anchor="middle" fill="#5C6580">' + esc(t.label) + '</text>';
   });
   var rowY = y + 64, lanes = [];
   (opts.items || []).forEach(function(it){
@@ -1260,7 +1260,7 @@ function trackSvg(opts, W){
     var yy = rowY + lane * 26, col = it.color || '#3F6B4F';
     if (it.to != null) s += '<rect x="' + a + '" y="' + (yy - 6) + '" width="' + Math.max(4, b - a) + '" height="8" rx="4" fill="' + col + '"/>';
     else s += '<circle cx="' + a + '" cy="' + (yy - 2) + '" r="5" fill="' + col + '"/>';
-    s += '<text x="' + tx + '" y="' + (yy + 13) + '" font-size="11.5" text-anchor="' + anchor + '" fill="#223028">' + esc(it.label) + '</text>';
+    s += '<text x="' + tx + '" y="' + (yy + 13) + '" font-size="11.5" text-anchor="' + anchor + '" fill="#1E2A4A">' + esc(it.label) + '</text>';
   });
   var H = rowY + lanes.length * 26 + 10;
   return svg(W, H, s.split('@GRID_END@').join(String(H - 4)), opts.label);
@@ -1455,12 +1455,12 @@ T['visit-compare'] = function(el){
     function X(v){ return x0 + (x1 - x0) * v / max; }
     var s = '';
     for (var v = 0; v <= max; v += 2){
-      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_AGES.length * rowH) + '" stroke="#E4E8DE"/>';
-      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + '</text>';
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_AGES.length * rowH) + '" stroke="#DFE2EF"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5C6580">' + v + '</text>';
     }
     VC_AGES.forEach(function(a, i){
       var y = top + i * rowH + 6, hi = a.id === on.id;
-      s += '<text x="' + (x0 - 10) + '" y="' + (y + 15) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#223028' : '#55635A') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(a.label) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 15) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#1E2A4A' : '#5C6580') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(a.label) + '</text>';
       s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(a.rec) - x0) + '" height="20" rx="6" fill="' + (hi ? '#2F7E98' : '#9CC6D5') + '"/>';
       s += '<text x="' + (X(a.rec) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + a.rec + '</text>';
     });
@@ -1471,18 +1471,18 @@ T['visit-compare'] = function(el){
     function X(v){ return x0 + (x1 - x0) * (v - min) / (max - min); }
     var s = '';
     for (var v = min; v <= max; v += 5){
-      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_GROUPS.length * grpH) + '" stroke="#E4E8DE"/>';
-      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + '%</text>';
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_GROUPS.length * grpH) + '" stroke="#DFE2EF"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5C6580">' + v + '%</text>';
     }
     VC_GROUPS.forEach(function(g, i){
       var y = top + i * grpH + 6, hi = g.id === on.grp;
-      s += '<text x="' + (x0 - 10) + '" y="' + (y + 22) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#223028' : '#55635A') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(g.label) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 22) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#1E2A4A' : '#5C6580') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(g.label) + '</text>';
       s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(g.well) - x0) + '" height="20" rx="6" fill="' + (hi ? '#2F7E98' : '#7FB3C6') + '"/>';
       s += '<text x="' + (X(g.well) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + g.well + '%</text>';
       s += '<rect x="' + x0 + '" y="' + (y + 24) + '" width="' + (X(g.any) - x0) + '" height="14" rx="5" fill="#B9D7E2"/>';
       s += '<text x="' + (X(g.any) + 6) + '" y="' + (y + 35) + '" font-size="11.5" fill="#3F6672">' + g.any + '%</text>';
     });
-    s += '<text x="' + x0 + '" y="' + (top + VC_GROUPS.length * grpH + 8) + '" font-size="11" fill="#5B6960">Axis starts at 80%.</text>';
+    s += '<text x="' + x0 + '" y="' + (top + VC_GROUPS.length * grpH + 8) + '" font-size="11" fill="#5C6580">Axis starts at 80%.</text>';
     return svg(W, top + VC_GROUPS.length * grpH + 14, s, 'Share of children with a well-child checkup in the past year in 2025: 97.8% ages 0 to 4, 91.6% ages 5 to 11, 91.4% ages 12 to 17');
   }
   function avgChart(W, on){
@@ -1490,13 +1490,13 @@ T['visit-compare'] = function(el){
     function X(v){ return x0 + (x1 - x0) * v / max; }
     var s = '', hiId = VC_AVGMAP[on.id];
     for (var v = 0; v <= max; v += 2){
-      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_AVG.length * grpH) + '" stroke="#E4E8DE"/>';
-      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + v + '</text>';
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + VC_AVG.length * grpH) + '" stroke="#DFE2EF"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5C6580">' + v + '</text>';
     }
     VC_AVG.forEach(function(r, i){
       var y = top + i * grpH + 6, hi = r.id === hiId;
-      s += '<text x="' + (x0 - 10) + '" y="' + (y + 15) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#223028' : '#55635A') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(r.label) + '</text>';
-      s += '<text x="' + (x0 - 10) + '" y="' + (y + 31) + '" font-size="10.5" text-anchor="end" fill="#5B6960">' + esc(r.year) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 15) + '" font-size="13" text-anchor="end" fill="' + (hi ? '#1E2A4A' : '#5C6580') + '"' + (hi ? ' font-weight="700"' : '') + '>' + esc(r.label) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 31) + '" font-size="10.5" text-anchor="end" fill="#5C6580">' + esc(r.year) + '</text>';
       s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(r.doc) - x0) + '" height="20" rx="6" fill="' + (hi ? '#2F7E98' : '#7FB3C6') + '"/>';
       s += '<text x="' + (X(r.doc) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + r.doc + '</text>';
       if (r.all !== null){
@@ -1609,7 +1609,7 @@ var GDL = [
 T['teen-driving'] = function(el){
   var body = G.toolShell(el, 'teen-driving', 'Illinois teen driver path', 'Timeline');
   body.innerHTML = '<ol class="timeline-list" style="--stage:#2E5D8A">' + GDL.map(function(p){
-    return '<li><strong>' + esc(p.title) + ' <span style="font-weight:400;color:#55635A">' + esc(p.age) + '</span></strong><ul>' +
+    return '<li><strong>' + esc(p.title) + ' <span style="font-weight:400;color:#5C6580">' + esc(p.age) + '</span></strong><ul>' +
       p.rules.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></li>';
   }).join('') + '</ol><p class="tool-src">From Illinois\'s Graduated Driver Licensing law. Check the Secretary of State\'s current rules before a test.</p>';
 };
@@ -1849,19 +1849,19 @@ T['plan-compare'] = function(el){
     function X(v){ return x0 + (x1 - x0) * v / max; }
     var s = '';
     for (var v = 0; v <= max; v += step){
-      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + bars.length * rowH) + '" stroke="#E4E8DE"/>';
-      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">' + (v >= 1000 ? '$' + v / 1000 + 'k' : '$' + v) + '</text>';
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + bars.length * rowH) + '" stroke="#DFE2EF"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5C6580">' + (v >= 1000 ? '$' + v / 1000 + 'k' : '$' + v) + '</text>';
     }
     bars.forEach(function(b, i){
       var y = top + i * rowH + 6;
-      s += '<text x="' + (x0 - 10) + '" y="' + (y + 12) + '" font-size="13" text-anchor="end" fill="#223028" font-weight="600">' + esc(b.label) + '</text>';
-      s += '<text x="' + (x0 - 10) + '" y="' + (y + 26) + '" font-size="10.5" text-anchor="end" fill="#5B6960">' + esc(b.sub) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 12) + '" font-size="13" text-anchor="end" fill="#1E2A4A" font-weight="600">' + esc(b.label) + '</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 26) + '" font-size="10.5" text-anchor="end" fill="#5C6580">' + esc(b.sub) + '</text>';
       if (b.gross && b.gross > b.v + 1) s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(b.gross) - x0) + '" height="20" rx="6" fill="none" stroke="' + b.color + '" stroke-dasharray="4 3"/>';
       s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(2, X(b.v) - x0) + '" height="20" rx="6" fill="' + b.color + '"/>';
-      s += '<text x="' + (Math.max(X(b.v), b.gross ? X(b.gross) : 0) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#223028">' + money(b.v) + (b.gross && b.gross > b.v + 1 ? ' after credit' : '') + '</text>';
+      s += '<text x="' + (Math.max(X(b.v), b.gross ? X(b.gross) : 0) + 6) + '" y="' + (y + 15) + '" font-size="12.5" font-weight="600" fill="#1E2A4A">' + money(b.v) + (b.gross && b.gross > b.v + 1 ? ' after credit' : '') + '</text>';
     });
     var hasCredit = bars.some(function(b){ return b.gross && b.gross > b.v + 1; });
-    if (hasCredit) s += '<text x="' + x0 + '" y="' + (top + bars.length * rowH + 10) + '" font-size="11" fill="#5B6960">Dashed outline: the price before the tax credit.</text>';
+    if (hasCredit) s += '<text x="' + x0 + '" y="' + (top + bars.length * rowH + 10) + '" font-size="11" fill="#5C6580">Dashed outline: the price before the tax credit.</text>';
     return svg(W, top + bars.length * rowH + (hasCredit ? 16 : 4), s, 'Estimated premiums for a year: ' + bars.map(function(b){ return b.label + ' ' + money(b.v); }).join(', '));
   }
   function pcKidChart(W, r){
@@ -1870,13 +1870,13 @@ T['plan-compare'] = function(el){
     function X(v){ return x0 + (x1 - x0) * v / max; }
     var s = '';
     for (var v = 0; v <= max; v += 100){
-      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + rows.length * rowH) + '" stroke="#E4E8DE"/>';
-      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5B6960">$' + v + '</text>';
+      s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (top - 6) + '" y2="' + (top + rows.length * rowH) + '" stroke="#DFE2EF"/>';
+      s += '<text x="' + X(v) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5C6580">$' + v + '</text>';
     }
     rows.forEach(function(k, i){
       var y = top + i * rowH + 5, m = per * k.f;
-      s += '<text x="' + (x0 - 10) + '" y="' + (y + 14) + '" font-size="13" text-anchor="end" fill="#223028">' + esc(pcAgeLabel(k.age)) + '</text>';
-      if (k.f === 0) s += '<text x="' + x0 + '" y="' + (y + 14) + '" font-size="12.5" fill="#5B6960">$0: only the 3 oldest under 21 are charged</text>';
+      s += '<text x="' + (x0 - 10) + '" y="' + (y + 14) + '" font-size="13" text-anchor="end" fill="#1E2A4A">' + esc(pcAgeLabel(k.age)) + '</text>';
+      if (k.f === 0) s += '<text x="' + x0 + '" y="' + (y + 14) + '" font-size="12.5" fill="#5C6580">$0: only the 3 oldest under 21 are charged</text>';
       else {
         s += '<rect x="' + x0 + '" y="' + y + '" width="' + (X(m) - x0) + '" height="18" rx="5" fill="' + (k.age < 15 ? '#9CC6D5' : '#2F7E98') + '"/>';
         s += '<text x="' + (X(m) + 6) + '" y="' + (y + 14) + '" font-size="12.5" font-weight="600" fill="#1D4A5A">' + money(m) + '</text>';
@@ -2560,8 +2560,8 @@ T['quests'] = function(el){
     chartInto(host, 280, function(W){
       var top = 40, hgt = 120, x0 = 34, x1 = W - 8, max = Math.max.apply(null, pts.filter(function(v){ return v != null; }).concat([1]));
       var bw = Math.min(46, (x1 - x0) / Math.max(pts.length, 1) - 6), s = '';
-      s += '<text x="' + x0 + '" y="12" font-size="12" fill="#5B6960">' + esc(me.label) + (me.better === 'lower' ? ' (lower is better)' : ' (higher is better)') + '</text>';
-      s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + (top + hgt) + '" y2="' + (top + hgt) + '" stroke="#C9D2C2"/>';
+      s += '<text x="' + x0 + '" y="12" font-size="12" fill="#5C6580">' + esc(me.label) + (me.better === 'lower' ? ' (lower is better)' : ' (higher is better)') + '</text>';
+      s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + (top + hgt) + '" y2="' + (top + hgt) + '" stroke="#C6CBE0"/>';
       pts.forEach(function(v, i){
         var cx = x0 + (i + 0.5) * (x1 - x0) / pts.length;
         var cmp = i ? compare(L, logs[i - 1], logs[i]) : 0;
@@ -2569,11 +2569,11 @@ T['quests'] = function(el){
         if (v != null){
           var bh = Math.max(2, hgt * v / max);
           s += '<rect x="' + (cx - bw / 2) + '" y="' + (top + hgt - bh) + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + col + '"/>';
-          s += '<text x="' + cx + '" y="' + (top + hgt - bh - 5) + '" font-size="12" font-weight="600" text-anchor="middle" fill="#223028">' + v + '</text>';
+          s += '<text x="' + cx + '" y="' + (top + hgt - bh - 5) + '" font-size="12" font-weight="600" text-anchor="middle" fill="#1E2A4A">' + v + '</text>';
         }
-        if (pts.length <= 16 || i % 2 === 0) s += '<text x="' + cx + '" y="' + (top + hgt + 16) + '" font-size="11.5" text-anchor="middle" fill="#5B6960">' + (i + 1) + '</text>';
+        if (pts.length <= 16 || i % 2 === 0) s += '<text x="' + cx + '" y="' + (top + hgt + 16) + '" font-size="11.5" text-anchor="middle" fill="#5C6580">' + (i + 1) + '</text>';
       });
-      s += '<text x="' + x0 + '" y="' + (top + hgt + 32) + '" font-size="11.5" fill="#5B6960">' + L.unit + ' &rarr;</text>';
+      s += '<text x="' + x0 + '" y="' + (top + hgt + 32) + '" font-size="11.5" fill="#5C6580">' + L.unit + ' &rarr;</text>';
       return svg(W, top + hgt + 38, s, me.label + ' by ' + L.unit);
     });
   }

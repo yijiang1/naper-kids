@@ -1,13 +1,16 @@
-# Naper Kids — dev notes
+# NaperStars — dev notes
 
 A single-file personal dashboard of kid-friendly places. Started as a
 Naperville, IL-only list; as of Sep 2026 the scope is the whole Chicago
 metro area (`update_venues.py`'s `CENTER` is still Naperville — it's just
 the personal reference point for distance-sort/"near me", not a scope
 limit — with a ~55 mi `MAX_CANDIDATE_DISTANCE_M` covering the six-county
-metro). The name stayed "Naper Kids" since renaming touches a lot of
-surface area for a personal project; revisit if that starts being
-confusing. No build system beyond a tiny Python script — this stays plain
+metro). Renamed from "Naper Kids" to **NaperStars** in Dec 2026, with a
+night-sky redesign (navy, star gold, indigo; see DESIGN.md). Only what visitors
+read was renamed: the repo, the Pages URL, the `naperkids_*` `localStorage`
+keys, the bot and the Worker (`naper-kids-sound`, D1 `naper-kids`) keep the old
+name on purpose, since changing them would lose saved favorites or break the
+ratings. No build system beyond a tiny Python script — this stays plain
 HTML/CSS/JS on purpose so it keeps working as one portable, offline-capable
 file.
 
@@ -41,8 +44,8 @@ and update it when you add a shared component or change a token.
   copied onto care entries (they disagreed with the providers' own sites);
   care results never become candidates.
 - **`site.css` + `site_shell.py`** — the one shared design for every page
-  (Dec 2026): color/radius/font tokens and the one page width (`--wrap-w`), base type, the header (N logo +
-  "Naper Kids", the Map / Parenting guide pill nav, a
+  (Dec 2026): color/radius/font tokens and the one page width (`--wrap-w`), base type, the header (star logo +
+  "NaperStars", the Map / Parenting guide pill nav, a
   search slot), the page intro (`.page-intro` title + lede), `.chip`,
   `.search-input` and the footer band. `site_shell.site_header()` writes the
   header markup for both builds, so the nav can't drift between pages. Change

@@ -1,4 +1,4 @@
-"""The header every Naper Kids page shares: brand, the nav and a search slot.
+"""The header every NaperStars page shares: brand, the nav and a search slot.
 build.py (map page) and build_guide.py (guide pages) both call site_header(),
 so the nav can't drift between pages. Styles are in site.css.
 
@@ -29,6 +29,22 @@ PAGES = {"map": "index.html", "classes": "classes.html", "guide": "guide/index.h
 SHORT = {"guide": "Guide"}
 
 
+TAGLINE = "Big adventures for little stars."
+# The smiling star is drawn in a 24x24 box; the favicon (in each page's <head>) is
+# the same star without the face, which is too small to read at 16px.
+BRAND = (
+    '<span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24">'
+    '<path d="M12 3.2l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.1 6.9 19l1.1-5.8-4.3-4 5.8-.7z" '
+    'fill="#FFC94A" stroke="#FFC94A" stroke-width="2.4" stroke-linejoin="round"/>'
+    '<g fill="#1E2A4A"><circle cx="10.2" cy="11" r=".85"/><circle cx="13.8" cy="11" r=".85"/></g>'
+    '<path d="M10.2 13.2q1.8 1.7 3.6 0" fill="none" stroke="#1E2A4A" stroke-linecap="round"/></svg></span>'
+    '<span class="brand-name">Naper<b>Stars</b> <span class="brand-tag">' + TAGLINE + '</span></span>'
+)
+# First line of every page's footer.
+SIGN_OFF = ('<p class="sign-off"><span aria-hidden="true">\u2605</span> <b>NaperStars</b>: '
+            + TAGLINE[0].lower() + TAGLINE[1:] + '</p>')
+
+
 def site_css():
     return SITE_CSS.read_text(encoding="utf-8")
 
@@ -53,9 +69,9 @@ def site_header(current, root="", app=False, search=""):
     return (
         '<header class="site-header">\n'
         '  <div class="site-wrap site-header-row">\n'
-        '    <a class="brand" href="%sindex.html"><span class="brand-logo" aria-hidden="true">N</span>Naper Kids</a>\n'
+        '    <a class="brand" href="%sindex.html">%s</a>\n'
         '    <nav class="site-nav" id="siteNav" aria-label="Site">\n      %s\n    </nav>\n'
         '%s'
         '  </div>\n'
         '</header>\n'
-    ) % (root, "\n      ".join(items), ("    " + search + "\n") if search else "")
+    ) % (root, BRAND, "\n      ".join(items), ("    " + search + "\n") if search else "")

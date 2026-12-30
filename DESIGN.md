@@ -1,6 +1,6 @@
-# Naper Kids design guide
+# NaperStars design guide
 
-How every Naper Kids page should look and behave. Read this before you add a
+How every NaperStars page should look and behave. Read this before you add a
 page, a section or a component, and check new work against the checklist at the
 end. It describes what the site actually uses (December 2026); where pages
 disagreed, it says which way is the standard.
@@ -68,18 +68,23 @@ __SITE_HEADER__                      <!-- site_shell.site_header(...) -->
 
 - **`<head>` on every page:** `lang="en"`, `charset UTF-8`,
   `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
-  (never turn off zoom), a `<title>` ending in `| Naper Kids`, a one-sentence
-  `<meta name="description">`, `<meta name="theme-color" content="#3F6B4F">`,
-  the inline green "N" SVG favicon, and the Google Fonts link for Fredoka
-  500/600 and Inter 400/500/600. Copy these lines from an existing page.
+  (never turn off zoom), a `<title>` ending in `| NaperStars`, a one-sentence
+  `<meta name="description">`, `<meta name="theme-color" content="#1E2A4A">`,
+  the inline gold-star SVG favicon, and the Google Fonts link for Bricolage
+  Grotesque (500-800) and Inter 400/500/600. Copy these lines from an existing page.
 
 ## Header and nav
 
 - The header is always `site_shell.site_header(current, root, search=...)`.
   Never write header markup by hand; that is how the nav drifted before.
-- Layout: the brand (green round "N" + "Naper Kids" in Fredoka 22px), the pill
-  nav, and a search box on the right (`.site-search`, up to 320px). The
-  current page's pill is dark (`aria-current="page"`).
+- Layout: the brand (`BRAND`: smiling gold star + "NaperStars" in Bricolage
+  Grotesque 800, 25px, "Stars" in gold), the pill nav, and a search box on the
+  right (`.site-search`, up to 320px). The tagline, "Big adventures for little
+  stars.", sits under the name above 1120px, and opens every footer
+  (`SIGN_OFF`).
+- The header is a night sky: navy with small CSS stars that fade in to the
+  right, never behind the brand. On it, text is white or `--sky-soft`, and the
+  current page's pill is `--star` gold with navy text (`aria-current="page"`).
 - Under 800px the nav takes its own full-width row with equal pills, 44px
   tall. Under 560px "Parenting guide" shows its short label "Guide".
 - **To add a page to the nav:** add `(id, label)` to `NAV` and the file to
@@ -96,16 +101,17 @@ color, a drawing), not "close to an existing one".
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#F1F3EA` | Page background, the inside of pill groups |
+| `--bg` | `#F4F5FB` | Page background, the inside of pill groups |
 | `--panel` | `#FFFFFF` | Cards, panels, header, footer |
-| `--ink` | `#223028` | Text; also the "selected" fill of pills and chips |
-| `--ink-soft` | `#55635A` | Secondary text, labels, counts, dates |
-| `--line` / `--line-strong` | `#DDE3D6` / `#C9D2C2` | Borders; `--line-strong` on hover |
-| `--accent` / `--accent-hover` | `#3F6B4F` / `#355C43` | The brand green: a card's main link-out button, focus rings, the logo, progress bars |
+| `--ink` | `#1E2A4A` | Text, the header; also the "selected" fill of pills and chips |
+| `--ink-soft` | `#5C6580` | Secondary text, labels, counts, dates |
+| `--line` / `--line-strong` | `#DFE2EF` / `#C6CBE0` | Borders; `--line-strong` on hover |
+| `--accent` / `--accent-hover` | `#4549B0` / `#363A94` | The brand indigo: a card's main link-out button, focus rings, progress bars |
 | `--accent-ink` | `#FFFFFF` | Text on accent |
-| `--accent-tint` | `#EEF3EA` | Soft green fills (offer tags, tool icons) |
-| `--gold` | `#E3A83B` | Star ratings, favorites, the kid dot |
-| `--link` / `--link-hover` | `#2C5A87` / `#1C3F63` | Text links |
+| `--accent-tint` | `#ECEDFA` | Soft indigo fills (offer tags, tool icons) |
+| `--gold` | `#E9A31B` | Star ratings and favorites on white |
+| `--star` / `--sky-soft` | `#FFC94A` / `#C9CFE6` | Only on navy (logo, header, map clusters), or `--star` as a fill with navy text. Too pale for text on white |
+| `--link` / `--link-hover` | `#3A3FA3` / `#272B78` | Text links |
 | `--info-bg` / `--info-line` / `--info-ink` | blue tints | Medical notes, special needs, sensory notes |
 | `--warn-bg` / `--warn-line` | amber tints | Cautions |
 | `--danger-bg` / `--danger-line` / `--danger-ink` | red tints | Urgent boxes, "call 911" |
@@ -122,15 +128,16 @@ It is never the only way something is told apart: the name is always written
 next to it. White text goes on category colors only at 600 weight and 12px or
 larger (pins, stage dots).
 
-Selected state is always dark ink (`--ink` fill, white text), not green, on
-nav pills, chips and segmented switches. The accent green fill is kept for a
+Selected state is dark ink (`--ink` fill, white text), not indigo, on chips and
+segmented switches. The header nav is the exception: it sits on navy, so its
+selected pill is `--star` gold. The accent fill is kept for a
 card's main link out, and `--stage` for the guide's age color (see Buttons).
 
 ## Type
 
 - **Inter** for everything you read: body 16px / 1.55 (`site.css`). The map
   page is denser, 15px / 1.5, and keeps that. Guide article bodies are 16.5px.
-- **Fredoka 600** for display only: the brand, page titles, section headings
+- **Bricolage Grotesque 600** (`--font-display`; 800 for the brand) for display only: the brand, page titles, section headings
   (h2), card titles in the guide, big result numbers. Never for body text,
   buttons or labels.
 - Only Inter 400, 500 and 600 are loaded. Use 600 for bold. (The teen age
@@ -142,9 +149,9 @@ card's main link out, and `--stage` for the guide's age color (see Buttons).
 |---|---|
 | Page title `.page-title` | 34 / 28 (compact intro 28 / 24) |
 | Article title | 36 / 29 |
-| Section h2 (Fredoka) | 22-26 / 20-21 |
+| Section h2 (display) | 22-26 / 20-21 |
 | Page lede | 17 / 15.5 |
-| Card name | 15.5 (map), 18 (Classes), 19 Fredoka (guide) |
+| Card name | 15.5 (map), 18 (Classes), 19 display (guide) |
 | Card body, notes | 13.5-14.5 |
 | Chips, buttons, nav | 13.5-14 (inputs 16 on phones) |
 | Small print, dates, counts | 12-13 |
@@ -177,8 +184,8 @@ same tokens and add it here.
   smaller `.n` span after the label; a category goes as a 9px color dot before
   it.
 - **Segmented switch** (`.seg` / `.seg-item`, site.css): two to four
-  exclusive options in one pill group (the map's Show switch). Same selected
-  look as the nav. Guide tools draw their own `.seg` with plain buttons
+  exclusive options in one pill group (the map's Show switch). Selected is
+  dark ink. Guide tools draw their own `.seg` with plain buttons
   (`guide.css`), same look.
 - **Nav pill** (`.nav-item`): only in the header.
 - **Search box** (`.search-input`): pill, `--bg` fill turning white on focus,
@@ -190,7 +197,7 @@ same tokens and add it here.
   - the main action of a tool or form ("Add your first child", "Add" a plan) is
     a filled **dark ink** pill, white text (`.qs-btn`, `.pc-btn`); in a guide
     article it may take the age's `--stage` color ("Mark as read");
-  - a card's main link out ("Website" on Classes) is filled **accent green**,
+  - a card's main link out ("Website" on Classes) is filled **accent indigo**,
     `--accent-hover` on hover (`.cl-btn.primary`).
 
   Don't add other fills. Text-only actions ("Clear filters") are
