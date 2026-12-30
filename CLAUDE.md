@@ -6,7 +6,8 @@ metro area (`update_venues.py`'s `CENTER` is still Naperville — it's just
 the personal reference point for distance-sort/"near me", not a scope
 limit — with a ~55 mi `MAX_CANDIDATE_DISTANCE_M` covering the six-county
 metro). Renamed from "Naper Kids" to **NaperStars** in Dec 2026, with a
-night-sky redesign (navy, star gold, indigo; see DESIGN.md). Only what visitors
+night-sky redesign: every page opens under the same evening sky, the main ones
+with a hand-drawn scene of their own (see DESIGN.md). Only what visitors
 read was renamed: the repo, the Pages URL, the `naperkids_*` `localStorage`
 keys, the bot and the Worker (`naper-kids-sound`, D1 `naper-kids`) keep the old
 name on purpose, since changing them would lose saved favorites or break the
@@ -16,10 +17,10 @@ file.
 
 ## Read DESIGN.md first
 
-`DESIGN.md` is the design guide: page width and layout, the shared header and
-how to add a page to the nav, color tokens, type, spacing, cards, buttons,
-chips, badges, filters, drawings and animation, phone rules, accessibility, and
-a checklist for any new page. Follow it for every page or component you add,
+`DESIGN.md` is the design guide: page width and layout, the sky and its scenes,
+the shared header and how to add a page to the nav, color tokens, type,
+spacing, cards, buttons, chips, badges, filters, drawings and animation, phone
+rules, accessibility, and a checklist for any new page. Follow it for every page or component you add,
 and update it when you add a shared component or change a token.
 
 ## How the pieces fit together
@@ -43,24 +44,31 @@ and update it when you add a shared component or change a token.
   `rating` and `rating_count`. Google's phone/address/website are never
   copied onto care entries (they disagreed with the providers' own sites);
   care results never become candidates.
-- **`site.css` + `site_shell.py`** — the one shared design for every page
-  (Dec 2026): color/radius/font tokens and the one page width (`--wrap-w`), base type, the header (star logo +
-  "NaperStars", the Map / Parenting guide pill nav, a
-  search slot), the page intro (`.page-intro` title + lede), `.chip`,
-  `.search-input` and the footer band. `site_shell.site_header()` writes the
-  header markup for both builds, so the nav can't drift between pages. Change
-  the look here, not per page. Both nav items are plain links on every page.
-  `.seg`/`.seg-item` is the small segmented switch (the map page's "Show"
-  switch) in the same pill look.
+- **`site.css` + `site_shell.py` + `art/`** — the one shared design for every
+  page. `site.css` has the tokens, the sky, the header, nav and phone tab bar, the
+  page intro, and every shared part (`.btn`, `.chip`, `.seg`, `.select`, `.x-chip`,
+  `.card.row`, `.float-btn`, the footer ...). `site_shell.py` writes the markup the
+  pages share, so it can't drift: `site_header()`, `scene(name)` (a drawing from
+  `art/`, inlined), `site_footer(fine)` and `fill_shell()`, which fills those into a
+  template. `art/` holds the hand-drawn SVG scenes: `riverwalk` (map),
+  `mainstreet` (Classes), `bedtime` (guide hub), `campout` (My kids) and `hills`
+  (every footer). Change the look here, not per page, then rerun all three builds.
+- **`kids.js`** — the children saved in this browser, shared by every page: it
+  shows the current child in the nav and holds `EXPLORE`, the explorer badges (one
+  per map category). Their colors and icons are copies of `CATEGORY_COLORS` and
+  `CATEGORY_ICONS` in `index_template.html`: change both together. Inlined into
+  `index.html` and `classes.html`, linked by the guide.
 - **`index_template.html`** — the real source of the page: markup, CSS, and
   all JS logic (filtering, sorting, the map, favorites, voting). Placeholders:
   `/*__SITE_CSS__*/` (site.css is inlined there, so `index.html` stays one
-  self-contained file), `__SITE_HEADER__` and `__VENUES_JSON__`. Its own CSS
-  only adds the map page's parts and keeps its denser 15px body text; the
-  intro's title (`#pageTitle`) and blurb switch with the mode.
+  self-contained file), `__SCENE__`, `__SITE_HEADER__`, the pair
+  `<!--footer-->` ... `<!--/footer-->` around the page's own fine print, and
+  `__VENUES_JSON__`. Its own CSS only adds the map page's parts and keeps its
+  denser 15px body text; the intro's title (`#pageTitle`) and blurb switch with
+  the mode.
 - **`build.py`** — reads `venues.json` + `index_template.html`, fills in the
-  shared CSS and header and the data, writes `index.html`. Run this after
-  editing any of those files (site.css too).
+  shared CSS, scene, header, footer and the data, writes `index.html`. Run this
+  after editing any of those files (`site.css`, `kids.js` and `art/` too).
 - **`index.html`** — the generated, self-contained output. This is what
   actually gets opened / hosted / shared. **Don't hand-edit this file** —
   edits get overwritten on the next build. Edit `index_template.html` or
@@ -124,36 +132,49 @@ static pages, linked from the "Parenting guide" pill in the header (next to
 
 - **Sources live in `guide/src/`.** `site.json` lists the 7 life stages
   (pregnancy, newborn, baby, toddler, preschool, school, teen; each with a
-  color and a white-stroke SVG icon), the 8 topics and the interactive tools.
+  color and a white-stroke SVG icon), the 8 topics (each with an icon and an
+  optional `short` name), the interactive tools, and `quick`: the articles behind
+  the hub's one-tap picks under its search ("Potty training").
   Each article is `guide/src/articles/<slug>.html`: a JSON header in a
   `<!--meta {...} -->` comment (`title`, `summary`, `stages`, `topics`,
-  `reviewed`, `sources`, optional `keywords`, `order`, `medical`), then body
-  HTML. The first stage is the article's home: on the hub's "All ages" view
+  `reviewed`, `sources`, optional `keywords`, `order`, `medical`, `unlisted`),
+  then body HTML. The first stage is the article's home: on the hub's "All ages" view
   it shows only there; picking a stage shows every article tagged with it,
   split into "Mostly for this age" (tagged with at most `FOCUS_MAX_STAGES`
   stages) and "Across many ages". Card kickers show the stage range
   ("Toddler – Teen"), not every stage.
-- **Hub age view:** `ol.timeline#stageList` is a dot-on-a-line timeline that
-  fits all 7 stages on a phone (short labels). "All ages" resets it, and a
-  birthday/due-date box (`initAgeFinder` in guide.js, never saved) picks the
-  stage. With one age picked, `#results` gets `.one-stage`: its panel shows
-  previous/next age buttons and "Tools for this age" chips, and the bottom
-  tools strip (`#toolsStrip`) hides. The `#stage=…&topic=…` hash still works.
-  Under 520px the stage names alternate above and below the line (no
+- **The hub**, top to bottom: the title with its search (`#hubSearch`, quick
+  picks, and the live count that jumps to the results), the trail of ages
+  (`section.trail`, `ol.timeline#stageList`: seven stops along a dotted path, "All
+  ages", and a birthday/due-date box, `initAgeFinder` in guide.js, never saved),
+  topic chips, `#hubYou` (the saved child, their next quest and how much has been
+  read), the results, and every tool (`#toolsStrip`). `#results` gets one class for
+  what it shows: `overview` (nothing picked: one full row per age, "See all N"),
+  `one-stage` (a panel with previous/next age buttons, "Tools for this age" and
+  quests; the tools strip hides) or `flat` (a topic, no age: one grid). With a
+  child saved it opens on their age. The hash is `#stage=…&topic=…`, plus `?q=`
+  and `#all` ("All ages", picked on purpose). Arriving with a search, or on a phone
+  with an age or topic, scrolls to `#hubStatus` (not on reload or on the way back).
+  Under 520px the stage names alternate above and below the path (no
   wrapping, age ranges hidden); keep phone overrides after the base rules
   they change, or the base rule wins. Check widths down to 320px.
+- **Reading:** `initReading()` in guide.js highlights the section you're on in
+  "On this page" and fills the thin gold bar at the top. "Mark as read" is kept in
+  `nk-read`; every count uses `LISTED` (not the `unlisted` pages), and the full
+  reading tracker shows only on My kids.
 - **Citations are `[[key]]` or `[[a,b]]`** in the body, where each key is in
   `sources` (`org`, `title`, `url` (https), `accessed` date, optional `date`
   and `note`). `build_guide.py` numbers them in order of first use and writes
   the Sources list. It fails on an unknown key, an uncited source, an unknown
   stage/topic/tool, or a bad date, so a typo can't ship.
-- **`python3 build_guide.py`** writes `guide/index.html` (hub: search box,
-  age timeline, topic chips, cards, tools list), `guide/<slug>.html` and
+- **`python3 build_guide.py`** writes `guide/index.html` (the hub),
+  `guide/my-kids.html`, `guide/<slug>.html` and
   `guide/search-index.js`, and deletes pages whose source is gone. Those are
   generated: edit `guide/src` and rerun. `--check` validates without writing.
   `guide/guide.css` (guide-only styles on top of `../site.css`), `guide/guide.js`
-  (hub filters/search, table of contents) and `guide/tools.js` (the tools) are
-  hand-written. After editing `site.css` or `site_shell.py`, rerun
+  (hub filters/search, reading) and `guide/tools.js` (the tools, and the quests on
+  My kids) are hand-written. After editing `site.css`, `site_shell.py`, `kids.js`
+  or `art/`, rerun
   `build.py`, `build_guide.py` and `build_classes.py`. Also rerun `build_guide.py` after editing
   `guide.css`, `guide.js` or `tools.js`: pages link them with a hash of their
   contents (`tools.js?v=...`) so browsers don't keep a cached old copy, and
@@ -192,6 +213,14 @@ static pages, linked from the "Parenting guide" pill in the header (next to
   use is cited in the article that hosts them, named in a comment above each
   data block. Change the article and the tool together. Anything a visitor
   types (dates, weights, milestone ticks) stays in `localStorage`.
+- **Tools open on the right age.** `startAt(el, byStage, byMonths)` uses the
+  `?stage=` in the link that led there, or else the saved child's age in months, and
+  then says so in the tool's head ("Set for Maya", `kidTag()`) until something is
+  changed. Return `undefined` when a tool has nothing for that age, so it never
+  claims to be set for them. Rows of ages that scroll sideways on a phone go through
+  `showPicked()` (guide.js). The milestone checklist goes further: with a child
+  saved its ticks are theirs (the same `ms:` keys as the quests on My kids); ticks
+  made before there was a child stay in `naperguide_ms`, with a button to add them.
 - **Content rules.** Primary sources first (AAP/HealthyChildren, ACOG, CDC,
   NIH, NHTSA, CPSC, FDA, USDA, HHS, Illinois statutes and agencies, the two
   Naperville districts); every factual claim cited; own words, no copied
@@ -226,9 +255,13 @@ research log, with every lead left out and why, is `CLASSES.md`.
   `classes_template.html`, inlining `site.css`, `kids.js` and the data.
   `--check` validates and fails if `classes.html` is stale. Rerun it after
   editing `classes.json`, the template, `site.css` or `site_shell.py`.
-- The page filters by category, age band (an overlap test; entries without
-  numeric ages always match), town, kind, free trial, special needs and a
-  text search, and keeps the state in the URL hash (`#cat=Dance&age=preschool`).
+- The page asks "What do they want to try?" (a tile per category) and "How old?"
+  (an overlap test; entries without numeric ages always match), then town, kind,
+  free trial, special needs and a text search, and keeps the state in the URL
+  hash (`#cat=Dance&age=preschool`). With no category picked each one shows a
+  single row of cards and "Show all N" (`columns()`, `limit()`). On phones the cards are rows that
+  open in place, and one floating button (`showPill()`) offers whichever is off
+  the screen: "Show 23 places" or back up to the filters.
 - Programs change by season: re-check an entry on its own site and bump
   `checked` before trusting old dates in a `note`.
 
@@ -290,16 +323,14 @@ and run `node --check` on it. (The first commit shipped with a missing
   doesn't move it.
 - **Every page fills the browser's width (Yi, Dec 2026).** `--wrap-w` in
   `site.css` is `none` and `--gutter` is the side margin, for every page (see
-  DESIGN.md). On the map page `--page-w` is an alias for it,
-  used by the toolbars, banners and the list + map; side padding is
-  `var(--gutter)`. Change them in `site.css`, never per page or per
-  container. (On desktop the map itself is
-  *not* bound by it — see the next bullet.) The footer's paragraphs are capped
-  at 900px so the fine print stays readable.
-- **Desktop (> 860px) is map-first: no list, the card opens in the map.**
-  `#list` is `display:none` there and the map runs edge to edge
-  (`@media (min-width: 861px)` block, before the phone block). The same
-  `buildCard(v, inPopup)` that makes the phone's list cards is the content of
+  DESIGN.md). Change them in `site.css`, never per page or per container. (The
+  map itself has no margin at all — see the next bullet.) The footer's fine print
+  runs in columns so its lines stay readable.
+- **Desktop (> 860px) is map-first: the card opens in the map (Yi's design).**
+  The map runs edge to edge and everything else floats over it: the bar along
+  the top, the filters, and a list down the right that is closed until you ask for
+  it (`@media (min-width: 861px)` block, before the phone block). The same
+  `buildCard(v, inPopup)` that makes the list's rows is the content of
   the Leaflet popup (`renderMarkers()` binds `() => buildCard(v, true)`; phones
   open it as a bottom sheet instead, see the phone-layout bullet). Things that
   bit while building it:
@@ -320,43 +351,65 @@ and run `node --check` on it. (The first commit shipped with a missing
   - Selection follows the popup (`popupopen`/`popupclose` → `selectVenue`), not
     the other way round. Tooltips (pin name on hover) are unbound while a popup
     is open because Leaflet re-opens them on click. The "nothing matches"
-    message floats over the map (`#mapEmpty`) since there's no list to hold it.
-  - `popupAnchor` (-20) is sized for the 1.5x selected pin; change them together.
-  - "Sort" is hidden on desktop (nothing to sort); "Near me" instead centers the
-    map on you (if you're within 60 mi of `center`).
+    message floats over the map (`#mapEmpty`) unless the list is open to say it.
+  - `popupAnchor` (-23) is sized for the 1.5x selected pin; change them together.
+  - **The list panel** (`#listPanel`, `setListOpen()`, the List button in the bar)
+    holds the count, the sort and one row per place; a row opens that place on the
+    map. It's the same element as the phone's list. Open or closed is remembered
+    in `nk-map-list`; while it's closed `renderList()` draws nothing.
+  - "Near me" (a quick pick) sorts by distance and centers the map on you (if
+    you're within 60 mi of `center`).
+  - The wheel scrolls the page until you've clicked in the map; then it zooms, until
+    the pointer leaves. A trackpad pinch (ctrl + wheel) always zooms.
   - **The filters are a dropdown over the map, not rows above it.** A floating
     `#mapBar` (top-left, clear of Leaflet's zoom buttons) holds a **Filters**
-    button with the active-count badge, the three "Where" chips and the result
-    count; the button toggles `#filterPanel`, which is the *same element* as the
+    button with the active-count badge, the three-way "Where" switch, the List
+    button and the result count; the Filters button toggles `#filterPanel`, which is the *same element* as the
     phone's full-screen sheet (it lives inside `<main>` so it can be positioned
     over the map). It stays open while you pick filters and closes on Esc, ×, the
     button, a click on empty map, or a place card opening (`closeFilters(false)`
     skips the focus-return). `openFilters()` only locks page scroll and sets
-    `aria-modal` on phones. The area chips are rendered twice (`#areaChips` in the
+    `aria-modal` on phones. The area switch is rendered twice (`#areaChips` in the
     panel, `#areaBar` in the bar) and `#areaToolbar` is hidden on desktop, so
-    only one set shows per layout; `refresh()` updates both badges
+    only one shows per layout; `refresh()` updates both badges
     (`#filterBadge` phone, `#filterBadgeDesk`). The map is `--map-h` tall
-    (`max(560px, 100vh - 150px)`) so it fits under the ~170px header.
-  - Popups leave room for the bar: `autoPanPaddingTopLeft` top is 76 and
-    `keepPopupInView()` / `updatePopupMax()` allow for it. If the bar gets
+    (`max(560px, 100vh - 150px)`).
+  - Under the bar, `#activeBar` lists what's narrowing the map, each a chip with an
+    x (`activeFilters()`; add a new filter there too, or it can't be seen or
+    cleared).
+  - Popups leave room for all of that: `mapTopPad()` (the bar, plus the chips) and
+    `mapRightPad()` (the open list) feed the popups, `fitMapTo()`,
+    `keepPopupInView()` and `updatePopupMax()`. Popups keep the padding they were
+    made with, so call `syncPopupPads()` when either changes. If the bar gets
     taller, change those numbers too.
+- **Quick picks** (`quickPicks()`, `#quick`): the row of one-tap chips on the sky
+  (Surprise me, For <child>, Near me, Free, Indoors, ...; other ones in Kids'
+  care). They flip the same state as the filter panel, so the two always agree. The
+  row is rebuilt only when the picks themselves change, so a tap doesn't lose focus.
+  With a child saved, the map starts on their age (`nk-map-kidage` remembers "no"),
+  except in Kids' care, where ages mean nothing.
 - **The phone layout (≤ 860px) is a different UI, not just a squeezed
-  desktop.** A sticky `.appbar` holds the search box and a **Filters**
-  button (with an active-count badge); the `.toolbar`s live in
-  `#filterPanel`, which is a dropdown over the map on desktop and a
-  full-screen sheet on phones; a floating pill (`#btnViewSwitch`) flips List/Map; in map view the
-  header/footer hide and the map fills the screen under the bar. Gotchas:
-  - There is one `.search-wrap`; `placeSearch()` moves it between the header
-    (desktop) and `#appbar` (phone), also on breakpoint change. `isMobile()`
-    mirrors the CSS 860px breakpoint — change them together.
+  desktop.** The header's nav is a tab bar at the bottom of the screen
+  (`site.css`, `--tabbar-h`). A sticky `.appbar` holds the search box and a
+  **Filters** button (with an active-count badge); the filters open in
+  `#filterPanel`, a full-screen sheet; a floating pill (`#btnViewSwitch`) flips
+  List/Map; in map view the sky and footer hide and the map fills the screen
+  between the two bars. The sky only shrinks to nothing there, it isn't
+  `display:none`, because the tab bar lives inside it. Gotchas:
+  - There is one `.search-wrap` and one `#quick`; `placeSearch()` moves both between
+    the sky (desktop) and `#appbar` and the row under it (phone), also on breakpoint
+    change. `isMobile()` mirrors the CSS 860px breakpoint, which every page
+    shares — change them together.
   - Call `applyFilters()` (not `refresh()`) from anything that changes the
     set of places (filters, sort, search): it also scrolls the page back to
-    the top on phones. Star/vote handlers keep using `refresh()` so the page
+    the top of the list on phones. Star/vote handlers keep using `refresh()` so the page
     doesn't jump. `showView()` remembers `listScrollY` so leaving the list for
     the map and coming back lands in the same spot.
-  - Links inside a card must stop click propagation (the card's own click
-    handler used to flip the phone to the map). On phones a tap on the card
-    body only highlights it; the "On map" button is the way to the map.
+  - A list row opens in place on a phone (`toggleRow()`, remembered in `openCards`)
+    and opens the place on the map on desktop. What you tap is the name's button,
+    `.row-open`, whose `::after` covers the row; the star and the links sit above it.
+    A scripted `.click()` on the card itself does nothing. The "On map" button is
+    the phone's way to the map.
   - Tap targets are 44px and inputs 16px (stops iOS zooming on focus) in the
     `(max-width: 860px), (pointer: coarse)` block, so they also apply to an
     iPad in landscape.
@@ -377,19 +430,22 @@ and run `node --check` on it. (The first commit shipped with a missing
     or any change to the set of places (the map re-fits then). While it's open
     the List/Map pill is hidden (`body.card-open`). Don't call `marker.openPopup()`
     on a phone; there's no popup bound.
-  - The three "Where" chips float over the top of the phone's map in the same
-    `#mapBar` the desktop uses (Filters button and count hidden, since the sticky bar
-    has them), with the Leaflet zoom buttons pushed to `top:56px` beneath. They
-    carry two labels (`.long`/`.short`; "Naperville", "+ Neighbors", "Chicago area"
-    under 520px) because the full wording is wider than a 360px phone. The row
-    is `pointer-events:none` except for the chips so it doesn't eat map drags.
+  - The "Where" switch floats over the top of the phone's map in the same
+    `#mapBar` the desktop uses (the rest of the bar is hidden, since the sticky bar
+    has it), with the Leaflet zoom buttons pushed to `top:58px` beneath. It
+    carries two labels (`.long`/`.short`; "Naperville", "+ Neighbors", "Chicago area"
+    under 600px) because the full wording is wider than a phone, and anything that
+    sticks out sideways also pushes the tab bar off the screen. The row
+    is `pointer-events:none` except for the switch so it doesn't eat map drags.
   - In Kids' care the 911 note is squeezed to one line in map view
     (`--care-h`) and the map is shortened by it. Before that the map overflowed
     the screen by the banner's height, which hid the attribution and the card.
     `#mapEmpty` (nothing matches) is shown over the phone map too.
 - **Map pins are clustered via `leaflet.markercluster`** (cdnjs, next to
   Leaflet). If it fails to load the page falls back to plain pins
-  (`L.layerGroup`), so it degrades the same way the tiles do. Selecting a
+  (`L.layerGroup`), so it degrades the same way the tiles do. A cluster is drawn as
+  a gold star with its count (`clusterIcon()`); it is an SVG inside the map, so
+  `#map svg{z-index:auto;}` has to stay or Leaflet's own rule buries it. Selecting a
   venue goes through `focusVenue()`, which zooms to `FOCUS_ZOOM` and lets
   the cluster layer unfold the pin before opening its popup — don't call
   `marker.openPopup()` directly, a clustered pin has no map to open on.
@@ -413,7 +469,7 @@ and run `node --check` on it. (The first commit shipped with a missing
   (e.g. an older hosted `venues.json`). On load each care entry gets
   `_care = true`, and every per-card choice goes by `isCare(v)`, not the mode,
   because Everything mixes both kinds. What differs by mode: `.places-only`
-  controls (free toggle, indoor, out-of-season, age chips, rain hint, the
+  controls (Free, Indoors, Quiet, out-of-season, the age chips, the
   places footer) hide in care mode (`body.mode-care`); `.care-only` ones (the
   care footer) hide in places mode (`body.mode-places`); in Everything both
   show, and care entries simply don't match Free/Indoor/Quiet. The 911 banner
@@ -517,8 +573,8 @@ and run `node --check` on it. (The first commit shipped with a missing
   need to be shared: a Cloudflare Worker + D1 like `worker/`.
 - **"Near me" needs a secure context** for `navigator.geolocation`: fine on
   GitHub Pages (https), `localhost`, and `file://` in current browsers. The
-  button hides itself if the API is missing; permission errors show in the
-  status line under the toolbar.
+  quick pick isn't offered if the API is missing; permission errors show in
+  `#status` (above the phone's list, over the desktop's map).
 - **Kids menus are copied by hand from the restaurant's own site, never
   guessed.** Shape: `kids_menu: {url, checked, summary?, sections: [{title?,
   note?, items: [{name, price?, desc?}]}]}` — `url` is the restaurant's own
@@ -534,8 +590,7 @@ and run `node --check` on it. (The first commit shipped with a missing
   real browser. Coordinates come from the restaurant's own page when it
   publishes them, otherwise the US Census geocoder (keyless). In the page,
   `menuHtml()` renders it as a "Kids menu" `<details>` on the card (open
-  state kept in `openMenus` like `openVotes`; the click must not bubble to the
-  card), search also matches menu item names/descriptions
+  state kept in `openMenus` like `openVotes`), search also matches menu item names/descriptions
   (`menuSearchText()`), and a place that matched *only* through its menu opens
   that menu automatically (`matchedOnlyByMenu()`) so it's clear why it showed.
   The `Restaurants` category has its own search in `update_venues.py`, but
@@ -588,7 +643,8 @@ and run `node --check` on it. (The first commit shipped with a missing
   stylesheet — keep it there if you add more elements that toggle
   `hidden` from JS.
 - **The rainy-day hint calls Open-Meteo** (`api.open-meteo.com`, keyless,
-  no key/quota to manage) for today's precipitation chance at `center`.
+  no key/quota to manage) for today's precipitation chance at `center`. At 50%
+  or more a "Rain likely: indoor ideas" quick pick appears (`rainChance`).
   It's wrapped in try/catch with a 5s abort timeout, so it fails silent on
   `file://`, offline, or if that host ever changes terms — same posture as
   the map tiles, just lower stakes since the page works fine without it.

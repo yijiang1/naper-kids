@@ -6,7 +6,8 @@ address still use `naper-kids`.)
 A personal dashboard of kid-friendly places in Naperville, IL — parks, splash
 pads, museums, libraries, nature centers, bowling/arcades, forest preserve
 trails, and restaurants with kids' menus. On a computer the page is one big
-edge-to-edge map — click a pin and the place's card opens right next to it; on
+edge-to-edge map — click a pin and the place's card opens right next to it, or
+open the list beside it; on
 a phone it's a list view + map view, and tapping a pin slides its card up over
 the bottom of the map. Filterable by
 category, age, and cost, searchable by name, note, or address. The same map
@@ -45,6 +46,9 @@ hours and new spots will drift out of date over time.
 
 Things you can do on the page:
 
+- **Quick picks** — the row of buttons under the title is the short way in:
+  *Surprise me*, *Near me*, *Free*, *Indoors* and so on. Everything that's
+  narrowing the map shows as a chip with an ×, so it's easy to undo.
 - **Filter** by category, by the age of your kids, or free-only; **search**
   by name, note, or address (e.g. "aurora" or a zip code). On a computer the
   **Filters** button floats over the map and opens a panel there; on a phone it
@@ -66,11 +70,12 @@ Things you can do on the page:
   miles), or the *Greater Chicago area* (everything, the default). The map
   re-fits to whatever is left. Works in Kids' care too.
 - **★ Favorites** — tap the star on a card to save it, then use the
-  Favorites chip to see just those.
-- **📍 Near me** — shows the miles on each card, sorts the phone list by
+  **My favorites** button to see just those.
+- **Near me** — shows the miles on each card, sorts the list by
   distance, and on a computer centers the map on you. The browser will ask for location permission the
   first time.
-- **Sort** by rating or name (phones — on a computer there's no list to sort).
+- **List** and **sort** — every place as a list, by rating, name or distance. On a
+  computer the **List** button opens it over the right side of the map.
 - **Best age?** — vote on which age a place suits best.
 
 Favorites and votes are stored in the browser you're using, not shared —
@@ -171,7 +176,8 @@ change.
 | `index_template.html` | The actual source (markup/CSS/JS) — edit this, not `index.html` |
 | `venues.json` | The data the dashboard reads |
 | `build.py` | Regenerates `index.html` from the two files above |
-| `site.css`, `site_shell.py` | The shared look (colors, fonts, header and nav, chips, footer) used by the map, the parenting guide and the classes page |
+| `site.css`, `site_shell.py`, `art/` | The shared look (colors, fonts, header and nav, chips, footer, and the hand-drawn night scenes) used by the map, the parenting guide and the classes page |
+| `kids.js` | The children you've added on My kids, shared by every page (saved in your browser only) |
 | `classes.json`, `classes_template.html`, `build_classes.py` | The Classes & lessons page: its data, its source, and the script that writes `classes.html` |
 | `update_venues.py` | Refreshes `venues.json` from Google Places |
 | `test_update_venues.py` | Checks the updater can't lose your hand-written data (no key needed) |

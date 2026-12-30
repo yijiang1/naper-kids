@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Rebuilds index.html from index_template.html + venues.json, with the shared
-site header (site_shell.py) and stylesheet (site.css) filled in.
+site header, scene and footer (site_shell.py, art/) and stylesheet (site.css)
+filled in.
 
 Run this after editing either source file:
     python3 build.py
@@ -14,7 +15,7 @@ or venues.json (the data) instead; the shared look is site.css and site_shell.py
 import json
 import pathlib
 
-from site_shell import SIGN_OFF, site_css, site_header
+from site_shell import fill_shell, site_css, site_header
 
 KIDS_JS = pathlib.Path(__file__).parent / "kids.js"
 
@@ -48,7 +49,7 @@ def main():
     if "__VENUES_JSON__" not in template:
         raise SystemExit("index_template.html is missing the __VENUES_JSON__ placeholder")
 
-    for marker in ("__SITE_HEADER__", "/*__SITE_CSS__*/", "/*__KIDS_JS__*/"):
+    for marker in ("/*__SITE_CSS__*/", "/*__KIDS_JS__*/"):
         if marker not in template:
             raise SystemExit("index_template.html is missing the %s placeholder" % marker)
 
@@ -59,10 +60,9 @@ def main():
     header = site_header("map", app=True, search=search)
     # kids.js (the children saved in this browser, shared with the guide) is
     # inlined too, so index.html stays one self-contained file.
-    output = (template.replace("/*__SITE_CSS__*/", site_css())
+    output = (fill_shell(template, header, "riverwalk")
+                      .replace("/*__SITE_CSS__*/", site_css())
                       .replace("/*__KIDS_JS__*/", KIDS_JS.read_text(encoding="utf-8"))
-                      .replace("__SITE_HEADER__", header)
-                      .replace("__SIGN_OFF__", SIGN_OFF)
                       .replace("__VENUES_JSON__", venues_json_text))
     OUTPUT.write_text(output, encoding="utf-8")
     print(f"Wrote {OUTPUT} ({len(output):,} bytes)")

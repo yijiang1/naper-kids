@@ -2,170 +2,174 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Classes and lessons for kids around Naperville | NaperStars</title>
 <meta name="description" content="Kids' classes, lessons, camps and teams in and around Naperville, IL: dance, gymnastics, music, art, martial arts, swim, sports, STEM and tutoring. Each one checked on the provider's own site.">
-<meta name="theme-color" content="#1E2A4A">
+<meta name="theme-color" content="#161F42">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E2A4A'/%3E%3Cpath d='M32 12l5.9 12.6 13.8 1.7-10.2 9.5 2.6 13.7L32 42.8l-12.1 6.7 2.6-13.7-10.2-9.5 13.8-1.7z' fill='%23FFC94A' stroke='%23FFC94A' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /*__SITE_CSS__*/
 </style>
 <style>
-  /* Classes page only. The header, intro, chips, search box, footer and the
-     page width (--wrap-w) are site.css; see DESIGN.md. */
+  /* Classes page only. The sky, header, rows, chips, buttons, search box, footer and
+     the page width (--wrap-w) are site.css; see DESIGN.md. */
 
-  .cl-filters{
-    margin:6px 0 0;padding:14px 16px;
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
-    box-shadow:var(--shadow-1);
-  }
-  .cl-group{display:flex;align-items:flex-start;gap:10px;}
-  .cl-group + .cl-group{margin-top:10px;}
-  .cl-label{flex:none;width:72px;padding-top:8px;font-size:13px;font-weight:600;color:var(--ink-soft);}
-  .cl-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1 1 auto;}
-  .cl-chips .chip .n{font-size:12px;color:var(--ink-soft);font-weight:500;}
-  .cl-chips .chip[aria-pressed="true"] .n{color:rgba(255,255,255,.75);}
-  .cl-chips .chip .dot{width:9px;height:9px;border-radius:50%;background:var(--c, var(--accent));flex:none;}
-  .cl-selects{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex:1 1 auto;}
-  .cl-select{
-    min-height:38px;padding:6px 34px 6px 12px;max-width:100%;
-    border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);
-    font:inherit;font-size:14px;color:var(--ink);
-    -webkit-appearance:none;appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2355635A' stroke-width='1.8'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right 12px center;
-  }
-  .cl-check{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;min-height:38px;}
-  .cl-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
+  /* The filter panel stands on the ground, over the bottom edge of the sky. */
+  .sky{--hill-up:36px;--hill:0px;}   /* no rolling hill here: the street is flat */
+  .cl-intro .site-wrap{padding-bottom:92px;}
+  .scene-mainstreet{height:calc(100% - var(--hill-up) - 10px);max-height:min(238px, 14vw);}
+  .cl-intro .page-lede,.cl-intro .hero-search{max-width:min(560px, 43vw);}
 
-  .cl-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 2px 4px;}
-  .cl-count{margin:0;font-weight:600;}
-  .cl-clear{border:0;background:none;padding:6px 4px;color:var(--link);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;}
+  .cl-panel{
+    position:relative;margin-top:-36px;padding:18px 20px 16px;
+    background:var(--panel);border-radius:var(--r-lg);box-shadow:var(--shadow-2);
+  }
+  .cl-panel:focus{outline:none;}
+  .cl-q{margin:0;font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.25;}
+  .cl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:11px;}
+  .cl-tile{
+    display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:7px 10px 7px 8px;
+    border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--ink);
+    font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .cl-tile .ic{--ic:40px;transition:transform .25s cubic-bezier(.3,1.7,.5,1);}
+  .cl-tile .n{display:block;margin-top:1px;font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+  @media (hover:hover){
+    .cl-tile:hover{border-color:var(--c);background:color-mix(in srgb, var(--c) 5%, var(--panel));}
+    .cl-tile:hover .ic{transform:rotate(-8deg) scale(1.08);}
+  }
+  .cl-tile:active{transform:scale(.98);}
+  .cl-tile[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff;}
+  .cl-tile[aria-pressed="true"] .ic{background:rgba(255,255,255,.22);}
+  .cl-tile[aria-pressed="true"] .n{color:rgba(255,255,255,.85);}
+  .cl-tile.all .ic svg{fill:currentColor;}
+  .cl-tile.is-zero{opacity:.5;}
 
-  .cl-section{margin-top:22px;}
-  .cl-section h2{
-    display:flex;align-items:center;gap:9px;margin:0 0 10px;
-    font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.2;
-  }
-  .cl-section h2 .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;}
-  .cl-section h2 .n{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--ink-soft);}
-  .cl-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:14px;}
+  .cl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:15px;padding-top:15px;border-top:1px solid var(--line);}
+  .cl-chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .cl-more{display:flex;flex-wrap:wrap;gap:7px;}
+  .cl-more .select{max-width:190px;}
 
-  .cl-card{
-    display:flex;flex-direction:column;gap:8px;min-width:0;
-    padding:16px 16px 14px;background:var(--panel);
-    border:1px solid var(--line);border-top:4px solid var(--c, var(--accent));border-radius:var(--r-md);
-    box-shadow:var(--shadow-1);
-  }
-  .cl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);}
-  .cl-cat{font-weight:600;color:var(--ink);}
-  .cl-town::before{content:"·";margin-right:8px;color:var(--line-strong);}
-  .cl-badge{
-    margin-left:auto;padding:2px 9px;border-radius:var(--r-pill);
-    background:var(--gold-bg);color:var(--gold-ink);font-size:12px;font-weight:600;
-  }
-  .cl-name{margin:0;font-size:18px;line-height:1.3;font-weight:600;overflow-wrap:anywhere;}
-  .cl-offers{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none;}
-  .cl-offers li{padding:2px 9px;border-radius:var(--r-pill);background:var(--accent-tint);font-size:12.5px;color:var(--ink);}
-  .cl-note{margin:0;font-size:14.5px;line-height:1.5;}
-  .cl-facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:14px;line-height:1.45;}
-  .cl-facts dt{color:var(--ink-soft);font-weight:600;}
-  .cl-facts dd{margin:0;min-width:0;overflow-wrap:anywhere;}
-  .cl-sn{margin:0;padding:8px 10px;border-radius:var(--r-sm);background:var(--info-bg);color:var(--info-ink);font-size:13.5px;line-height:1.45;}
-  .cl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px;}
-  .cl-btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    min-height:38px;padding:0 14px;border-radius:var(--r-pill);
-    border:1px solid var(--line);background:var(--panel);color:var(--ink);
-    font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;
-  }
-  .cl-btn:hover{border-color:var(--line-strong);color:var(--ink);}
-  .cl-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
-  .cl-btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink);}
-  .cl-checked{margin:0;font-size:12.5px;color:var(--ink-soft);}
-  .cl-empty{margin:28px 0;padding:24px;text-align:center;background:var(--panel);border:1px dashed var(--line-strong);border-radius:var(--r-lg);}
-  .cl-about{margin-top:28px;font-size:14px;color:var(--ink-soft);max-width:820px;}
-  .cl-about h2{font-size:16px;color:var(--ink);margin:0 0 4px;}
-  .cl-about p{margin:0 0 8px;}
+  .cl-section{margin-top:26px;}
+  .cl-section h2{display:flex;align-items:center;gap:11px;margin:0 0 12px;font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.2;}
+  .cl-section h2 .ic{--ic:36px;}
+  .cl-section h2 .n{font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--ink-soft);}
+  .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
 
-  /* Phones: chip rows scroll sideways instead of wrapping into a tall block. */
-  @media (max-width: 640px){
-    .cl-filters{padding:12px 0 12px 12px;border-radius:var(--r-md);}
-    .cl-group{flex-direction:column;gap:4px;}
-    .cl-label{width:auto;padding-top:0;}
-    .cl-chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:2px 12px 4px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-    .cl-chips::-webkit-scrollbar{display:none;}
+  .cl-card{display:flex;flex-direction:column;min-width:0;}
+  .cl-offers{margin:5px 0 0;font-size:14px;font-weight:500;line-height:1.4;color:var(--ink);}
+  .cl-card.row .card-more{flex:1;display:flex;flex-direction:column;padding-top:4px;}
+  .cl-card .card-note{margin-top:0;}
+  .cl-card .card-actions{margin-top:auto;padding-top:14px;gap:7px;}
+  .cl-card .card-actions .btn{padding:0 9px;}
+  .cl-sn{margin:10px 0 0;padding:9px 12px;border-radius:var(--r-sm);background:var(--info-bg);color:var(--info-ink);font-size:13.5px;line-height:1.45;}
+
+  .cl-tip{display:flex;align-items:center;gap:16px;margin-top:34px;padding:16px 20px;background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:var(--r-lg);}
+  .cl-tip .brand-logo{filter:none;}
+  .cl-tip h2{margin:0;font-family:var(--font-display);font-size:18px;font-weight:700;}
+  .cl-tip p{margin:2px 0 0;font-size:15px;}
+
+  @media (min-width: 861px){
+    .row-chev{display:none;}
+    .row-head{grid-template-columns:auto minmax(0,1fr);padding:16px 16px 0;}
+    .cl-card.row .card-more{padding-top:12px;}
+    .cl-card .card-name{font-size:18px;}
+  }
+  /* Phones: tiles and chips scroll sideways, results are rows that open in place. */
+  @media (max-width: 860px){
+    .sky{--hill-up:30px;}
+    .cl-intro .site-wrap{padding-bottom:152px;}
+    .cl-intro .page-lede,.cl-intro .hero-search{max-width:none;}
+    .scene-mainstreet{height:112px;max-height:none;}
+    .cl-panel{margin-top:-30px;padding:16px 0 14px;}
+    .cl-q{padding:0 16px;}
+    .cl-tiles{
+      grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(148px,max-content);
+      margin-top:9px;padding:2px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;
+    }
+    .cl-tiles::-webkit-scrollbar,.cl-chips::-webkit-scrollbar{display:none;}
+    .cl-tile{font-size:14.5px;}
+    .cl-row{flex-flow:column nowrap;align-items:stretch;gap:9px;margin-top:13px;padding-top:13px;}
+    .cl-chips{flex-wrap:nowrap;overflow-x:auto;padding:1px 16px;scrollbar-width:none;overscroll-behavior-x:contain;}
     .cl-chips .chip{flex:none;}
-    .cl-selects{padding-right:12px;width:100%;}
-    .cl-select{flex:1 1 140px;}
-    .cl-grid{grid-template-columns:1fr;}
-    .cl-section h2{font-size:20px;}
+    .cl-more{gap:8px;padding:0 16px;}
+    .cl-more .select{flex:1 1 calc(50% - 4px);min-width:0;max-width:none;}
+    .cl-more .chip{flex:1 1 auto;justify-content:center;}
+    .cl-section{margin-top:22px;}
+    .cl-section h2{font-size:21px;}
+    .cl-grid{grid-template-columns:minmax(0,1fr);gap:9px;}
+    .cl-tip{align-items:flex-start;}
   }
-  @media (max-width: 860px), (pointer: coarse){
-    .chip, .cl-btn, .cl-select, .cl-check{min-height:44px;}
-    .cl-select{font-size:16px;}
+  @media (max-width: 360px){   /* the smallest phones: still two to a row, words uncut */
+    .cl-more .select{padding:0 24px 0 11px;background-position:right 10px center;}
+    .cl-more .chip{padding:0 9px;}
   }
+  @media (max-width: 430px){ .scene-mainstreet .sc-moon{display:none;} }   /* it would hang half off the screen */
 </style>
 </head>
 <body class="classes-page">
 <a class="skip" href="#main">Skip to content</a>
+<div class="sky">
+__SCENE__
 __SITE_HEADER__
-<section class="page-intro">
+<section class="page-intro cl-intro">
   <div class="site-wrap">
     <h1 class="page-title">Classes &amp; lessons</h1>
-    <p class="page-lede">__COUNT__ places around Naperville that teach kids: dance, gymnastics, music, art, martial arts, swimming, sports, STEM and tutoring. Each one was checked on the provider's own website.</p>
+    <p class="page-lede">__COUNT__ places around Naperville that teach kids, from ballet to robotics.<span class="long"> Each one was checked on its own website.</span></p>
+    <div class="hero-search"><input type="search" id="search" class="search-input" placeholder="Try &ldquo;ballet&rdquo;, &ldquo;chess&rdquo; or &ldquo;swim&rdquo;" aria-label="Search classes" enterkeyhint="search" autocomplete="off"></div>
   </div>
 </section>
+</div>
 
 <main id="main" class="site-wrap">
-  <div class="cl-filters" id="filters">
-    <div class="cl-group">
-      <span class="cl-label" id="lblCat">What</span>
-      <div class="cl-chips" id="catChips" role="group" aria-labelledby="lblCat"></div>
-    </div>
-    <div class="cl-group">
-      <span class="cl-label" id="lblAge">Age</span>
+  <section class="cl-panel" id="filters" aria-label="Filters" tabindex="-1">
+    <h2 class="cl-q" id="lblCat">What do they want to try?</h2>
+    <div class="cl-tiles" id="catTiles" role="group" aria-labelledby="lblCat"></div>
+    <div class="cl-row">
+      <h2 class="cl-q" id="lblAge">How old?</h2>
       <div class="cl-chips" id="ageChips" role="group" aria-labelledby="lblAge"></div>
-    </div>
-    <div class="cl-group">
-      <span class="cl-label">More</span>
-      <div class="cl-selects">
-        <select class="cl-select" id="townSel" aria-label="Town"></select>
-        <select class="cl-select" id="typeSel" aria-label="Kind of program">
-          <option value="">Any kind</option>
+      <div class="cl-more">
+        <select class="select" id="townSel" aria-label="Town"></select>
+        <select class="select" id="typeSel" aria-label="Kind of program">
+          <option value="">Any format</option>
           <option value="classes">Group classes</option>
           <option value="private lessons">Private lessons</option>
           <option value="camps">Camps</option>
           <option value="teams & leagues">Teams &amp; leagues</option>
         </select>
-        <label class="cl-check"><input type="checkbox" id="trialChk"> Free trial</label>
-        <label class="cl-check"><input type="checkbox" id="snChk"> Special needs support</label>
+        <button type="button" class="chip" id="trialChip" aria-pressed="false">Free trial</button>
+        <button type="button" class="chip" id="snChip" aria-pressed="false">Special needs support</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="cl-status">
-    <p class="cl-count" id="count" aria-live="polite"></p>
-    <button class="cl-clear" id="clearBtn" type="button" hidden>Clear filters</button>
+  <div class="list-status">
+    <p class="list-count" id="count" aria-live="polite" tabindex="-1"></p>
+    <div class="list-active" id="activeBar" role="group" aria-label="Active filters" hidden></div>
   </div>
   <div id="results"></div>
 
-  <section class="cl-about">
-    <h2>How this list is made</h2>
-    <p>Each provider was read on its own website on the date shown on its card. Ages, prices, addresses and phone numbers come only from those pages; where a site doesn't say, the card leaves it out. Prices and schedules change, so check with the provider before you sign up. A listing here isn't an endorsement, and nobody paid to be on it.</p>
-    <p>Park districts run many more classes than this list holds: see the Naperville, Fox Valley, Plainfield, Wheaton, Lisle and Bolingbrook park district program guides. Last updated __UPDATED__.</p>
-  </section>
+  <aside class="cl-tip">
+    <span class="brand-logo" aria-hidden="true">__STAR__</span>
+    <div>
+      <h2>Also try your park district</h2>
+      <p>Park districts run many more classes than this list holds. See the program guides from the Naperville, Fox Valley, Plainfield, Wheaton, Lisle and Bolingbrook park districts.</p>
+    </div>
+  </aside>
 </main>
 
-<footer class="site-footer">
-  <div class="site-wrap">
-    __SIGN_OFF__
-    <p>NaperStars is a personal project. Descriptions on this page are our own words, written from each provider's website; no text, ratings or images were copied from other directories.</p>
-    <p>Know a class we missed, or see something out of date? Open an issue on <a href="https://github.com/yijiang1/naper-kids/issues">GitHub</a>.</p>
-  </div>
-</footer>
+<button class="float-btn" id="pill" type="button" hidden></button>
+
+<!--footer-->
+<p><strong>How this list is made.</strong> Each provider was read on its own website on the date shown on its card. Ages, prices, addresses and phone numbers come only from those pages; where a site doesn't say, the card leaves it out. Last updated __UPDATED__.</p>
+<p><strong>Before you sign up.</strong> Prices and schedules change, so check with the provider. A listing here isn't an endorsement, and nobody paid to be on it.</p>
+<p><strong>In our own words.</strong> NaperStars is a personal project. Descriptions on this page were written from each provider's website; no text, ratings or images were copied from other directories.</p>
+<p><strong>Know a class we missed?</strong> Or see something out of date? Open an issue on <a href="https://github.com/yijiang1/naper-kids/issues">GitHub</a>.</p>
+<!--/footer-->
 
 <script>
 /*__KIDS_JS__*/
@@ -175,37 +179,90 @@ __SITE_HEADER__
   'use strict';
   var DATA = __CLASSES_JSON__;
   var PROGRAMS = DATA.programs;
+  var NK = window.NaperKids || null;
 
   // Keep in step with CATEGORIES in build_classes.py.
   var CATEGORY_COLORS = {
     "Art": "#C2417C",
     "Dance": "#8B5FBF",
-    "Gymnastics & Ninja": "#E06A2C",
+    "Gymnastics & Ninja": "#D45F22",
     "Martial Arts": "#B3392F",
     "Music & Theater": "#4A6FD1",
     "Sports": "#3F6B4F",
-    "Swimming": "#3E86A0",
-    "STEM & Coding": "#2F8F9D",
-    "Tutoring & Academics": "#B5622E",
-    "Languages & Culture": "#B08A1E",
-    "Cooking": "#C46F12",
+    "Swimming": "#2F7D99",
+    "STEM & Coding": "#23808D",
+    "Tutoring & Academics": "#A8562A",
+    "Languages & Culture": "#8F6F12",
+    "Cooking": "#B5640C",
     "Horseback Riding": "#7A5A3A",
-    "Fitness & Yoga": "#2E9E6B",
+    "Fitness & Yoga": "#24835A",
     "Nature & Outdoors": "#5C7A3A"
   };
+  // Drawn for this page: 24x24, stroke only, like the map's.
+  var CATEGORY_ICONS = {
+    // paintbrush
+    "Art": '<path d="M20.5 3.5 11 13"/><path d="M9.3 12.3c-2.6-.2-4.2 1.5-4.4 4-.1 1.5-.8 2.6-2.1 3.3 3.8 1.3 9 .7 9.2-4.3 0-1.7-1.2-2.9-2.7-3z"/>',
+    // dancer
+    "Dance": '<circle cx="12" cy="4.2" r="1.9"/><path d="M12 8.5v4M5.5 4.5c.8 2.8 3.3 4 6.5 4s5.7-1.2 6.5-4M12 12.5c-3 0-5.2 1.6-6 3.7h12c-.8-2.1-3-3.7-6-3.7zM10.5 16.2l-.8 5.3M13.5 16.2l4 4"/>',
+    // gymnastic rings
+    "Gymnastics & Ninja": '<path d="M7.5 2.5v8M16.5 2.5v8"/><circle cx="7.5" cy="14.5" r="4"/><circle cx="16.5" cy="14.5" r="4"/>',
+    // a tied belt
+    "Martial Arts": '<path d="M2.5 7.5h7M14.5 7.5h7M2.5 12h7M14.5 12h7"/><path d="M9.5 6.5h5v6.5h-5zM10.5 13 7 21M13.5 13l3.5 8"/>',
+    // two notes
+    "Music & Theater": '<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    // ball
+    "Sports": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.2 3.6 3.2 9.2 0 12.8M18.4 5.6c-3.2 3.6-3.2 9.2 0 12.8"/>',
+    // swimmer
+    "Swimming": '<circle cx="17.5" cy="8" r="2"/><path d="M3 13.5 9.5 8l5 5"/><path d="M2.5 17.5c1.6 1.3 3.2 1.3 4.8 0s3.2-1.3 4.8 0 3.2 1.3 4.8 0 3.2-1.3 4.6 0"/>',
+    // robot
+    "STEM & Coding": '<rect x="5" y="8" width="14" height="11.5" rx="3"/><path d="M12 8V4M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M2.5 12.5v3M21.5 12.5v3"/><path d="M12 3.5h.01" stroke-width="3"/>',
+    // pencil
+    "Tutoring & Academics": '<path d="M4 20l1.2-4.7L16.5 4 20 7.5 8.7 18.8zM14 6.5l3.5 3.5"/>',
+    // two speech bubbles
+    "Languages & Culture": '<path d="M4 4h10a1.8 1.8 0 0 1 1.8 1.8v5A1.8 1.8 0 0 1 14 12.6H8.5l-3.7 3V12.6H4a1.8 1.8 0 0 1-1.8-1.8v-5A1.8 1.8 0 0 1 4 4z"/><path d="M19 9.5c1.5 0 2.7.8 2.7 2.2v3.6c0 1.3-.9 2.2-2.2 2.2v3.3l-3.6-3.3h-3.6"/>',
+    // chef's hat
+    "Cooking": '<path d="M7 13.5a4.2 4.2 0 1 1 1.2-7.8 4.6 4.6 0 0 1 7.6 0A4.2 4.2 0 1 1 17 13.5V20H7zM7 16.5h10"/>',
+    // horse
+    "Horseback Riding": '<path d="M7 20.5c0-5 1-7 3-9.5l-4 1.5-2.5-2C4.5 7 7.5 4.5 11 4.5l1.5-2.3 1 2.5c4 1.4 6 5.3 6 10.3v5.5M11 8.3h.01"/>',
+    // sitting cross-legged
+    "Fitness & Yoga": '<circle cx="12" cy="4.5" r="2"/><path d="M12 8.5v5M12 9.5c-2.5.5-4.5 2.7-6 5.5M12 9.5c2.5.5 4.5 2.7 6 5.5M4 20c3.2 0 5.5-3 8-5.5 2.5 2.5 4.8 5.5 8 5.5M8 20h8"/>',
+    // leaf
+    "Nature & Outdoors": '<path d="M5.5 18.5C3.8 10.5 9 4 20.5 3.5 21 14 15 20.3 5.5 18.5zM3 21.5C6 15.5 9.5 12 14.5 9.5"/>'
+  };
+  var UI = {
+    star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
+    tag: '<path d="M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7z"/><path d="M7.7 8.7h.01" stroke-width="3"/>',
+    face: '<circle cx="12" cy="13" r="7.5"/><path d="M9.3 15.3c1.5 1.6 3.9 1.6 5.4 0M9.5 11.5h.01M14.5 11.5h.01M12 5.5c-.1-1.7.9-2.7 2.4-2.7"/>',
+    pin: '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    phone: '<path d="M5.5 3.5h3.7l1.7 4.3-2.2 1.7a12 12 0 0 0 5.8 5.8l1.7-2.2 4.3 1.7v3.7a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/>',
+    check: '<path d="M5 12.7l4.6 4.6L19.5 7.2"/>',
+    go: '<path d="M20.5 3.5 3.5 10.7l7.3 2.5 2.5 7.3z"/>',
+    web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.6 5.3 3.6 8.5s-1 6-3.6 8.5C9.4 18 8.4 15.2 8.4 12s1-6 3.6-8.5z"/>',
+    chev: '<path d="M6 9.5l6 6 6-6"/>',
+    x: '<path d="M7 7l10 10M17 7 7 17"/>'
+  };
+  var UP = '<path d="M12 19V5M6 11l6-6 6 6"/>', DOWN = '<path d="M12 5v14M6 13l6 6 6-6"/>';
+  function icon(path){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>'; }
+  function badge(path){ return '<span class="ic" aria-hidden="true">' + icon(path) + '</span>'; }
+
   // Age bands overlap-test against a program's age_min/age_max (years).
   var AGES = [
     {id: "", label: "Any age"},
-    {id: "baby", label: "Babies & toddlers", sub: "0-2", lo: 0, hi: 2.99},
-    {id: "preschool", label: "Preschool", sub: "3-5", lo: 3, hi: 5.99},
-    {id: "kids", label: "Kids", sub: "6-12", lo: 6, hi: 12.99},
-    {id: "teens", label: "Teens", sub: "13-18", lo: 13, hi: 18}
+    {id: "baby", label: "Babies & toddlers", sub: "0\u20132", lo: 0, hi: 2.99},
+    {id: "preschool", label: "Preschool", sub: "3\u20135", lo: 3, hi: 5.99},
+    {id: "kids", label: "Kids", sub: "6\u201312", lo: 6, hi: 12.99},
+    {id: "teens", label: "Teens", sub: "13\u201318", lo: 13, hi: 18}
   ];
   var FORMAT_LABELS = {"classes": "Group classes", "private lessons": "Private lessons",
                        "camps": "Camps", "teams & leagues": "Teams & leagues"};
 
-  var state = {cat: "", age: "", town: "", type: "", trial: false, sn: false, q: ""};
+  function blank(){ return {cat: "", age: "", town: "", type: "", trial: false, sn: false, q: ""}; }
+  var state = blank();
+  var openCats = {};    // sections showing everything, not just the first row or two
+  var openRows = {};    // phones: rows the visitor has opened
 
+  var $ = function(id){ return document.getElementById(id); };
+  var mq = window.matchMedia('(max-width: 860px)');
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
@@ -227,6 +284,16 @@ __SITE_HEADER__
     var lo = typeof p.age_min === 'number' ? p.age_min : 0;
     var hi = typeof p.age_max === 'number' ? p.age_max : 99;
     return lo <= band.hi && hi >= band.lo;
+  }
+  // "Ages 3–14", "Ages 7+", "3 months+", "18 months–12": the badge on a card.
+  function ageLabel(p){
+    if (!hasAges(p)) return '';
+    var lo = p.age_min, hi = p.age_max;
+    if (typeof lo !== 'number') return 'Up to age ' + hi;
+    var young = lo > 0 && lo < 2 && lo !== 1, from = young ? Math.round(lo * 12) + ' months' : lo === 0 ? 'Birth' : String(lo);
+    var to = typeof hi === 'number' ? '\u2013' + (hi % 1 ? Math.floor(hi) : hi) : '+';
+    if (lo === 0) return to === '+' ? 'All ages' : 'Birth' + to;
+    return (young ? cap(from) : 'Ages ' + (lo % 1 ? Math.floor(lo) + '\u00bd' : from)) + to;
   }
   function searchText(p){
     return [p.name, p.category, p.town, p.note, p.ages, p.cost, p.special_needs,
@@ -257,32 +324,52 @@ __SITE_HEADER__
   }
 
   // ---- filters ----
-  var catChips = document.getElementById('catChips');
-  var ageChips = document.getElementById('ageChips');
-  var townSel = document.getElementById('townSel');
-  var typeSel = document.getElementById('typeSel');
-  var trialChk = document.getElementById('trialChk');
-  var snChk = document.getElementById('snChk');
-  var search = document.getElementById('search');
+  var tiles = $('catTiles'), ageChips = $('ageChips'), townSel = $('townSel'), typeSel = $('typeSel');
+  var trialChip = $('trialChip'), snChip = $('snChip'), search = $('search');
 
-  function renderCatChips(){
-    var counts = {};
-    PROGRAMS.forEach(function(p){ if (matches(p, 'cat')) counts[p.category] = (counts[p.category] || 0) + 1; });
-    var total = 0; for (var k in counts) total += counts[k];
-    var html = '<button type="button" class="chip" data-cat="" aria-pressed="' + (!state.cat) + '">All <span class="n">' + total + '</span></button>';
-    DATA.categories.forEach(function(c){
-      var n = counts[c] || 0;
-      if (!n && state.cat !== c) return;
-      html += '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '" style="--c:' + (CATEGORY_COLORS[c] || '') + '">' +
-              '<span class="dot" aria-hidden="true"></span>' + esc(c) + ' <span class="n">' + n + '</span></button>';
-    });
-    catChips.innerHTML = html;
+  // The age group a saved child (My kids) belongs to; '' if they have no birthday or
+  // aren't born yet.
+  function bandOf(birth){
+    var m = NK.months(birth);
+    if (m === null || m < 0) return '';
+    var y = m / 12;
+    for (var i = 1; i < AGES.length; i++) if (y >= AGES[i].lo && y < Math.floor(AGES[i].hi) + 1) return AGES[i].id;
+    return '';
   }
-  function renderAgeChips(){
-    ageChips.innerHTML = AGES.map(function(a){
-      return '<button type="button" class="chip" data-age="' + a.id + '" aria-pressed="' + (state.age === a.id) + '">' +
-             esc(a.label) + (a.sub ? ' <span class="n">' + a.sub + '</span>' : '') + '</button>';
+
+  // Tiles and chips are built once and then only updated, so a tap keeps keyboard focus.
+  tiles.innerHTML = '<button type="button" class="cl-tile all" data-cat="" style="--c:var(--ink)">' + badge(UI.star) + '<span>Everything<span class="n"></span></span></button>' +
+    DATA.categories.map(function(c){
+      return '<button type="button" class="cl-tile" data-cat="' + esc(c) + '" style="--c:' + (CATEGORY_COLORS[c] || 'var(--accent)') + '">' +
+             badge(CATEGORY_ICONS[c] || UI.star) + '<span>' + esc(c) + '<span class="n"></span></span></button>';
     }).join('');
+  function updateTiles(){
+    var counts = {}, total = 0;
+    PROGRAMS.forEach(function(p){ if (matches(p, 'cat')){ counts[p.category] = (counts[p.category] || 0) + 1; total++; } });
+    Array.prototype.forEach.call(tiles.children, function(b){
+      var c = b.getAttribute('data-cat'), n = c ? counts[c] || 0 : total;
+      b.setAttribute('aria-pressed', String(state.cat === c));
+      b.classList.toggle('is-zero', n === 0 && state.cat !== c);
+      b.querySelector('.n').textContent = n + (n === 1 ? ' place' : ' places');
+    });
+  }
+  // Each saved child's initial sits on their own age group, so theirs is easy to spot.
+  function renderAges(){
+    var kids = NK ? NK.load().kids : [];
+    ageChips.innerHTML = AGES.map(function(a){
+      var mine = kids.filter(function(k){ return a.id && bandOf(k.birth) === a.id; }).slice(0, 4);
+      var names = mine.map(function(k){ return k.name; }).join(', ');
+      return '<button type="button" class="chip' + (mine.length ? ' has-kid" title="' + esc(names) : '') + '" data-age="' + a.id + '">' +
+        (mine.length ? '<span class="kid-dots" aria-hidden="true">' + mine.map(function(k){
+          return '<span class="kid-dot">' + esc(k.name.charAt(0).toUpperCase()) + '</span>';
+        }).join('') + '</span>' : '') + esc(a.label) + (a.sub ? ' <span class="n">' + a.sub + '</span>' : '') +
+        (mine.length ? '<span class="sr-only"> (' + esc(names) + ')</span>' : '') + '</button>';
+    }).join('');
+  }
+  function updateAges(){
+    Array.prototype.forEach.call(ageChips.children, function(b){
+      b.setAttribute('aria-pressed', String(state.age === b.getAttribute('data-age')));
+    });
   }
   function renderTowns(){
     var counts = {};
@@ -297,79 +384,144 @@ __SITE_HEADER__
     townSel.innerHTML = html;
   }
 
-  catChips.addEventListener('click', function(e){
+  tiles.addEventListener('click', function(e){
     var b = e.target.closest('[data-cat]'); if (!b) return;
-    state.cat = b.getAttribute('data-cat'); update(true);
+    var c = b.getAttribute('data-cat');
+    state.cat = state.cat === c ? '' : c;    // tapping the picked one again goes back to everything
+    update(true);
   });
   ageChips.addEventListener('click', function(e){
-    var b = e.target.closest('[data-age]'); if (!b) return;
-    state.age = b.getAttribute('data-age'); update(true);
+    var b = e.target.closest('.chip'); if (!b) return;
+    var a = b.getAttribute('data-age');
+    state.age = state.age === a ? '' : a;
+    update(true);
   });
   townSel.addEventListener('change', function(){ state.town = townSel.value; update(true); });
   typeSel.addEventListener('change', function(){ state.type = typeSel.value; update(true); });
-  trialChk.addEventListener('change', function(){ state.trial = trialChk.checked; update(true); });
-  snChk.addEventListener('change', function(){ state.sn = snChk.checked; update(true); });
+  trialChip.addEventListener('click', function(){ state.trial = !state.trial; update(true); });
+  snChip.addEventListener('click', function(){ state.sn = !state.sn; update(true); });
   var qTimer;
-  if (search) search.addEventListener('input', function(){
+  search.addEventListener('input', function(){
     clearTimeout(qTimer);
     qTimer = setTimeout(function(){ state.q = search.value.trim(); update(true); }, 150);
   });
-  document.getElementById('clearBtn').addEventListener('click', function(){
-    state = {cat: "", age: "", town: "", type: "", trial: false, sn: false, q: ""};
-    if (search) search.value = '';
-    update(true);
+  search.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    search.blur();                          // dismiss the phone keyboard
+    clearTimeout(qTimer); state.q = search.value.trim(); update(true);
+    toResults();
+  });
+  function calm(){ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function clearAll(){ state = blank(); search.value = ''; update(true); }
+
+  // One chip per active filter; tap one to drop it.
+  function activeFilters(){
+    var out = [];
+    if (state.q) out.push(['\u201c' + state.q + '\u201d', 'q', '']);
+    if (state.cat) out.push([state.cat, 'cat', '']);
+    if (state.age) out.push([bandById(state.age).label, 'age', '']);
+    if (state.town) out.push([state.town, 'town', '']);
+    if (state.type) out.push([FORMAT_LABELS[state.type], 'type', '']);
+    if (state.trial) out.push(['Free trial', 'trial', false]);
+    if (state.sn) out.push(['Special needs support', 'sn', false]);
+    return out;
+  }
+  var bar = $('activeBar');
+  function renderActive(){
+    var items = activeFilters(), at = Array.prototype.indexOf.call(bar.children, document.activeElement);
+    bar.innerHTML = items.map(function(f, i){
+      return '<button type="button" class="x-chip" data-i="' + i + '" aria-label="Remove filter: ' + esc(f[0]) + '">' + esc(f[0]) + icon(UI.x) + '</button>';
+    }).join('') + (items.length > 1 ? '<button type="button" class="x-chip all" data-i="all">Clear all</button>' : '');
+    bar.hidden = !items.length;
+    if (at >= 0 && bar.children.length) bar.children[Math.min(at, bar.children.length - 1)].focus();
+  }
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('[data-i]'); if (!b) return;
+    var i = b.getAttribute('data-i');
+    if (i === 'all'){ clearAll(); return; }
+    var f = activeFilters()[+i];
+    if (f){ state[f[1]] = f[2]; if (f[1] === 'q') search.value = ''; update(true); }
   });
 
-  // ---- cards ----
+  // ---- cards: on phones a row that opens in place, on desktop everything at once ----
   function card(p){
-    var c = CATEGORY_COLORS[p.category] || '';
-    var out = '<article class="cl-card" style="--c:' + c + '">';
-    out += '<div class="cl-top"><span class="cl-cat">' + esc(p.category) + '</span><span class="cl-town">' + esc(p.town) + '</span>' +
-           (p.free_trial ? '<span class="cl-badge">Free trial</span>' : '') + '</div>';
-    out += '<h3 class="cl-name">' + esc(p.name) + '</h3>';
-    if (p.offers && p.offers.length) out += '<ul class="cl-offers">' + p.offers.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>';
-    out += '<p class="cl-note">' + esc(p.note) + '</p>';
-    out += '<dl class="cl-facts">';
-    out += '<dt>Ages</dt><dd>' + (p.ages ? esc(cap(p.ages)) : 'Not listed on its site') + '</dd>';
-    out += '<dt>Kind</dt><dd>' + (p.formats || []).map(function(f){ return esc(FORMAT_LABELS[f] || f); }).join(', ') + '</dd>';
-    if (p.cost) out += '<dt>Cost</dt><dd>' + esc(cap(p.cost)) + '</dd>';
-    if (p.address) out += '<dt>Where</dt><dd>' + esc(p.address) + '</dd>';
-    out += '</dl>';
+    var phone = mq.matches, open = !phone || openRows[p.id];
+    var tel = telHref(p.phone), age = ageLabel(p);
+    var li = function(ic, label, text){ return text ? '<li>' + icon(ic) + '<span><span class="sr-only">' + label + ': </span>' + esc(text) + '</span></li>' : ''; };
+    var out = '<article class="card row cl-card' + (phone && open ? ' open' : '') + '" data-id="' + esc(p.id) + '" style="--c:' + (CATEGORY_COLORS[p.category] || 'var(--accent)') + '">';
+    out += '<div class="row-head">' + badge(CATEGORY_ICONS[p.category] || UI.star) + '<div>';
+    out += '<h3 class="card-name">' + (phone ? '<button type="button" class="row-open" aria-expanded="' + !!open + '">' + esc(p.name) + '</button>' : esc(p.name)) + '</h3>';
+    out += '<p class="row-sub">' + esc(p.town) + ' \u00b7 ' + cap((p.formats || []).map(function(f){ return esc((FORMAT_LABELS[f] || f).toLowerCase()); }).join(', ')) + '</p>';
+    out += '<p class="cl-offers">' + esc(cap((p.offers || []).join(', '))) + '</p>';
+    out += '<div class="row-badges">' + (age ? '<span class="age-badge">' + esc(age) + '</span>' : '') +
+           (p.free_trial ? '<span class="cost-badge free">Free trial</span>' : '') +
+           (p.special_needs ? '<span class="in-badge">Special needs support</span>' : '') + '</div>';
+    out += '</div><div class="row-side"><span class="row-chev" aria-hidden="true">' + icon(UI.chev) + '</span></div></div>';
+    if (!open) return out + '</article>';
+    out += '<div class="card-more"><p class="card-note">' + esc(p.note) + '</p><ul class="info">' +
+           li(UI.face, 'Ages', p.ages ? cap(p.ages) : age ? '' : 'Ages not listed on its site') +
+           li(UI.tag, 'Cost', cap(p.cost || '')) +
+           li(UI.pin, 'Address', p.address) +
+           li(UI.check, 'Details', 'Checked on its own site ' + fmtDate(p.checked)) + '</ul>';
     if (p.special_needs) out += '<p class="cl-sn"><strong>Special needs:</strong> ' + esc(p.special_needs) + '</p>';
-    out += '<div class="cl-actions">';
-    out += '<a class="cl-btn primary" href="' + esc(safeUrl(p.website)) + '" target="_blank" rel="noopener">Website</a>';
-    var tel = telHref(p.phone);
-    if (tel) out += '<a class="cl-btn" href="' + tel + '">Call ' + esc(p.phone) + '</a>';
-    if (p.address) out += '<a class="cl-btn" href="https://www.google.com/maps/search/?api=1&amp;query=' +
-                          encodeURIComponent(p.name + ', ' + p.address) + '" target="_blank" rel="noopener">Directions</a>';
-    out += '</div>';
-    out += '<p class="cl-checked">Checked on its own site ' + esc(fmtDate(p.checked)) + '</p>';
-    return out + '</article>';
+    out += '<div class="card-actions"><a class="btn primary" href="' + esc(safeUrl(p.website)) + '" target="_blank" rel="noopener">' + icon(UI.web) + 'Website</a>';
+    if (tel) out += '<a class="btn" href="' + tel + '" title="Call ' + esc(p.phone) + '">' + icon(UI.phone) + 'Call</a>';
+    if (p.address) out += '<a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=' +
+                          encodeURIComponent(p.name + ', ' + p.address) + '" target="_blank" rel="noopener">' + icon(UI.go) + 'Directions</a>';
+    return out + '</div></div></article>';
   }
 
-  var results = document.getElementById('results');
-  var countEl = document.getElementById('count');
-  var clearBtn = document.getElementById('clearBtn');
-
+  var results = $('results'), countEl = $('count');
+  function columns(){ var w = results.clientWidth || 1200; return mq.matches ? 1 : Math.max(1, Math.floor((w + 14) / 344)); }
+  // How many of a kind show before "Show all": a taste of each when browsing, more once
+  // something is narrowing the list, everything when one kind is picked.
+  function limit(){
+    if (state.cat) return Infinity;
+    var some = activeFilters().length > 0;
+    return mq.matches ? (some ? 6 : 3) : columns() * (some ? 2 : 1);
+  }
+  var lastCols = 0;
   function renderResults(){
-    var list = PROGRAMS.filter(function(p){ return matches(p); });
+    var list = PROGRAMS.filter(function(p){ return matches(p); }), max = limit();
+    lastCols = columns();
     countEl.textContent = list.length === 1 ? '1 place' : list.length + ' places';
-    var active = state.cat || state.age || state.town || state.type || state.trial || state.sn || state.q;
-    clearBtn.hidden = !active;
     if (!list.length){
-      results.innerHTML = '<div class="cl-empty"><p>Nothing matches all of those filters.</p></div>';
+      results.innerHTML = '<div class="empty"><span class="brand-logo" aria-hidden="true">' + document.querySelector('.brand-logo').innerHTML + '</span>' +
+        'Nothing matches all of that. Drop a filter or try another word.<br><button type="button" class="btn" data-clear>Clear filters</button></div>';
       return;
     }
-    var html = '';
-    DATA.categories.forEach(function(c){
+    results.innerHTML = DATA.categories.map(function(c){
       var items = list.filter(function(p){ return p.category === c; }).sort(byPlace);
-      if (!items.length) return;
-      html += '<section class="cl-section" style="--c:' + (CATEGORY_COLORS[c] || '') + '">' +
-              '<h2><span class="dot" aria-hidden="true"></span>' + esc(c) + ' <span class="n">' + items.length + '</span></h2>' +
-              '<div class="cl-grid">' + items.map(card).join('') + '</div></section>';
-    });
-    results.innerHTML = html;
+      if (!items.length) return '';
+      var more = items.length > max + 1, all = !more || openCats[c];
+      return '<section class="cl-section" data-cat="' + esc(c) + '" style="--c:' + (CATEGORY_COLORS[c] || '') + '">' +
+        '<h2>' + badge(CATEGORY_ICONS[c] || UI.star) + '<span>' + esc(c) + ' <span class="n">' + items.length + '</span></span></h2>' +
+        '<div class="cl-grid">' + (all ? items : items.slice(0, max)).map(card).join('') + '</div>' +
+        (more ? '<button type="button" class="btn more-btn" aria-expanded="' + !!all + '">' + (all ? 'Show fewer' : 'Show all ' + items.length) +
+                '<span class="sr-only"> in ' + esc(c) + '</span>' + icon(UI.chev) + '</button>' : '') + '</section>';
+    }).join('');
   }
+  results.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-clear')){ clearAll(); search.focus(); return; }
+    if (b.classList.contains('row-open')){
+      var old = b.closest('.card'), id = old.getAttribute('data-id');
+      openRows[id] = !openRows[id];
+      var p = PROGRAMS.filter(function(x){ return x.id === id; })[0], box = document.createElement('div');
+      box.innerHTML = card(p);
+      old.parentNode.replaceChild(box.firstChild, old);
+      results.querySelector('[data-id="' + id + '"] .row-open').focus({preventScroll: true});
+      return;
+    }
+    if (b.classList.contains('more-btn')){
+      var c = b.closest('.cl-section').getAttribute('data-cat');
+      openCats[c] = !openCats[c];
+      renderResults();
+      var sec = Array.prototype.filter.call(results.children, function(s){ return s.getAttribute('data-cat') === c; })[0];
+      sec.querySelector('.more-btn').focus({preventScroll: true});
+      if (!openCats[c]) sec.scrollIntoView({block: 'start'});   // folded up: don't leave them further down the page
+    }
+  });
 
   // ---- the address bar keeps the filters, so a filtered view can be shared ----
   function writeHash(){
@@ -386,7 +538,7 @@ __SITE_HEADER__
   }
   function readHash(){
     var h = location.hash.replace(/^#/, '');
-    state = {cat: "", age: "", town: "", type: "", trial: false, sn: false, q: ""};
+    state = blank();
     h.split('&').forEach(function(kv){
       var i = kv.indexOf('='); if (i < 0) return;
       var k = kv.slice(0, i), v;
@@ -401,16 +553,67 @@ __SITE_HEADER__
     });
   }
 
+  // Phones: bring the picked tile or age into view inside its own row (never the page).
+  function showPicked(row, glide){
+    var b = row.querySelector('[aria-pressed="true"]');
+    if (!b || row.scrollWidth <= row.clientWidth) return;
+    var r = row.getBoundingClientRect(), c = b.getBoundingClientRect();
+    if (c.left >= r.left && c.right <= r.right) return;
+    row.scrollTo({left: row.scrollLeft + c.left - r.left - (r.width - c.width) / 2, behavior: glide && !calm() ? 'smooth' : 'auto'});
+  }
+
   function update(fromUser){
-    renderCatChips(); renderAgeChips(); renderTowns();
-    typeSel.value = state.type; trialChk.checked = state.trial; snChk.checked = state.sn;
-    if (search && search.value.trim() !== state.q) search.value = state.q;
+    updateTiles(); updateAges(); renderTowns(); renderActive();
+    showPicked(tiles, fromUser); showPicked(ageChips, fromUser);
+    typeSel.value = state.type;
+    trialChip.setAttribute('aria-pressed', String(state.trial));
+    snChip.setAttribute('aria-pressed', String(state.sn));
+    if (search.value.trim() !== state.q) search.value = state.q;
     renderResults();
+    showPill();
     if (fromUser) writeHash();
   }
+  renderAges();
   readHash();
   update(false);
-  window.addEventListener('hashchange', function(){ readHash(); update(false); });
+  window.addEventListener('hashchange', function(){ if (location.hash !== '#main'){ readHash(); update(false); } });
+  if (NK) NK.on(function(){ renderAges(); updateAges(); });
+  // The number of columns decides how many cards a section shows.
+  window.addEventListener('resize', function(){ if (columns() !== lastCols) renderResults(); });
+  (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(renderResults);
+
+  // One floating button. On a phone the results start below the screen, so once something
+  // is picked it says how many there are and leads down to them; far down the list it
+  // leads back up to the filters.
+  var pill = $('pill'), panel = $('filters'), foot = document.querySelector('.site-footer'), at = {};
+  function showPill(){
+    if (!pill) return;                       // the first draw comes before this part has run
+    var n = countEl.textContent, down = mq.matches && at.list === 'below' && activeFilters().length > 0;
+    var up = at.filters === 'above' && at.foot !== 'in';
+    pill.hidden = !down && !up;
+    pill.setAttribute('data-to', down ? 'list' : 'filters');
+    pill.innerHTML = down ? (n === '0 places' ? 'Nothing matches' : 'Show ' + n) + icon(DOWN) : icon(UP) + 'Filters';
+  }
+  function toResults(){
+    var line = countEl.parentNode;
+    line.scrollIntoView({block: 'start', behavior: calm() ? 'auto' : 'smooth'});
+    countEl.focus({preventScroll: true});
+  }
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var name = e.target === panel ? 'filters' : e.target === foot ? 'foot' : 'list';
+        at[name] = e.isIntersecting ? 'in' : e.boundingClientRect.top < 0 ? 'above' : 'below';
+      });
+      showPill();
+    }, {rootMargin: '0px 0px -76px 0px'});   // the phone's tab bar covers that much
+    [panel, foot, countEl].forEach(function(el){ io.observe(el); });
+  }
+  pill.addEventListener('click', function(){
+    if (pill.getAttribute('data-to') === 'list'){ toResults(); return; }
+    panel.scrollIntoView({block: 'start', behavior: calm() ? 'auto' : 'smooth'});
+    panel.focus({preventScroll: true});
+  });
 })();
 </script>
 </body>

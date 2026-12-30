@@ -102,26 +102,28 @@
 
   /* Explorer badges: one per kind of place on the map, lit by the first visit,
      with a second and third star at 3 and 10 visits. */
+  // k and i are the category's color and glyph, as on the map (CATEGORY_COLORS and
+  // CATEGORY_ICONS in index_template.html).
   var EXPLORE = [
-    { c: 'Parks & Playgrounds', label: 'Playground explorer' },
-    { c: 'Museums & Indoor Play', label: 'Museum explorer' },
-    { c: 'Libraries', label: 'Library explorer' },
-    { c: 'Nature & Zoos', label: 'Animal explorer' },
-    { c: 'Forest Preserves & Trails', label: 'Trail explorer' },
-    { c: 'Farms & Seasonal Fun', label: 'Farm explorer' },
-    { c: 'Splash Pads & Pools', label: 'Splash explorer' },
-    { c: 'Restaurants', label: 'Foodie explorer' },
-    { c: 'Skating', label: 'Skating explorer' },
-    { c: 'Active Play', label: 'Active play explorer' },
-    { c: 'Bowling & Arcades', label: 'Bowling explorer' },
-    { c: 'Mini Golf & Go-Karts', label: 'Mini golf explorer' }
+    { c: 'Parks & Playgrounds', label: 'Playground explorer', k: '#3F6B4F', i: '<path d="M2 4h20M5 4 3 21M19 4l2 17M9 4v11M15 4v11M6.5 15h11"/>' },
+    { c: 'Museums & Indoor Play', label: 'Museum explorer', k: '#8B5FBF', i: '<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/>' },
+    { c: 'Libraries', label: 'Library explorer', k: '#B5622E', i: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>' },
+    { c: 'Nature & Zoos', label: 'Animal explorer', k: '#5C7A3A', i: '<circle cx="5.5" cy="11" r="1.6"/><circle cx="9.5" cy="6" r="1.6"/><circle cx="14.5" cy="6" r="1.6"/><circle cx="18.5" cy="11" r="1.6"/><path d="M12 12c-3 0-5 3.2-5 5.2 0 1.6 1.3 2.3 2.7 2.3 1 0 1.5-.5 2.3-.5s1.3.5 2.3.5c1.4 0 2.7-.7 2.7-2.3 0-2-2-5.2-5-5.2z"/>' },
+    { c: 'Forest Preserves & Trails', label: 'Trail explorer', k: '#2E5339', i: '<path d="M12 2.5 6.5 10H9l-4 6h14l-4-6h2.5z" fill="currentColor"/><path d="M12 16v5.5"/>' },
+    { c: 'Farms & Seasonal Fun', label: 'Farm explorer', k: '#B08A1E', i: '<path d="M12 7c-2-1.5-6-1-7.5 2S4 17 7 19.5c1.6 1.3 3.4 1 5 0 1.6 1 3.4 1.3 5 0 3-2.5 4-7.5 2.5-10.5S14 5.5 12 7z"/><path d="M12 7c-1 3-1 9 0 12.5M12 7V3.5l2-1"/>' },
+    { c: 'Splash Pads & Pools', label: 'Splash explorer', k: '#3E86A0', i: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>' },
+    { c: 'Restaurants', label: 'Foodie explorer', k: '#C2417C', i: '<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/>' },
+    { c: 'Skating', label: 'Skating explorer', k: '#4A6FD1', i: '<path d="M5 3v10a2 2 0 0 0 2 2h10a3 3 0 0 0 3-3c0-1.1-.9-2-2-2l-6-1-1-6zM3 19h16a3 3 0 0 0 3-3M8 15v4M16 15v4"/>' },
+    { c: 'Active Play', label: 'Active play explorer', k: '#E06A2C', i: '<circle cx="12" cy="4" r="2"/><path d="M6 8l6 3 6-3M12 11v4l-3 3M12 15l3 3M3 21h18"/>' },
+    { c: 'Bowling & Arcades', label: 'Bowling explorer', k: '#C24E4E', i: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4a2 2 0 0 1 1.4-.6h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3A4 4 0 0 0 17.3 5z"/>' },
+    { c: 'Mini Golf & Go-Karts', label: 'Mini golf explorer', k: '#2E9E6B', i: '<path d="M8 20V3l9 4-9 4"/><ellipse cx="11" cy="20" rx="7" ry="1.6"/>' }
   ];
   function explorer(k){
     var by = {};
     Object.keys((k && k.visits) || {}).forEach(function(id){ var c = k.visits[id].c; by[c] = (by[c] || 0) + 1; });
     return EXPLORE.map(function(e){
       var n = by[e.c] || 0;
-      return { c: e.c, label: e.label, n: n, stars: n >= 10 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0 };
+      return { c: e.c, label: e.label, k: e.k, i: e.i, n: n, stars: n >= 10 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0 };
     });
   }
   function toggleVisit(venue){

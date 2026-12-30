@@ -6,11 +6,38 @@
 'use strict';
 var G = window.NaperGuide;
 if (!G) return;
-var T = G.TOOLS, esc = G.esc, $ = G.$, $$ = G.$$;
+var T = G.TOOLS, esc = G.esc, $ = G.$, $$ = G.$$, showPicked = G.showPicked;
 var SVGNS = 'http://www.w3.org/2000/svg';
 var DAY = 86400000;
 var URL_STAGE = '';
 try { URL_STAGE = new URLSearchParams(location.search).get('stage') || ''; } catch (e) {}
+
+// The child's initial and a few words, in the tool's head.
+function kidTag(el, k, text){
+  var tag = $('.tool-tag', el);
+  tag.classList.add('for-kid');
+  tag.innerHTML = '<span class="kid-dot" aria-hidden="true">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' + esc(text);
+  return tag;
+}
+// What a tool opens on. The ?stage= in the link that led here comes first (byStage maps
+// a stage to the tool's own value); or else the child saved on My kids, by their age in
+// months (byMonths), who is then named in the tool's head until something is changed.
+// Undefined when the tool has nothing for that age.
+function startAt(el, byStage, byMonths){
+  if (URL_STAGE) return byStage[URL_STAGE];
+  var k = NK && NK.current(), m = k ? qsMonths(k.birth) : null;
+  if (m === null || m < 0 || m >= 228) return undefined;
+  var at = byMonths ? byMonths(m) : byStage[qsStageFor(m).id];
+  if (at === undefined) return at;
+  var was = $('.tool-tag', el).textContent, tag = kidTag(el, k, 'Set for ' + k.name);
+  function back(e){
+    if (!e.target.closest('.tool-body') || !e.target.closest('input, select, button')) return;
+    tag.classList.remove('for-kid'); tag.classList.add('was-kid'); tag.textContent = was;
+    el.removeEventListener('change', back); el.removeEventListener('click', back);
+  }
+  el.addEventListener('change', back); el.addEventListener('click', back);
+  return at;
+}
 
 function pad(n){ return (n < 10 ? '0' : '') + n; }
 function isoDate(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -57,7 +84,7 @@ window.addEventListener('resize', function(){
     });
   }, 150);
 });
-function textW(str, size){ return String(str).length * size * 0.56 + 4; }   // rough width of Inter text
+function textW(str, size){ return String(str).length * size * 0.55 + 4; }   // rough width of the body font
 
 /* Horizontal range bars (weight gain, sleep, formula). Wide: labels in a left
    column. Narrow (or o.stacked): each label sits on its own line above its bar.
@@ -309,7 +336,10 @@ T['sleep-needs'] = function(el){
     '<p class="tool-src">Hours in 24 hours, from the CDC\'s table based on the American Academy of Sleep Medicine consensus. Hours include naps for babies, toddlers and preschoolers. Babies under 4 months have no official range.</p>';
   var sel = $('#sl-age', body), bed = $('#sl-bed', body);
   var SL_MAP = { newborn: '2', baby: 'inf', toddler: 'tod', preschool: 'pre', school: 'sch', teen: 'teen' };
-  if (SL_MAP[URL_STAGE]) sel.value = SL_MAP[URL_STAGE];
+  sel.value = startAt(el, SL_MAP, function(m){
+    var r = SLEEP.filter(function(x){ return m >= x.from && m < x.to; })[0];
+    return m < 4 ? '2' : r && r.id;
+  }) || sel.value;
   function draw(){
     var r = SLEEP.filter(function(x){ return x.id === sel.value; })[0];
     var out = $('#sl-out', body);
@@ -371,7 +401,8 @@ T['car-seat'] = function(el){
     '<p class="tool-src">Based on NHTSA and American Academy of Pediatrics advice and the Illinois Child Passenger Protection Act. Always follow your seat\'s manual and labels. A certified technician can check your install for free.</p>';
   var ins = ['#cs-y', '#cs-m', '#cs-w', '#cs-h', '#cs-out'].map(function(s){ return $(s, body); });
   var CS_MAP = { newborn: [0, 1], baby: [0, 6], toddler: [2, 0], preschool: [4, 0], school: [8, 0], teen: [13, 0] };
-  if (CS_MAP[URL_STAGE]){ ins[0].value = CS_MAP[URL_STAGE][0]; ins[1].value = CS_MAP[URL_STAGE][1]; }
+  var seatAge = startAt(el, CS_MAP, function(m){ return [Math.floor(m / 12), m % 12]; });
+  if (seatAge){ ins[0].value = seatAge[0]; ins[1].value = seatAge[1]; }
   function draw(){
     var age = (+ins[0].value || 0) + (+ins[1].value || 0) / 12;
     var w = +ins[2].value || null, ht = +ins[3].value || null, outgrown = ins[4].value;
@@ -509,10 +540,12 @@ T['home-check'] = function(el){
     b.addEventListener('click', function(){
       cur = b.dataset.room; save();
       $$('.age-scroller button', body).forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      showPicked(b.parentNode, true);
       draw();
     });
   });
   draw();
+  showPicked($('.age-scroller', body));
 };
 
 /* ================================================= milestone checklist
@@ -1187,28 +1220,56 @@ T['milestones'] = function(el){
   var body = G.toolShell(el, 'milestones', 'Milestone checklist', 'Checklist');
   var saved = G.store('naperguide_ms') || {};
   var MS_MAP = { newborn: '2m', baby: '6m', toddler: '18m', preschool: '48m' };
-  var cur = MS_MAP[URL_STAGE] || saved.age || MILESTONES[0].id;
-  var checks = saved.checks || {};
+  // With a child saved on My kids, the ticks are that child's and are the same ones as in
+  // the game there. With none, they stay in naperguide_ms.
+  var k = NK && NK.current(), checks = saved.checks || {};
+  function kidAge(){   // the last checklist age the child has reached
+    var mo = k ? qsMonths(k.birth) : null, id = '';
+    if (mo !== null && mo >= 0 && mo < 72) MILESTONES.forEach(function(m){ if (parseInt(m.id, 10) <= Math.max(mo, 2)) id = m.id; });
+    return id;
+  }
+  function ticked(key){ return k ? !!k.done['ms:' + key] : !!checks[key]; }
+  var cur = MS_MAP[URL_STAGE] || kidAge() || saved.age || MILESTONES[0].id;
   body.innerHTML = '<p style="margin:0 0 8px">Pick an age, then tick what your child does. If your child was born early, ask your pediatrician which age to use.</p>' +
     '<div class="age-scroller" role="group" aria-label="Age">' + MILESTONES.map(function(m){
       return '<button type="button" data-age="' + m.id + '" aria-pressed="' + (m.id === cur) + '">' + m.label + '</button>';
-    }).join('') + '</div><div id="ms-list"></div><div id="ms-sum" aria-live="polite"></div>' +
-    '<p class="tool-src">Milestones paraphrased from the CDC\'s checklists, which list what at least 3 in 4 children do by each age. The How to help ideas are our own words, adapted from the CDC\'s tips for each age. Ticks are saved only in this browser. This is not a screening test: your pediatrician does formal screening at checkups.</p>';
+    }).join('') + '</div><div id="ms-old"></div><div id="ms-list"></div><div id="ms-sum" aria-live="polite"></div>' +
+    '<p class="tool-src">Milestones paraphrased from the CDC\'s checklists, which list what at least 3 in 4 children do by each age. The How to help ideas are our own words, adapted from the CDC\'s tips for each age. Ticks are saved only in this browser, and with a child added on My kids they count there too. This is not a screening test: your pediatrician does formal screening at checkups.</p>';
   function draw(){
     var m = MILESTONES.filter(function(x){ return x.id === cur; })[0];
     var html = '';
+    k = NK && NK.current();   // ticks since the last draw
     MS_DOMAINS.forEach(function(d){
       if (!m[d.id] || !m[d.id].length) return;
       html += '<div class="ms-domain"><h4><i style="background:' + d.color + '"></i>' + d.label + '</h4><ul class="ms-list">' +
         m[d.id].map(function(text, i){
           var key = m.id + ':' + d.id + ':' + i;
-          return '<li><label><input type="checkbox" data-k="' + key + '"' + (checks[key] ? ' checked' : '') + '><span>' + esc(text) + '</span></label>' + msHelpHtml(m.id, d.id, i) + '</li>';
+          return '<li><label><input type="checkbox" data-' + (k ? 'kk="ms:' : 'k="') + key + '"' + (ticked(key) ? ' checked' : '') + '><span>' + esc(text) + '</span></label>' + msHelpHtml(m.id, d.id, i) + '</li>';
         }).join('') + '</ul></div>';
     });
     html += msCdcLink(m.id, m.label);
     $('#ms-list', body).innerHTML = html;
-    $$('#ms-list input', body).forEach(function(i){ i.addEventListener('change', function(){ checks[i.dataset.k] = i.checked; save(); sum(); }); });
+    $('#ms-list', body).classList.toggle('star-ticks', !!k);
+    if (k) qsBindChecks($('#ms-list', body), 'milestones', sum);
+    else $$('#ms-list input', body).forEach(function(i){ i.addEventListener('change', function(){ checks[i.dataset.k] = i.checked; save(); sum(); }); });
     sum();
+  }
+  // Ticked here before the child was added: offer to move them over.
+  function drawOld(){
+    var old = k ? Object.keys(checks).filter(function(x){ return checks[x]; }) : [], box = $('#ms-old', body);
+    box.innerHTML = !old.length ? '' : '<p class="note-box note-kid">You ticked ' + old.length + (old.length === 1 ? ' milestone' : ' milestones') + ' here before adding ' + esc(k.name) +
+      '. <button type="button" class="link-btn">Add ' + (old.length === 1 ? 'it' : 'them') + ' to ' + esc(k.name) + '\u2019s</button></p>';
+    if (old.length) $('button', box).addEventListener('click', function(){
+      var st = NK.load(), to = NK.current(st), d = isoDate(today());
+      old.forEach(function(x){ if (!to.done['ms:' + x]) to.done['ms:' + x] = d; });
+      checks = {}; save(); NK.save(st, 'milestones'); show();
+    });
+  }
+  function show(){
+    k = NK && NK.current();
+    if (k) kidTag(el, k, 'For ' + k.name);
+    else { var tag = $('.tool-tag', el); tag.classList.remove('for-kid'); tag.textContent = 'Checklist'; }
+    drawOld(); draw();
   }
   function sum(){
     var all = $$('#ms-list input', body), done = all.filter(function(i){ return i.checked; }).length;
@@ -1223,10 +1284,13 @@ T['milestones'] = function(el){
     b.addEventListener('click', function(){
       cur = b.dataset.age; save();
       $$('.age-scroller button', body).forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      showPicked(b.parentNode, true);
       draw();
     });
   });
-  draw();
+  show();
+  showPicked($('.age-scroller', body));
+  if (NK) NK.on(function(source){ if (source !== 'milestones') show(); });
 };
 
 /* ================================================= timeline helper
@@ -1424,7 +1488,10 @@ var VC_AVGMAP = { u1: 'v0', a1: 'v1', a2: 'v1', a34: 'v1', a511: 'v2', a1217: 'v
 var VC_STAGE = { newborn: 'u1', baby: 'u1', toddler: 'a1', preschool: 'a34', school: 'a511', teen: 'a1217' };
 T['visit-compare'] = function(el){
   var body = G.toolShell(el, 'visit-compare', 'Checkups: recommended vs. what really happens', 'Compare');
-  var cur = VC_STAGE[URL_STAGE] || 'u1';
+  var cur = startAt(el, VC_STAGE, function(m){
+    var y = Math.floor(m / 12);
+    return y < 1 ? 'u1' : y < 2 ? 'a1' : y < 3 ? 'a2' : y < 5 ? 'a34' : y < 12 ? 'a511' : y < 18 ? 'a1217' : 'a1821';
+  }) || 'u1';
   body.innerHTML = '<div class="field-row"><label class="field">Your child\'s age<select id="vc-age">' +
     VC_AGES.map(function(a){ return '<option value="' + a.id + '"' + (a.id === cur ? ' selected' : '') + '>' + a.label + '</option>'; }).join('') +
     '</select></label></div><div id="vc-out" aria-live="polite"></div>' +
@@ -1580,9 +1647,10 @@ var SCREENS = [
 var SC_MAP = { newborn: [0], baby: [0], toddler: [1, 2], preschool: [2], school: [3], teen: [3] };
 T['screen-plan'] = function(el){
   var body = G.toolShell(el, 'screen-plan', 'Screen time by age: two views', 'Compare');
+  var rows = startAt(el, SC_MAP, function(m){ return [m < 18 ? 0 : m < 24 ? 1 : m < 72 ? 2 : 3]; }) || [];
   body.innerHTML = '<div class="table-wrap"><table class="screen-compare"><thead><tr><th>Age</th><th>American Academy of Pediatrics</th><th>2026 federal advisory</th></tr></thead><tbody>' +
     SCREENS.map(function(r, i){
-      var on = (SC_MAP[URL_STAGE] || []).indexOf(i) >= 0;
+      var on = rows.indexOf(i) >= 0;
       return '<tr' + (on ? ' class="is-current"' : '') + '><th scope="row" style="color:' + r.color + '">' + esc(r.ages) + '</th><td data-label="American Academy of Pediatrics">' + esc(r.aap) + '</td><td data-label="2026 federal advisory">' + esc(r.sg) + '</td></tr>';
     }).join('') + '</tbody></table></div>' +
     '<p class="tool-src">AAP column: its long-standing advice for young children on HealthyChildren.org and its 2026 policy, which focuses on content and habits rather than hours. Federal column: the May 2026 advisory on screen use from the Surgeon General\'s office. Both say to keep devices out of bedrooms at night and to make a family media plan.</p>';
@@ -1900,7 +1968,7 @@ var RF_STAGES = [
 var RF_MAP = { newborn: 's1', baby: 's1', toddler: 's4' };
 T['recipe-finder'] = function(el){
   var body = G.toolShell(el, 'recipe-finder', 'Recipes for your baby\'s age', 'Finder');
-  var cur = RF_MAP[URL_STAGE] || 's1';
+  var cur = startAt(el, RF_MAP, function(m){ return m < 6 || m >= 36 ? undefined : m < 7 ? 's1' : m < 9 ? 's2' : m < 12 ? 's3' : 's4'; }) || 's1';
   var recipes = $$('.recipe[data-stage]');
   body.innerHTML = seg('Age', RF_STAGES.map(function(r){ return [r[0], r[1]]; }), cur) +
     '<div class="rf-out" aria-live="polite"></div>';
@@ -1959,7 +2027,7 @@ var PF_STAGES = [
 var PF_MAP = { pregnancy: 'newborn', newborn: 'newborn', baby: 'baby', toddler: 'toddler', preschool: 'preschool', school: 'school', teen: 'teen' };
 T['play-finder'] = function(el){
   var body = G.toolShell(el, 'play-finder', 'Toys and activities by age', 'Finder');
-  var cur = PF_MAP[URL_STAGE] || 'baby';
+  var cur = startAt(el, PF_MAP) || 'baby';
   body.innerHTML = seg('Age', PF_STAGES.map(function(s){ return [s.id, s.label]; }), cur) +
     '<div class="pf-out" aria-live="polite"></div>';
   var out = $('.pf-out', body);
@@ -1988,17 +2056,17 @@ var QS_KEY = 'nk-quests';
 // Child stages, in months from birth (site.json's stage ages and colors).
 var QS_STAGES = [
   { id: 'newborn', label: 'Newborn', ages: '0-3 months', from: 0, to: 3, color: '#2F7E98',
-    icon: '<circle cx="12" cy="9" r="4"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>' },
+    icon: '<path d="M12 2.5V4M9.3 7.3C9.3 5.4 10.4 4 12 4s2.7 1.4 2.7 3.3M7.8 7.3h8.4M8.7 7.3v2L8 11.3v7.2A2.5 2.5 0 0 0 10.5 21h3a2.5 2.5 0 0 0 2.5-2.5v-7.2l-.7-2v-2M8 13h3M8 16.5h3"/>' },
   { id: 'baby', label: 'Baby', ages: '3-12 months', from: 3, to: 12, color: '#B26B12',
-    icon: '<circle cx="12" cy="8" r="3.5"/><path d="M7 21v-4a5 5 0 0 1 10 0v4M9 14l-3 2M15 14l3 2"/>' },
+    icon: '<path d="M7.9 6.6A2.7 2.7 0 1 0 5.2 10M16.1 6.6A2.7 2.7 0 1 1 18.8 10"/><circle cx="12" cy="13.2" r="7.5"/><ellipse cx="12" cy="15.7" rx="2.7" ry="2.1"/><path d="M9.2 11.8h.01M14.8 11.8h.01" stroke-width="2.6"/>' },
   { id: 'toddler', label: 'Toddler', ages: '1-3 years', from: 12, to: 36, color: '#7A4FB0',
-    icon: '<circle cx="12" cy="5.5" r="2.5"/><path d="M12 9v6M8 12l4-2 4 2M9 21l3-6 3 6"/>' },
+    icon: '<path d="M6.1 9.9A4.2 4.2 0 1 1 14 8.3c0 1.5-.5 2.6-1.3 3.6 2.5.3 5.2-.2 7.6-2.4.5 1.3.7 2.5.7 3.7 0 4.5-3.7 7.3-8.9 7.3-5 0-8.6-2.2-8.6-5.8 0-1.9 1-3.7 2.6-4.8z"/><path d="M5.9 8.2 2.6 9.3l3.2 1.2M9.4 7.7h.01" /><path d="M10 15.5c1.5 1.2 3.7 1.3 5.5.3"/>' },
   { id: 'preschool', label: 'Preschool', ages: '3-5 years', from: 36, to: 72, color: '#3F6B4F',
-    icon: '<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>' },
+    icon: '<path d="M13 2.5 19 9l-7 8-5.5-8zM13 2.5 12 17M6.5 9H19M12 17c1.2 1.9-2.2 2.4-1 4.7"/>' },
   { id: 'school', label: 'School age', ages: '6-12 years', from: 72, to: 156, color: '#A8552A',
-    icon: '<path d="M3 8l9-4 9 4-9 4-9-4zM7 10v5c3 2 7 2 10 0v-5"/>' },
+    icon: '<path d="M6 10.5a6 6 0 0 1 12 0V19a1.8 1.8 0 0 1-1.8 1.8H7.8A1.8 1.8 0 0 1 6 19zM9.5 5V4A1.5 1.5 0 0 1 11 2.5h2A1.5 1.5 0 0 1 14.5 4v1M9 20.5V15.5h6v5M9.5 10.8h5"/>' },
   { id: 'teen', label: 'Teens', ages: '13-18 years', from: 156, to: 228, color: '#2E5D8A',
-    icon: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>' }
+    icon: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><path d="M4 14.5h1.7A1.3 1.3 0 0 1 7 15.8v3.4a1.3 1.3 0 0 1-1.3 1.3A1.7 1.7 0 0 1 4 18.8zM20 14.5h-1.7a1.3 1.3 0 0 0-1.3 1.3v3.4a1.3 1.3 0 0 0 1.3 1.3 1.7 1.7 0 0 0 1.7-1.7z"/>' }
 ];
 // Which stage each CDC checklist age belongs to.
 var QS_MS_STAGE = { '2m': 'newborn', '4m': 'baby', '6m': 'baby', '9m': 'baby', '12m': 'baby',
@@ -2053,6 +2121,13 @@ var QS_TASKS = [
   { id: 'tn-12th', stage: 'teen', at: 204, title: '12th grade shot check done', href: 'vaccines.html' },
   { id: 'tn-yearly', stage: 'teen', at: 180, title: 'A yearly checkup every year as a teen', href: 'well-child-visits.html' }
 ];
+/* For the hub (guide.js): the next to-do on a child's list, due around now or after. */
+window.NaperQuests = { next: function(k){
+  var m = k ? qsMonths(k.birth) : null;
+  if (m === null) return null;
+  var t = QS_TASKS.filter(function(x){ return x.at >= m - 1 && !k.done['t:' + x.id]; }).sort(function(a, b){ return a.at - b.at; })[0];
+  return t ? { title: t.title, href: t.href, soon: t.at <= m + 1 } : null;
+} };
 
 /* Transition quests. from/to: the age window (months) the sources give.
    steps: checked off once. log: a day-by-day record (each day is its own
@@ -2062,6 +2137,7 @@ var QS_TASKS = [
 var QS_ALLERGENS = ['Peanut', 'Egg', 'Dairy (like yogurt)', 'Wheat', 'Soy', 'Sesame', 'Tree nuts', 'Fish', 'Shellfish'];
 var QS_QUESTS = [
   { id: 'solids', title: 'First foods and the food passport', window: 'around 6 months', from: 4, to: 12,
+    icon: '<path d="M3.5 12h17c0 5-3.5 8-8.5 8s-8.5-3-8.5-8z"/><path d="M13.5 12 18.2 4M8 8.5c0-1.6 1.5-1.6 1.5-3.2"/>',
     href: 'starting-solids.html', more: 'Read the full guide to starting solids',
     intro: 'Most babies are ready for solids around 6 months, and never before 4 months. Solids add to breast milk or formula at first; they don\'t replace it.',
     steps: [
@@ -2082,6 +2158,7 @@ var QS_QUESTS = [
     ],
     foods: true },
   { id: 'cup', title: 'Bottle to cup', window: 'a cup from 6 months, bottle-free by 12 to 18 months', from: 6, to: 24,
+    icon: '<path d="M5 5.5h11.5V17a3.5 3.5 0 0 1-3.5 3.5H8.5A3.5 3.5 0 0 1 5 17z"/><path d="M16.5 9h1a3 3 0 0 1 0 6h-1M5 10.5h11.5"/>',
     href: 'feeding-your-baby.html', more: 'Read more about feeding your baby',
     intro: 'Babies can start practicing with a cup when solids start, around 6 months. The AAP suggests finishing with the bottle sometime between 12 and 18 months, and drinking from an open cup by about age 2.',
     steps: [
@@ -2100,6 +2177,7 @@ var QS_QUESTS = [
     ],
     log: { unit: 'day', measures: [{ id: 'bottles', label: 'Bottles today', better: 'lower', max: 20 }] } },
   { id: 'sleep', title: 'Falling asleep on their own (the checking method)', window: 'from about 6 months', from: 6, to: 24,
+    icon: '<path d="M20 14.3A8.2 8.2 0 1 1 9.7 4 6.6 6.6 0 0 0 20 14.3z"/><path d="M15.5 4.5h4l-4 4.5h4"/>',
     href: 'safe-sleep.html', more: 'Read the safe sleep guide',
     intro: 'Sleep training is optional, and no single method is the right one. This quest follows graduated extinction (the "checking" or Ferber method): you leave the room and check in briefly after longer and longer waits. Many experts suggest waiting until at least 6 months. Plan for at least 3 nights; night 2 is often the hardest.',
     steps: [
@@ -2130,6 +2208,7 @@ var QS_QUESTS = [
         (n > 3 ? ' (After night 3, each wait grows by a couple of minutes a night.)' : '') + (n === 2 ? ' Night 2 is often the hardest. Hang in there.' : '');
     } } },
   { id: 'pacifier', title: 'Goodbye, pacifier', window: 'cut back after 1, stop by 3', from: 12, to: 48,
+    icon: '<ellipse cx="12" cy="11.3" rx="8.7" ry="3.7"/><path d="M9.6 7.7C8.9 5 9.9 2.8 12 2.8s3.1 2.2 2.4 4.9M9.2 14.9a3.7 3.7 0 1 0 5.6 0"/>',
     href: 'baby-teeth.html', more: 'Read more about baby teeth',
     intro: 'Under age 1, a pacifier at sleep time lowers the risk of SIDS, so this quest is for toddlers. Pediatric dentists suggest cutting back after 12 months and stopping by 36 months, because longer use can affect how teeth line up. There\'s no set number of days: go at your child\'s pace, and log each day to see the trend.',
     steps: [
@@ -2154,6 +2233,7 @@ var QS_QUESTS = [
       { id: 'sleep', label: 'Minutes to fall asleep', better: 'lower', max: 300 }
     ] } },
   { id: 'bed', title: 'Crib to big-kid bed', window: 'at about 35 inches tall, or once they climb out', from: 18, to: 48,
+    icon: '<path d="M3 19.5V5.5M3 16.5h18M21 19.5v-5a3.5 3.5 0 0 0-3.5-3.5H11.5v5.5"/><circle cx="7.2" cy="12.7" r="1.9"/>',
     cue: 'Watch for 35 inches or climbing out',
     href: 'home-safety.html', more: 'Read the home safety guide',
     intro: 'It\'s time to move to a bed when your child is about 35 inches (89 cm) tall, when the crib rail is lower than three-quarters of their height, or when they can climb out. Height and climbing matter more than age.',
@@ -2173,6 +2253,7 @@ var QS_QUESTS = [
     ],
     log: { unit: 'night', measures: [{ id: 'outs', label: 'Times out of bed', better: 'lower', max: 100 }] } },
   { id: 'potty', title: 'Potty training', window: 'between 2 and 3 years', from: 18, to: 48,
+    icon: '<path d="M4.5 11h15c0 2.9-1.3 4.9-3.5 5.9l.9 3.6H7.1l.9-3.6c-2.2-1-3.5-3-3.5-5.9z"/><path d="M7.5 11V6.8a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3V11"/>',
     href: 'toilet-training.html', more: 'Read the full guide to toilet training',
     intro: 'Bladder and bowel control often starts between 18 and 24 months; in the U.S. most children start training between 2 and 3 and are trained by 4. Readiness matters more than age.',
     steps: [
@@ -2221,6 +2302,8 @@ function qsWhen(mo){
   var y = mo / 12;
   return (y % 1 ? Math.floor(y) + '½' : y) + ' years';
 }
+// A quest's icon on the color of the age it usually starts at.
+function qsIcon(q){ return '<span class="ic" style="--c:' + qsStageFor(q.from).color + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + q.icon + '</svg></span>'; }
 function qsUid(){ return 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
 // The children's saved data lives in ../kids.js (NaperKids), shared with the
 // header, the map and My kids; it also checks the shape of an imported file.
@@ -2238,6 +2321,8 @@ T['quests'] = function(el){
     '<div class="qs-kids" id="qs-kids"></div>' +
     '<form class="qs-form" id="qs-form" hidden></form>' +
     '<div id="qs-hero"></div>' +
+    '<section class="kt" id="kidsToday" aria-live="polite" hidden></section>' +
+    '<div id="qs-stages"></div>' +
     '<div class="qs-tabs">' + seg('View', [['ach', 'Achievements'], ['quests', 'Transition quests']], view) + '</div>' +
     '<div id="qs-main"></div>' +
     '<details class="qs-data" id="qs-data"><summary>Where your progress is saved</summary>' +
@@ -2280,11 +2365,12 @@ T['quests'] = function(el){
   function drawKids(){
     var html = st.kids.map(function(k){
       return '<button type="button" class="qs-kid" data-kid="' + esc(k.id) + '" aria-pressed="' + (k.id === st.cur) + '">' +
-        '<span class="qs-kid-dot" aria-hidden="true">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' + esc(k.name) + '</button>';
+        '<span class="kid-dot" aria-hidden="true">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' + esc(k.name) + '</button>';
     }).join('');
     html += '<button type="button" class="qs-kid qs-kid-add" id="qs-add">+ Add a child</button>';
     if (kid()) html += '<button type="button" class="link-btn qs-edit" id="qs-editbtn">Edit</button>';
     $('#qs-kids', body).innerHTML = html;
+    $('#qs-kids', body).hidden = !st.kids.length;   // with no child yet, the panel below has the form
     $$('[data-kid]', body).forEach(function(b){ b.addEventListener('click', function(){ st.cur = b.dataset.kid; editing = false; save(); drawAll(); }); });
     $('#qs-add', body).addEventListener('click', function(){ openForm(null); });
     var eb = $('#qs-editbtn', body); if (eb) eb.addEventListener('click', function(){ openForm(kid()); });
@@ -2312,14 +2398,55 @@ T['quests'] = function(el){
       e.preventDefault();
       var name = $('#qs-name', f).value.trim(), birth = $('#qs-birth', f).value;
       if (!name || !parseIso(birth)) return;
-      if (k){ k.name = name; k.birth = birth; }
-      else { var nk = { id: qsUid(), name: name, birth: birth, done: {}, logs: {}, foods: [], visits: {} }; st.kids.push(nk); st.cur = nk.id; stageSel = ''; }
+      if (!k){ f.hidden = true; addKid(name, birth); return; }
+      k.name = name; k.birth = birth;
       save(); editing = false; f.hidden = true; drawAll();
-      if (!k) toast('Welcome, ' + name + '! Your first quests are ready.');
     };
   }
+  function addKid(name, birth){
+    var nk = { id: qsUid(), name: name, birth: birth, done: {}, logs: {}, foods: [], visits: {} };
+    st.kids.push(nk); st.cur = nk.id; stageSel = ''; editing = false;
+    save(); drawAll();
+    toast('Welcome, ' + name + '! Your first quests are ready.');
+  }
 
-  /* ---------- hero: who, how old, level, stage badges */
+  /* ---------- the child's sky: who, how old, level, and a star for every achievement */
+  var STAR_D = 'M32 12l5.9 12.6 13.8 1.7-10.2 9.5 2.6 13.7L32 42.8l-12.1 6.7 2.6-13.7-10.2-9.5 13.8-1.7z';
+  function starAt(x, y, s, cls){ return '<path class="' + cls + '" d="' + STAR_D + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s + ') translate(-32 -32)"/>'; }
+  // Where star i goes: of a few random spots, the one farthest from the stars already out,
+  // so they never bunch up. The "random" is always the same, so a star keeps its place.
+  var spots = [], seed = 4711;
+  function rand(){ seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+  function spot(i){
+    while (spots.length <= i){
+      var best, far = -1;
+      for (var c = 0; c < 24; c++){
+        var x = rand(), y = rand(), d = 9;
+        spots.forEach(function(p){ d = Math.min(d, Math.pow((p[0] - x) * 4.6, 2) + Math.pow(p[1] - y, 2)); });   // the field is about 4.6 times as wide as it is tall
+        if (d > far){ far = d; best = [x, y]; }
+      }
+      spots.push(best);
+    }
+    return spots[i];
+  }
+  // n stars, up to 240; every tenth one, a new level, is a big one.
+  function skyField(n){
+    var s = '', fit = Math.min(1, Math.sqrt(70 / Math.max(n, 1)));
+    for (var i = 1; i <= Math.min(n, 240); i++){
+      var p = spot(i - 1), big = i % 10 === 0;
+      s += '<svg x="' + (3 + 94 * p[0]).toFixed(1) + '%" y="' + (11 + 78 * p[1]).toFixed(1) + '%" overflow="visible">' +
+        starAt(0, 0, ((big ? 0.7 : [0.3, 0.44, 0.36][i % 3]) * fit).toFixed(2), (big ? 'big' : i % 4 === 1 ? 'pale' : '') + (i === n ? ' newest' : '')) + '</svg>';
+    }
+    return '<svg class="qs-field" aria-hidden="true">' + s + '</svg>';
+  }
+  // Ten stars on a dotted line: how far to the next level.
+  function nextLevel(into){
+    var pts = [], s = '';
+    for (var i = 0; i < 10; i++) pts.push([15 + i * 30, 16 + [4, -4, 1, 6, -2, -6, 3, 5, -3, 0][i]]);
+    s += '<path class="line" d="M' + pts.map(function(p){ return p.join(' '); }).join('L') + '"/>';
+    pts.forEach(function(p, i){ s += starAt(p[0], p[1], i === 9 ? 0.5 : 0.38, i < into ? 'on' : 'off'); });
+    return '<svg class="qs-next" viewBox="0 0 304 32" role="img" aria-label="' + into + ' of 10 stars to the next level">' + s + '</svg>';
+  }
   function badge(s, k, m){
     var keys = stageItems(s.id), done = countDone(k, keys), pct = keys.length ? done / keys.length : 0;
     var r = 24, C = 2 * Math.PI * r, now = k && m !== null && qsStageFor(m).id === s.id;
@@ -2329,33 +2456,53 @@ T['quests'] = function(el){
     return '<button type="button" class="qs-badge' + (future ? ' later' : '') + '" data-stage="' + s.id + '" aria-pressed="' + (s.id === stageSel) + '" style="--stage:' + s.color + '" ' +
       'aria-label="' + esc(s.label + ': ' + done + ' of ' + keys.length + ' achievements') + '">' +
       '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="' + r + '" class="qs-ring-bg"/>' +
-      '<circle cx="30" cy="30" r="' + r + '" class="qs-ring" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 30 30)"/>' +
+      (done ? '<circle cx="30" cy="30" r="' + r + '" class="qs-ring" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 30 30)"/>' : '') +
       '<circle cx="30" cy="30" r="17" class="qs-core' + (pct >= 1 ? ' full' : '') + '"/>' +
-      '<g transform="translate(20 20) scale(.84)" class="qs-ico">' + s.icon + '</g></svg>' +
-      '<span class="qs-badge-name">' + s.label + (now ? ' <em>now</em>' : '') + '</span>' +
+      '<g transform="translate(18.6 18.6) scale(.95)" class="qs-ico">' + s.icon + '</g></svg>' +
+      '<span class="qs-badge-t"><span class="qs-badge-name">' + s.label + (now ? ' <em>Now</em>' : '') + '</span>' +
       '<span class="qs-stars">' + starTxt + '</span>' +
-      '<span class="qs-badge-n">' + done + '/' + keys.length + '</span></button>';
+      '<span class="qs-badge-n">' + done + ' of ' + keys.length + '</span></span></button>';
   }
   function drawHero(){
     var k = kid(), m = k ? qsMonths(k.birth) : null, h = '';
     if (!k){
-      h = '<div class="qs-empty"><p class="qs-empty-h">Turn growing up into a game you play together.</p>' +
-        '<p>Add your child by name or nickname and birth date. You\'ll get the milestones, checkups and big steps for their age as achievements to unlock, ' +
-        'with the date you checked each one, and quests for transitions like starting solids or saying goodbye to the pacifier. You can add more than one child.</p>' +
-        '<button type="button" class="qs-btn" id="qs-start">Add your first child</button></div>';
+      h = '<div class="qs-sky qs-first">' + skyField(26) + '<div class="qs-who"><h2 class="qs-name">Turn growing up into a game you play together</h2>' +
+        '<p>Every first, every checkup and every place you explore adds a star to your child\'s sky.</p>' +
+        '<form class="qs-firstform" id="qs-first"><label class="field">Name or nickname<input type="text" name="name" maxlength="40" autocomplete="off" required></label>' +
+        '<label class="field">Birth date<input type="date" name="birth" max="' + isoDate(today()) + '" required></label>' +
+        '<button type="submit" class="btn star">Add your child</button></form>' +
+        '<p class="qs-private">It stays on this device. No account, and nothing is sent to us.</p></div></div>' +
+        '<ul class="qs-perks">' + [
+          ['<path d="M4 7l2 2 3.5-4M4 17l2 2 3.5-4M13 7h7M13 17h7"/>', 'Milestones to tick off', 'What most children do by each age, with an everyday way to help each one along.'],
+          ['<rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M8.5 3v4M15.5 3v4M4 10.5h16M9 15.5l2 2 4-4"/>', 'What\'s due now', 'Checkups, shots and school deadlines for your child\'s age, when they come up.'],
+          ['<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', 'Places you explore', 'Mark places on the map as visited and collect a badge for each kind.']
+        ].map(function(p){ return '<li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + p[0] + '</svg></span><div><strong>' + p[1] + '</strong><span>' + p[2] + '</span></div></li>'; }).join('') + '</ul>' +
+        '<h3 class="qs-peek">A look at what\'s inside</h3><p class="qs-small">Open any age. You can tick things off once your child is added.</p>';
     } else {
-      var n = totalUnlocked(k), level = 1 + Math.floor(n / 10), into = n % 10;
-      h = '<div class="qs-hero"><div class="qs-level" aria-label="Level ' + level + '"><span>Level</span><strong>' + level + '</strong></div>' +
-        '<div class="qs-who"><div class="qs-name">' + esc(k.name) + '</div><div class="qs-age">' + esc(qsAgeText(m)) + (m !== null && m >= 0 ? ' &middot; ' + qsStageFor(m).label + ' stage' : '') + '</div>' +
-        '<div class="ms-progress" title="' + into + ' of 10 to the next level"><span style="width:' + (into * 10) + '%"></span></div>' +
-        '<div class="qs-age">' + n + ' achievement' + (n === 1 ? '' : 's') + ' unlocked &middot; ' + (10 - into) + ' to level ' + (level + 1) + '</div></div></div>';
+      var n = totalUnlocked(k), level = 1 + Math.floor(n / 10), into = n % 10, left = 10 - into;
+      h = '<div class="qs-sky">' + skyField(n) +
+        '<div class="qs-level"><svg viewBox="8 8 48 46" aria-hidden="true"><path d="' + STAR_D + '"/></svg><span class="sr-only">Level</span><strong>' + level + '</strong></div>' +
+        '<div class="qs-who"><h2 class="qs-name">' + esc(k.name) + '</h2><p class="qs-age">' + esc(qsAgeText(m)) + (m !== null && m >= 0 ? ' &middot; ' + qsStageFor(m).label : '') + '</p>' + nextLevel(into) +
+        '<p class="qs-age">' + (n ? 'Level ' + level + ', with ' + n + (n === 1 ? ' star' : ' stars') + '. ' + left + ' more to level ' + (level + 1) + '.' : 'Level 1. ' + left + ' stars to level 2.') + '</p></div>' +
+        (n ? '' : '<p class="qs-dark">Every achievement adds a star to ' + esc(k.name) + '\u2019s sky.</p>') + '</div>';
     }
     if (!stageSel) stageSel = qsStageFor(m).id;
-    h += '<div class="qs-badges" role="group" aria-label="Stages">' + QS_STAGES.map(function(s){ return badge(s, k, m); }).join('') + '</div>';
     $('#qs-hero', body).innerHTML = h;
-    var sb = $('#qs-start', body); if (sb) sb.addEventListener('click', function(){ openForm(null); });
+    var row = $('.qs-badges', body), at = row ? row.scrollLeft : 0;
+    $('#qs-stages', body).innerHTML = '<div class="qs-badges" role="group" aria-label="Ages">' + QS_STAGES.map(function(s){ return badge(s, k, m); }).join('') + '</div>';
+    row = $('.qs-badges', body); row.scrollLeft = at; showPicked(row);
+    var first = $('#qs-first', body);
+    if (first) first.addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = first.elements.name.value.trim(), birth = first.elements.birth.value;
+      if (name && parseIso(birth)) addKid(name, birth);
+    });
     $$('.qs-badge', body).forEach(function(b){
-      b.addEventListener('click', function(){ stageSel = b.dataset.stage; if (view !== 'ach') setView('ach'); else { drawHero(); drawMain(); } });
+      b.addEventListener('click', function(){
+        stageSel = b.dataset.stage;
+        if (view !== 'ach') setView('ach'); else { drawHero(); drawMain(); }
+        var now = $('.qs-badge[aria-pressed="true"]', body); if (now) now.focus({ preventScroll: true });   // the row was redrawn
+      });
     });
   }
 
@@ -2421,13 +2568,13 @@ T['quests'] = function(el){
     var tasks = QS_TASKS.filter(function(t){ return t.stage === s.id; });
     html += '<h5 class="qs-sec">Parent to-dos</h5><ul class="qs-list">' + tasks.map(function(t){
       var soon = k && m !== null && Math.abs(m - t.at) <= 1 && !k.done['t:' + t.id];
-      return item('t:' + t.id, esc(t.title) + (soon ? ' <span class="qs-soon">around now</span>' : ''), '<a class="qs-more" href="' + t.href + '" aria-label="Read more: ' + esc(t.title) + '">Read more</a>');
+      return item('t:' + t.id, esc(t.title) + (soon ? ' <span class="qs-soon">Around now</span>' : ''), '<a class="qs-more" href="' + t.href + '" aria-label="Read more: ' + esc(t.title) + '">Read more</a>');
     }).join('') + '</ul>';
     var qs = QS_QUESTS.filter(function(q){ return q.from < s.to && q.to > s.from; });
     if (qs.length){
       html += '<h5 class="qs-sec">Transition quests around this age</h5><div class="qs-qlinks">' + qs.map(function(q){
         var keys = questKeys(q), done = countDone(k, keys);
-        return '<button type="button" class="qs-qlink" data-q="' + q.id + '"><strong>' + esc(q.title) + '</strong><span>' + done + ' of ' + keys.length + ' steps &middot; usually ' + esc(q.window) + '</span></button>';
+        return '<button type="button" class="kt-quest qs-qlink" data-q="' + q.id + '">' + qsIcon(q) + '<span class="kt-body"><strong>' + esc(q.title) + '</strong><span class="kt-next">Usually ' + esc(q.window) + '</span>' + stepBar(done, keys.length) + '</span></button>';
       }).join('') + '</div>';
     }
     if (!k) html += '<p class="qs-small qs-hint">Add a child above to start checking things off.</p>';
@@ -2437,6 +2584,9 @@ T['quests'] = function(el){
   }
 
   /* ---------- quests view */
+  function stepBar(done, total, more){
+    return '<span class="qs-prog"><span class="ms-progress"><span style="width:' + (total ? Math.round(100 * done / total) : 0) + '%"></span></span><span>' + done + ' of ' + total + ' steps' + (more || '') + '</span></span>';
+  }
   function questStatus(q, m){
     if (m === null) return '';
     if (m < q.from - 2) return '<span class="qs-tag later">Coming up around ' + qsWhen(q.from) + '</span>';
@@ -2448,24 +2598,24 @@ T['quests'] = function(el){
     var list = QS_QUESTS.slice();
     var focus = QS_STAGES.filter(function(x){ return x.id === stageSel; })[0];
     var html = '<p class="qs-small">Big steps, one small step at a time. Check off each step as you go; quests with a day-by-day log let you record each day and see the trend. ' +
-      'Some days go backward, and that\'s normal.</p>';
+      'Some days go backward, and that\'s normal.</p><div class="qs-quests">';
     html += list.map(function(q){
-      var keys = questKeys(q), done = countDone(k, keys), pct = keys.length ? Math.round(100 * done / keys.length) : 0;
+      var keys = questKeys(q), done = countDone(k, keys);
       var logs = k && k.logs[q.id] || [];
       var inFocus = focus && q.from < focus.to && q.to > focus.from;
       var open = openQuest ? openQuest === q.id : false;
       var h = '<details class="qs-quest' + (inFocus ? '' : ' dim') + '" id="quest-' + q.id + '"' + (open ? ' open' : '') + ' data-q="' + q.id + '">' +
-        '<summary><span class="qs-qtitle">' + esc(q.title) + '</span>' + questStatus(q, m) +
-        '<span class="qs-qmeta">Usually ' + esc(q.window) + ' &middot; ' + done + ' of ' + keys.length + ' steps' + (q.log ? ' &middot; ' + logs.length + ' ' + q.log.unit + (logs.length === 1 ? '' : 's') + ' logged' : '') + '</span>' +
-        '<span class="ms-progress"><span style="width:' + pct + '%"></span></span></summary><div class="qs-qbody">';
-      h += '<p>' + q.intro + '</p>';
-      h += '<ol class="qs-list qs-steps">' + q.steps.map(function(s, i){ return item('q:' + q.id + ':' + i, s); }).join('') + '</ol>';
+        '<summary>' + qsIcon(q) + '<span class="qs-qhead"><span class="qs-qtitle">' + esc(q.title) + '</span>' + questStatus(q, m) +
+        '<span class="qs-qmeta">Usually ' + esc(q.window) + '</span>' +
+        stepBar(done, keys.length, logs.length ? ', ' + logs.length + ' ' + q.log.unit + (logs.length === 1 ? '' : 's') + ' logged' : '') + '</span></summary><div class="qs-qbody">';
+      h += '<p>' + q.intro + '</p><div class="qs-qcols"><div>';
+      h += '<ol class="qs-list qs-steps">' + q.steps.map(function(s, i){ return item('q:' + q.id + ':' + i, s); }).join('') + '</ol></div><div>';
       if (q.foods) h += foodsHtml(k);
       if (q.log) h += logHtml(q, k);
       if (q.tips && q.tips.length) h += '<div class="qs-tips"><strong>Tips</strong><ul>' + q.tips.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
-      h += '<p class="qs-small"><a href="' + q.href + '">' + esc(q.more) + '</a></p></div></details>';
+      h += '</div></div><p class="qs-small"><a href="' + q.href + '">' + esc(q.more) + '</a></p></div></details>';
       return h;
-    }).join('');
+    }).join('') + '</div>';
     if (!k) html += '<p class="qs-small qs-hint">Add a child above to start a quest.</p>';
     $('#qs-main', body).innerHTML = html;
     var main = $('#qs-main', body);
@@ -2735,7 +2885,7 @@ function initKidBox(){
     if (ts.length){
       html += '<h3 class="kb-qh">To-dos for ' + esc(k.name) + '&rsquo;s age</h3><ul class="qs-list">' + ts.map(function(t){
         var soon = Math.abs(m - t.at) <= 1 && !k.done['t:' + t.id];
-        return qsCheck(k, 't:' + t.id, esc(t.title) + (soon ? ' <span class="qs-soon">around now</span>' : ''));
+        return qsCheck(k, 't:' + t.id, esc(t.title) + (soon ? ' <span class="qs-soon">Around now</span>' : ''));
       }).join('') + '</ul>';
     }
     html += '<p class="kb-foot">Each tick counts toward ' + esc(k.name) + '&rsquo;s level on <a href="my-kids.html">My kids</a>. Saved only on this device.</p></div></details>';
@@ -2760,13 +2910,13 @@ function initQuestChips(){
       var qs = QS_QUESTS.filter(function(q){ return q.from < s.to && q.to > s.from; });
       var tasks = QS_TASKS.filter(function(t){ return t.stage === s.id; });
       var tdone = k ? tasks.filter(function(t){ return k.done['t:' + t.id]; }).length : 0;
-      var html = '<p class="sub-h">Quests for this age</p><ul class="tool-chips quest-chips">';
+      var html = '<h3 class="sub-h">Quests for this age</h3><ul class="tool-chips quest-chips">';
       html += qs.map(function(q){
         var keys = qsQuestKeys(q), n = qsDoneOf(k, keys);
-        return '<li><a href="my-kids.html?stage=' + s.id + '#quest-' + q.id + '"><span class="tool-icon" aria-hidden="true">' + TOOL_ICON_QUEST + '</span>' + esc(q.title) +
+        return '<li><a href="my-kids.html?stage=' + s.id + '#quest-' + q.id + '"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + q.icon + '</svg></span>' + esc(q.title) +
           (k ? '<span class="qc-n">' + n + '/' + keys.length + '</span>' : '') + '</a></li>';
       }).join('');
-      html += '<li><a href="my-kids.html?stage=' + s.id + '"><span class="tool-icon" aria-hidden="true">' + TOOL_ICON_QUEST + '</span>' + esc(s.label) + ' achievements' +
+      html += '<li><a href="my-kids.html?stage=' + s.id + '"><span class="ic" aria-hidden="true">' + TOOL_ICON_QUEST + '</span>' + esc(s.label) + ' achievements' +
         (k ? '<span class="qc-n">' + tdone + '/' + tasks.length + ' to-dos</span>' : '') + '</a></li>';
       html += '</ul>';
       el.innerHTML = html; el.hidden = false;
@@ -2790,23 +2940,19 @@ function initKidsPage(){
       var keys = qsQuestKeys(q), n = qsDoneOf(k, keys);
       return n < keys.length && ((m >= q.from - 1 && m <= q.to) || n > 0);
     });
-    var html = '<h2 class="display kt-h">Today for ' + esc(k.name) + '</h2>';
+    var html = '<h3 class="kt-h">Today for ' + esc(k.name) + '</h3>';
     if (!soon.length && !active.length){
-      html += '<p class="kt-none">Nothing is due around now. Look ahead in the stages below, or find somewhere to go on the <a href="../index.html">map</a>.</p>';
+      html += '<p class="kt-none">Nothing is due around now. Look ahead in the ages below, or find somewhere to go on the <a href="../index.html">map</a>.</p>';
     } else {
-      html += '<div class="kt-cols">';
-      if (soon.length) html += '<div class="kt-col"><p class="sub-h">Around now</p><ul class="qs-list">' + soon.map(function(t){
-        return qsCheck(k, 't:' + t.id, esc(t.title), '<a class="qs-more" href="' + t.href + '" aria-label="Read more: ' + esc(t.title) + '">Read more</a>');
-      }).join('') + '</ul></div>';
-      if (active.length) html += '<div class="kt-col"><p class="sub-h">Quests in progress or ready to start</p><ul class="kt-quests">' + active.map(function(q){
-        var keys = qsQuestKeys(q), n = qsDoneOf(k, keys), pct = Math.round(100 * n / keys.length);
-        var next = '';
+      html += '<ul class="kt-list">' + soon.map(function(t){
+        return qsCheck(k, 't:' + t.id, '<span class="kt-tag">Around now</span>' + esc(t.title), '<a class="qs-more" href="' + t.href + '" aria-label="Read more: ' + esc(t.title) + '">Read more</a>');
+      }).join('') + active.map(function(q){
+        var keys = qsQuestKeys(q), n = qsDoneOf(k, keys), next = '';
         for (var i = 0; i < q.steps.length; i++) if (!k.done['q:' + q.id + ':' + i]){ next = q.steps[i]; break; }
-        return '<li><a href="#quest-' + q.id + '"><strong>' + esc(q.title) + '</strong><span>' + n + ' of ' + keys.length + ' steps' +
-          (next ? ' &middot; next: ' + esc(next.replace(/<[^>]+>/g, '')) : '') + '</span>' +
-          '<span class="ms-progress"><span style="width:' + pct + '%"></span></span></a></li>';
-      }).join('') + '</ul></div>';
-      html += '</div>';
+        return '<li><a class="kt-quest" href="#quest-' + q.id + '">' + qsIcon(q) + '<span class="kt-body"><span class="kt-tag">' + (n ? 'Quest, ' + n + ' of ' + keys.length + ' steps' : 'Quest to start') + '</span><strong>' + esc(q.title) + '</strong>' +
+          (next ? '<span class="kt-next">Next: ' + esc(next.replace(/<[^>]+>/g, '')) + '</span>' : '') +
+          (n ? '<span class="ms-progress"><span style="width:' + Math.round(100 * n / keys.length) + '%"></span></span>' : '') + '</span></a></li>';
+      }).join('') + '</ul>';
     }
     todayEl.innerHTML = html; todayEl.hidden = false;
     qsBindChecks(todayEl, 'today', drawToday);
@@ -2817,13 +2963,14 @@ function initKidsPage(){
     if (!k){ exEl.hidden = true; exEl.innerHTML = ''; return; }
     var ex = NK.explorer(k), ids = Object.keys(k.visits || {});
     var got = ex.filter(function(e){ return e.n > 0; }).length;
-    var html = '<h2 class="display">Places explored with ' + esc(k.name) + '</h2>' +
+    var html = '<h2 class="hub-h">Places explored with ' + esc(k.name) + '</h2>' +
       '<p class="kx-lead">' + (ids.length ? ids.length + (ids.length === 1 ? ' place' : ' places') + ' so far, ' + got + ' of ' + ex.length + ' explorer badges. ' :
         'Tap <strong>Been here with ' + esc(k.name) + '</strong> on a place on the map to earn explorer badges. ') +
       'Each place counts as an achievement. <a href="../index.html">Open the map</a></p>';
     html += '<ul class="kx-badges">' + ex.map(function(e){
       var stars = ''; for (var i = 0; i < 3; i++) stars += '<span class="' + (i < e.stars ? 'on' : '') + '">&#9733;</span>';
       return '<li class="kx-badge' + (e.n ? ' done' : '') + '" aria-label="' + esc(e.label + ': ' + e.n + (e.n === 1 ? ' place' : ' places')) + '">' +
+        '<span class="ic" style="--c:' + e.k + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + e.i + '</svg></span>' +
         '<span class="kx-name">' + esc(e.label) + '</span><span class="qs-stars">' + stars + '</span>' +
         '<span class="qs-badge-n">' + (e.n ? e.n + (e.n === 1 ? ' place' : ' places') : esc(e.c)) + '</span></li>';
     }).join('') + '</ul>';
@@ -2842,8 +2989,7 @@ function initKidsPage(){
 
 /* The game used to sit inside the quests article; old links to it go to My kids. */
 function forwardOldQuestLinks(){
-  var mark = document.getElementById('readMark');
-  if (!mark || mark.dataset.slug !== 'growing-up-quests') return;
+  if (!/\/growing-up-quests(\.html)?$/.test(location.pathname)) return;
   var hsh = location.hash;
   if (hsh === '#tool-quests' || hsh.indexOf('#quest-') === 0) location.replace('my-kids.html' + location.search + (hsh === '#tool-quests' ? '' : hsh));
 }

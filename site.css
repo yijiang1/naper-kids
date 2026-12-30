@@ -2,25 +2,35 @@
    DESIGN.md is the design guide: read it before adding a page or a component.
    Hand-written. build.py inlines this file into index.html (so the map page stays
    one self-contained file); the guide pages link it as ../site.css. Change the
-   look here once rather than per page. The header markup itself comes from
-   site_shell.py, also shared. */
+   look here once rather than per page. The header, the scenes and the footer
+   markup come from site_shell.py, also shared. */
 :root{
   /* Colors */
-  --bg: #F4F5FB;
+  --bg: #F5F6FC;
   --panel: #FFFFFF;
-  --ink: #1E2A4A;         /* night navy: text, selected pills, the header */
-  --ink-soft: #5C6580;
+  --ink: #1E2A4A;         /* night navy: text, selected pills, the footer */
+  --ink-soft: #586180;
   --line: #DFE2EF;
-  --line-strong: #C6CBE0;
+  --line-strong: #C3C8E0;
   --accent: #4549B0;      /* indigo */
   --accent-ink: #FFFFFF;
   --accent-tint: #ECEDFA;
   --gold: #E9A31B;        /* stars on white */
   --star: #FFC94A;        /* brighter star gold: on navy, or as a fill with navy text */
-  --sky-soft: #C9CFE6;    /* secondary text on the navy header */
+  --star-hover: #FFD773;
   --link: #3A3FA3;
   --link-hover: #272B78;
   --accent-hover: #363A94;   /* a filled accent button on hover */
+
+  /* The night sky, top to horizon, behind every header and page title. The header
+     ends on --sky-2 and the title starts there, so the two read as one sky.
+     --ground is the dark hill the scenes in art/ stand on (same hex as in them). */
+  --sky-1: #161F42;
+  --sky-2: #1E2A56;
+  --sky-3: #303B7C;
+  --sky-4: #4C50A0;
+  --ground: #202A5A;
+  --sky-soft: #C9CFE6;    /* secondary text on navy */
 
   /* Status tints: a light background, its border and its text color. Use these
      rather than new hex values (DESIGN.md, "Colors"). */
@@ -28,20 +38,20 @@
   --warn-bg: #FFF4E0;   --warn-line: #E8C17A;                          /* cautions */
   --danger-bg: #FDECEC; --danger-line: #E7A3A3; --danger-ink: #8A1F1F;  /* urgent, call 911 */
   --done-bg: #EFF6EC;   --done-line: #B9D3B0;                          /* ticked, done, visited */
-  --gold-bg: #FFF0D3;   --gold-ink: #7A5208;                           /* small badges: Free trial, Interactive */
+  --gold-bg: #FFF3D6;   --gold-line: #F3D58E;   --gold-ink: #7A5208;   /* small badges, the child's own things */
   --ok: #2F7A4A;
   --bad: #B23A3A;
 
   /* Shape */
-  --r-sm: 10px;     /* inputs, small buttons */
-  --r-md: 14px;     /* cards */
-  --r-lg: 16px;     /* panels, article, tools */
-  --r-pill: 999px;  /* nav, chips, toggles, search */
-  --shadow-1: 0 1px 2px rgba(30,42,74,.05);
-  --shadow-2: 0 4px 14px rgba(30,42,74,.10);
+  --r-sm: 12px;     /* inputs, small boxes */
+  --r-md: 18px;     /* cards */
+  --r-lg: 22px;     /* panels, article, tools */
+  --r-pill: 999px;  /* nav, chips, buttons, search */
+  --shadow-1: 0 1px 2px rgba(30,42,74,.05), 0 3px 10px rgba(30,42,74,.04);
+  --shadow-2: 0 2px 4px rgba(30,42,74,.06), 0 12px 28px rgba(30,42,74,.14);
 
   /* Type */
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
 
   /* Layout. Every page fills the browser's width (Yi, Dec 2026): --wrap-w is
@@ -52,7 +62,15 @@
      Dec 2026). Long running text keeps its own reading width (DESIGN.md). */
   --wrap-w: none;
   --gutter: 20px;
-  --header-h: 64px;
+  --header-h: 68px;
+  --tabbar-h: 0px;        /* phones: the height of the tab bar at the bottom (set below) */
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23586180' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* A chevron, used as a mask so it takes the text's color. */
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+
+  /* A tile of small stars. Repeats, so keep it quiet. */
+  --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='220' fill='%23fff'%3E%3Ccircle cx='239' cy='151' r='.7' opacity='.7'/%3E%3Ccircle cx='446' cy='207' r='1' opacity='.35'/%3E%3Ccircle cx='105' cy='55' r='1.3' opacity='.35'/%3E%3Cpath fill='%23FFD98A' opacity='.9' transform='translate(419 139) scale(4.5)' d='M0-1Q.14-.14 1 0 .14.14 0 1-.14.14-1 0-.14-.14 0-1z'/%3E%3Ccircle cx='322' cy='211' r='.9' opacity='.35'/%3E%3Ccircle cx='236' cy='85' r='.7' opacity='.35'/%3E%3Ccircle cx='80' cy='31' r='1.3' opacity='.85'/%3E%3Ccircle cx='283' cy='185' r='.9' opacity='.5'/%3E%3Ccircle cx='332' cy='18' r='1.3' opacity='.5'/%3E%3Ccircle cx='312' cy='109' r='.9' opacity='.85'/%3E%3Ccircle cx='501' cy='123' r='1.3' opacity='.35'/%3E%3Ccircle cx='323' cy='174' r='1.3' opacity='.85'/%3E%3Ccircle cx='88' cy='167' r='.9' opacity='.35'/%3E%3Ccircle cx='15' cy='143' r='1' opacity='.7'/%3E%3Cpath fill='%23FFD98A' opacity='.9' transform='translate(40 23) scale(4.5)' d='M0-1Q.14-.14 1 0 .14.14 0 1-.14.14-1 0-.14-.14 0-1z'/%3E%3Ccircle cx='26' cy='56' r='.9' opacity='.5'/%3E%3Ccircle cx='458' cy='69' r='1.3' opacity='.35'/%3E%3Ccircle cx='175' cy='120' r='.7' opacity='.5'/%3E%3Ccircle cx='310' cy='58' r='.9' opacity='.85'/%3E%3Ccircle cx='273' cy='67' r='1' opacity='.35'/%3E%3Ccircle cx='335' cy='83' r='1' opacity='.7'/%3E%3Ccircle cx='263' cy='9' r='1.3' opacity='.35'/%3E%3Ccircle cx='370' cy='73' r='.7' opacity='.35'/%3E%3Ccircle cx='169' cy='202' r='.9' opacity='.5'/%3E%3Ccircle cx='125' cy='139' r='.7' opacity='.7'/%3E%3Cpath fill='%23FFD98A' opacity='.9' transform='translate(155 15) scale(5.5)' d='M0-1Q.14-.14 1 0 .14.14 0 1-.14.14-1 0-.14-.14 0-1z'/%3E%3Ccircle cx='400' cy='35' r='1.3' opacity='.5'/%3E%3Ccircle cx='213' cy='35' r='1.3' opacity='.5'/%3E%3Ccircle cx='498' cy='12' r='1.3' opacity='.5'/%3E%3Ccircle cx='115' cy='21' r='.9' opacity='.7'/%3E%3Ccircle cx='509' cy='189' r='.9' opacity='.5'/%3E%3Ccircle cx='211' cy='115' r='.9' opacity='.5'/%3E%3Ccircle cx='406' cy='180' r='.9' opacity='.85'/%3E%3Ccircle cx='146' cy='94' r='1.3' opacity='.35'/%3E%3C/svg%3E");
 }
 @media (min-width: 1440px){ :root{ --gutter: 32px; } }   /* a little more air on wide screens */
 @media (max-width: 640px){ :root{ --gutter: 16px; } }
@@ -81,49 +99,64 @@ a:hover{color:var(--link-hover);}
 .skip:focus{left:8px;}
 .site-wrap{max-width:var(--wrap-w);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
 
-/* ---- Header: brand, the three-way nav, and a search box on the right. ---- */
-/* A night sky. The first layer is solid on the left so no star sits behind the
-   brand, and the stars fade in to the right. */
-.site-header{
-  color:#fff;
+/* ---- The night sky at the top of every page. One <div class="sky"> holds, in this
+   order: a scene from art/ (site_shell.scene()), the header, and the page intro. The
+   gradient, the stars and the hill along the bottom are the wrapper's, so header and
+   title are one picture. Don't give .sky, .site-header or .site-header-row a z-index,
+   transform or filter: the phone's tab bar is inside them and would be trapped. ---- */
+.sky{
+  --hill:34px;            /* the ground along the bottom edge */
+  --hill-up:0px;          /* how far up it sits (the map page puts a row under it) */
+  position:relative;overflow:hidden;color:#fff;
   background:
-    linear-gradient(90deg, var(--ink) 35%, rgba(30,42,74,0) 60%),
-    radial-gradient(circle at 22px 14px, rgba(255,255,255,.75) 0 1px, transparent 1.6px) 0 0/170px 78px,
-    radial-gradient(circle at 118px 58px, rgba(255,201,74,.8) 0 1.3px, transparent 2px) 0 0/230px 90px,
-    radial-gradient(circle at 70px 34px, rgba(255,255,255,.4) 0 .8px, transparent 1.4px) 0 0/110px 62px,
-    linear-gradient(90deg, var(--ink) 35%, #2B2F6B 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 34' preserveAspectRatio='none'%3E%3Cpath d='M0 16C220-4 420 4 700 15s520-9 900 3V34H0z' fill='%23202A5A'/%3E%3C/svg%3E") no-repeat left 0 bottom calc(var(--hill-up) - 1px)/100% var(--hill),
+    linear-gradient(var(--ground), var(--ground)) no-repeat left 0 bottom 0/100% var(--hill-up),
+    linear-gradient(180deg, var(--sky-1), var(--sky-2) 26%, var(--sky-3) 68%, var(--sky-4));
 }
-.site-header :focus-visible{outline-color:var(--star);}
+.sky::before{             /* the stars, faded out behind the words at the left */
+  content:"";position:absolute;top:0;left:0;right:0;bottom:calc(var(--hill-up) + var(--hill) - 10px);pointer-events:none;
+  background:var(--stars) 0 -30px/520px 220px;
+  -webkit-mask-image:linear-gradient(90deg, transparent 24%, #000 60%);
+  mask-image:linear-gradient(90deg, transparent 24%, #000 60%);
+}
+.site-header{position:relative;color:#fff;}
+.sky :focus-visible,
+.site-footer :focus-visible{outline-color:var(--star);}
 .site-header-row{
-  display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;
+  position:relative;
+  display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap;
   min-height:var(--header-h);padding-top:10px;padding-bottom:10px;
 }
 .brand{
   display:inline-flex;align-items:center;gap:9px;flex:none;
   color:#fff;text-decoration:none;
-  font-family:var(--font-display);font-weight:800;font-size:25px;line-height:1;letter-spacing:-.02em;
+  font-family:var(--font-display);font-weight:800;font-size:26px;line-height:1;letter-spacing:-.02em;
 }
 .brand:hover{color:#fff;}
-.brand-logo{width:42px;height:42px;flex:none;transform:rotate(-8deg);}
+.brand-logo{width:44px;height:44px;flex:none;transform:rotate(-8deg);filter:drop-shadow(0 0 10px rgba(255,201,74,.45));transition:transform .35s cubic-bezier(.3,1.7,.5,1);}
+.brand:hover .brand-logo{transform:rotate(10deg) scale(1.08);}
 .brand-logo svg{display:block;width:100%;height:100%;}
 .brand-name b{font-weight:inherit;color:var(--star);}
-.brand-tag{display:block;margin-top:5px;font-weight:500;font-size:13px;letter-spacing:0;color:var(--sky-soft);}
-@media (max-width: 1120px){ .brand-tag{display:none;} }   /* no room beside the nav and search */
+.brand-tag{display:block;margin-top:5px;font-family:var(--font-body);font-weight:500;font-size:13px;letter-spacing:0;color:var(--sky-soft);}
+@media (max-width: 1180px){ .brand-tag{display:none;} }   /* no room beside the nav and search */
 .site-nav{
-  display:inline-flex;gap:2px;padding:3px;flex:none;
-  border:1px solid rgba(255,255,255,.22);border-radius:var(--r-pill);background:rgba(255,255,255,.1);
+  display:inline-flex;gap:2px;padding:4px;flex:none;
+  border:1px solid rgba(255,255,255,.2);border-radius:var(--r-pill);background:rgba(255,255,255,.1);
 }
 .nav-item{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-height:36px;padding:0 16px;border:0;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;padding:0 16px;border:0;border-radius:var(--r-pill);
   background:transparent;color:#fff;
-  font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
+  font-family:var(--font-body);font-size:15px;font-weight:600;line-height:1.2;
   text-decoration:none;white-space:nowrap;cursor:pointer;
   transition:background .15s ease, color .15s ease;
 }
 .nav-item:hover{color:#fff;background:rgba(255,255,255,.14);}
 .nav-item[aria-current="page"],
 .nav-item[aria-pressed="true"]{background:var(--star);color:var(--ink);}
+.nav-ico{display:none;}
+.nav-ico svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+@media (min-width: 1280px){ .nav-ico{display:block;} .nav-item{padding:0 17px 0 13px;} }
 /* My kids: kids.js swaps the label for the current child's name and level. */
 .nav-kid{display:inline-flex;align-items:center;gap:6px;min-width:0;}
 .nav-kid[hidden],.nav-kids-label[hidden]{display:none;}
@@ -133,96 +166,335 @@ a:hover{color:var(--link-hover);}
 .nav-kid-lv{flex:none;padding:2px 7px;border-radius:var(--r-pill);background:rgba(255,201,74,.2);color:var(--star);font-size:12px;}
 .nav-item[aria-current="page"] .nav-kid-lv{background:rgba(30,42,74,.14);color:var(--ink);}
 .nav-item[aria-current="page"] .nav-kid-dot{background:var(--ink);color:var(--star);}
+.nav-kids:has(.nav-kid:not([hidden])) .nav-ico{display:none;}   /* the child's initial takes the icon's place */
 .site-search{margin-left:auto;flex:1 1 150px;max-width:320px;min-width:0;}
-/* "Parenting guide" becomes "Guide" on phones, where four pills share a row. */
+/* "Parenting guide" becomes "Guide" in the phone's tab bar. */
 .nav-short{display:none;}
-@media (max-width: 560px){
-  .nav-long{display:none;}
-  .nav-short{display:inline;}
-}
 
-/* One search box style for every page. */
+/* One search box style for every page, with its magnifier drawn in. */
 .search-input{
-  width:100%;min-height:42px;padding:9px 18px;
-  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);
-  font-family:inherit;font-size:14.5px;color:var(--ink);
+  width:100%;min-height:44px;padding:9px 18px 9px 43px;
+  border:1px solid var(--line);border-radius:var(--r-pill);
+  background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23586180' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20.5 20.5'/%3E%3C/svg%3E") no-repeat 15px center;
+  font-family:inherit;font-size:15px;color:var(--ink);
   -webkit-appearance:none;appearance:none;
 }
-.search-input::placeholder{color:#6F7893;}
-.search-input:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--panel);}
+.search-input::placeholder{color:#68708C;opacity:1;}
+.search-input:focus{outline:3px solid var(--star);outline-offset:0;border-color:transparent;}
+/* The big search in a page's title (Classes, the guide): the first thing to try there. */
+.hero-search{max-width:520px;margin-top:18px;}
+.hero-search .search-input{min-height:54px;padding-left:50px;background-position:19px center;border-color:transparent;font-size:17px;box-shadow:0 6px 24px rgba(12,18,44,.35);}
 
-/* Narrow: the nav takes its own full-width row under the brand. */
-@media (max-width: 800px){
-  .site-header-row{gap:10px;}
-  .site-nav{order:3;flex:1 1 100%;}
-  .nav-item{flex:1 1 0;min-height:44px;padding:0 6px;font-size:13.5px;min-width:0;}
-  .nav-kid-name{max-width:5.5em;}
-  .nav-kid-dot{display:none;}
+/* ---- Phones (up to 860px): the nav becomes a tab bar at the bottom of the
+   screen, in reach of a thumb on every page, and the header is just the brand
+   and the search. --tabbar-h tells pages how much room it takes. ---- */
+@media (max-width: 860px){
+  :root{--tabbar-h:calc(62px + env(safe-area-inset-bottom, 0px));--header-h:60px;}
+  body{padding-bottom:var(--tabbar-h);}
+  .site-header-row{gap:10px 12px;padding-top:8px;padding-bottom:8px;}
+  .brand{font-size:23px;}
+  .brand-logo{width:38px;height:38px;}
+  .site-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:1500;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:start;
+    height:var(--tabbar-h);padding:6px max(6px, env(safe-area-inset-left, 0px)) 0 max(6px, env(safe-area-inset-right, 0px));
+    border:0;border-radius:0;background:var(--sky-1);
+    box-shadow:0 -1px 0 rgba(255,255,255,.08), 0 -8px 24px rgba(22,31,66,.22);
+  }
+  .nav-item{
+    flex-direction:column;gap:3px;min-width:0;min-height:50px;padding:0 2px;
+    border-radius:14px;color:var(--sky-soft);font-size:12px;
+  }
+  .nav-item:hover{background:none;}
+  .nav-ico{display:grid;place-items:center;width:54px;height:28px;border-radius:var(--r-pill);transition:background .2s ease, color .2s ease;}
+  .nav-ico svg{width:22px;height:22px;}
+  .nav-item[aria-current="page"]{background:none;color:#fff;}
+  .nav-item[aria-current="page"] .nav-ico{background:var(--star);color:var(--ink);}
+  .nav-long{display:none;}
+  .nav-short{display:inline;}
+  .nav-kid{flex-direction:column;gap:3px;max-width:100%;}
+  .nav-kid-dot{width:28px;height:28px;font-size:14px;}
+  .nav-item[aria-current="page"] .nav-kid-dot{background:var(--star);color:var(--ink);box-shadow:0 0 0 3px rgba(255,201,74,.3);}
+  .nav-kid-name{max-width:100%;}
+  .nav-kid-lv{display:none;}
   .site-search{flex:1 1 0;max-width:none;}
-  .search-input{font-size:16px;min-height:44px;}   /* 16px stops iOS zooming on focus */
+  .search-input{font-size:16px;}   /* 16px stops iOS zooming on focus */
+}
+/* A phone on its side has little height: icon and label share one line. */
+@media (max-width: 860px) and (max-height: 480px){
+  :root{--tabbar-h:46px;}
+  .site-nav{padding-top:2px;}
+  .nav-item{flex-direction:row;min-height:42px;gap:4px;}
+  .nav-ico{width:36px;}
+  .nav-kid{flex-direction:row;}
 }
 
 /* A small segmented switch, same pill look as the nav (the map page's "Show" switch). */
 .seg{
-  display:inline-flex;gap:2px;padding:3px;margin-top:12px;max-width:100%;
+  display:inline-flex;gap:2px;padding:4px;max-width:100%;
   border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
 }
 .seg[hidden]{display:none;}
 .seg-item{
-  display:inline-flex;align-items:center;justify-content:center;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
   min-height:34px;padding:0 16px;border:0;border-radius:var(--r-pill);
   background:transparent;color:var(--ink-soft);
-  font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.2;
+  font-family:var(--font-body);font-size:14.5px;font-weight:600;line-height:1.2;
   white-space:nowrap;cursor:pointer;
   transition:background .15s ease, color .15s ease;
 }
 .seg-item:hover{color:var(--ink);background:var(--bg);}
 .seg-item[aria-pressed="true"]{background:var(--ink);color:#fff;}
-@media (max-width: 800px){
+/* On the night sky the switch is glass, and the picked item is white: gold is the
+   header's "you are here", just above it. */
+.page-intro .seg{border-color:rgba(255,255,255,.22);background:rgba(20,28,62,.55);}
+.page-intro .seg-item{color:var(--sky-soft);}
+.page-intro .seg-item:hover{color:#fff;background:rgba(255,255,255,.12);}
+.page-intro .seg-item[aria-pressed="true"]{background:#fff;color:var(--ink);}
+@media (max-width: 860px){
   .seg{display:flex;}
-  .seg-item{flex:1 1 0;min-height:40px;padding:0 6px;font-size:13.5px;}
+  .seg-item{flex:1 1 0;min-height:40px;padding:0 6px;font-size:14px;}
 }
 
-/* ---- Page intro: the title and one-line description under the header. ---- */
-.page-intro{background:linear-gradient(180deg, var(--panel), var(--bg));}
-.page-intro .site-wrap{padding-top:30px;padding-bottom:16px;}
-.page-title{font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1.15;margin:0;}
-.page-lede{color:var(--ink-soft);font-size:17px;line-height:1.55;max-width:780px;margin:8px 0 0;}
-/* The map page needs its height for the map, so its intro is shorter. */
-.page-intro.compact .site-wrap{padding-top:18px;padding-bottom:4px;}
-.page-intro.compact .page-title{font-size:28px;}
-.page-intro.compact .page-lede{font-size:15px;margin-top:4px;}
-@media (max-width: 640px){
-  .page-intro .site-wrap{padding-top:22px;}
-  .page-title{font-size:28px;}
-  .page-lede{font-size:15.5px;}
-  .page-intro.compact .site-wrap{padding-top:14px;}
-  .page-intro.compact .page-title{font-size:24px;}
-  .page-intro.compact .page-lede{font-size:14px;}
+/* ---- Page intro: the title and one-line description, on the lower part of the
+   sky, with the scene standing at the right. The scene is decoration: text never
+   needs it, and on phones it moves under the words. ---- */
+.page-intro{position:relative;}
+.page-intro .site-wrap{position:relative;padding-top:26px;padding-bottom:64px;}
+.scene{position:absolute;right:0;bottom:calc(var(--hill-up) - 1px);height:min(100% - 14px, 264px);pointer-events:none;
+  clip-path:inset(-200px 0 0 -4000px);}   /* cut at the ground (each drawing's front ground runs a little past it, or a hairline shows), but let the hills run out to the left */
+.scene svg{display:block;height:100%;width:auto;overflow:visible;}
+.page-title{font-family:var(--font-display);font-weight:700;font-size:42px;line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance;}
+.page-lede{color:#DDE1F3;font-size:17.5px;line-height:1.5;max-width:620px;margin:10px 0 0;text-wrap:pretty;}
+.page-lede a{color:#fff;}
+.page-lede .short{display:none;}   /* .long and .short: the wording for wide screens and for phones */
+@media (max-width: 860px){
+  .page-intro .site-wrap{padding-top:10px;padding-bottom:112px;}
+  .page-title{font-size:30px;}
+  .page-lede{font-size:16px;margin-top:6px;}
+  .page-lede .long{display:none;}
+  .page-lede .short{display:inline;}
+  .scene{height:100px;}
+  .sky::before{-webkit-mask-image:none;mask-image:none;opacity:.55;}
 }
+
+/* Movement in the scenes: gentle, one or two things at a time. The classes are
+   shared by every drawing in art/. All of it stops for reduced motion. */
+.sc-tw,.sc-glow,.sc-win,.sc-swing,.sc-bob,.sc-smoke,.sc-flame,.sc-shimmer,.sc-notes,.sc-spray{animation-iteration-count:infinite;animation-timing-function:ease-in-out;}
+.sc-tw{animation-name:sc-twinkle;animation-duration:3.4s;}
+.sc-t2{animation-delay:-1.1s;} .sc-t3{animation-delay:-2.2s;}
+@keyframes sc-twinkle{0%,100%{opacity:1;}50%{opacity:.35;}}
+.sc-glow{animation-name:sc-glow;animation-duration:5s;}
+@keyframes sc-glow{0%,100%{opacity:1;}50%{opacity:.72;}}
+.sc-swing{animation-name:sc-swing;animation-duration:3.2s;}
+.sc-swing.sc-late{animation-delay:-1.4s;animation-duration:4.4s;}
+@keyframes sc-swing{0%,100%{transform:rotate(11deg);}50%{transform:rotate(-13deg);}}
+.sc-smoke{animation-name:sc-rise;animation-duration:4.5s;transform-box:fill-box;transform-origin:50% 100%;}
+@keyframes sc-rise{0%{opacity:0;transform:translateY(8px) scaleY(.8);}35%{opacity:.8;}100%{opacity:0;transform:translateY(-10px) scaleY(1.1);}}
+.sc-flame{animation-name:sc-flame;animation-duration:1.3s;transform-box:fill-box;transform-origin:50% 100%;}
+@keyframes sc-flame{0%,100%{transform:scale(1);}35%{transform:scale(.93,1.080) skewX(-3deg);}70%{transform:scale(1.050,.95) skewX(3deg);}}
+.sc-shimmer{animation-name:sc-glow;animation-duration:2.8s;}
+.sc-notes{animation-name:sc-float;animation-duration:3.6s;}
+@keyframes sc-float{0%,100%{transform:none;}50%{transform:translateY(-6px);}}
+.sc-spray{animation-name:sc-twinkle;animation-duration:2.6s;}
+@media (prefers-reduced-motion: reduce){
+  .scene *,.foot-hills *,.brand-logo{animation:none !important;transition:none !important;}
+}
+
+/* ---- Buttons. Pill, 40px (44px on touch). Plain white is the default; .primary
+   is a card's main link out, .star is the one big invitation on a page. ---- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:40px;padding:0 16px;
+  border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
+  color:var(--ink);font-family:var(--font-body);font-size:14.5px;font-weight:600;line-height:1.2;
+  text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, transform .1s ease;
+}
+.btn:hover{border-color:var(--line-strong);background:var(--bg);color:var(--ink);}
+.btn:active,.chip:active{transform:scale(.97);}
+.btn svg,.chip > svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink);}
+.btn.star{background:var(--star);border-color:var(--star);color:var(--ink);}
+.btn.star:hover{background:var(--star-hover);border-color:var(--star-hover);}
 
 /* ---- Chips: filter and topic buttons on every page. ---- */
 .chip{
   display:inline-flex;align-items:center;gap:7px;
-  min-height:36px;padding:0 14px;
+  min-height:38px;padding:0 14px;
   border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);
-  color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:500;line-height:1.2;
+  color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;line-height:1.2;
   cursor:pointer;
-  transition:background .15s ease, color .15s ease, border-color .15s ease;
+  transition:background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
 }
-.chip:hover{border-color:var(--line-strong);}
+/* Only for a pointer that hovers: a touch screen leaves :hover on the last chip
+   tapped, which looks half picked. */
+@media (hover:hover){ .chip:hover{border-color:var(--line-strong);background:var(--bg);} }
 .chip.active,
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
 .chip:disabled{opacity:.6;cursor:default;}
-
-/* ---- Footer ---- */
-.site-footer{
-  margin-top:32px;padding:20px 0 28px;
-  border-top:1px solid var(--line);background:var(--panel);
-  color:var(--ink-soft);font-size:13px;line-height:1.55;
+.chip .n{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+.chip.active .n,.chip[aria-pressed="true"] .n{color:rgba(255,255,255,.75);}
+/* A round badge with a white icon on a category or age color: in chips, cards and
+   headings. --c is the color; the icon says what the color means. */
+.ic{
+  display:inline-grid;place-items:center;flex:none;
+  width:var(--ic, 24px);height:var(--ic, 24px);border-radius:50%;
+  background:var(--c, var(--accent));color:#fff;
 }
-.site-footer p{max-width:900px;margin:0 0 8px;}   /* keep the fine print readable on wide pages */
-.site-footer p:last-child{margin-bottom:0;}
-.site-footer .sign-off{font-family:var(--font-display);font-weight:500;font-size:15px;color:var(--ink);margin-bottom:12px;}
-.site-footer .sign-off b{font-weight:800;}
-.site-footer .sign-off span{color:var(--gold);}
+.ic svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;}
+.chip.has-ic{padding-left:6px;}
+@media (hover:hover){ .chip.has-ic:hover{border-color:var(--c, var(--line-strong));} }
+.chip.has-ic[aria-pressed="true"],.chip.has-ic.active{background:var(--c, var(--ink));border-color:var(--c, var(--ink));}
+.chip.has-ic[aria-pressed="true"] .ic,.chip.has-ic.active .ic{background:rgba(255,255,255,.22);}
+/* On the night sky: glass, turning star gold when picked. */
+.page-intro .chip{border-color:rgba(255,255,255,.26);background:rgba(20,28,62,.5);color:#fff;font-weight:600;}
+@media (hover:hover){ .page-intro .chip:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);} }
+.page-intro .chip[aria-pressed="true"],.page-intro .chip.active{background:var(--star);border-color:var(--star);color:var(--ink);}
+.page-intro .chip .n{color:var(--sky-soft);}
+.page-intro .chip[aria-pressed="true"] .n{color:var(--ink);}
+.page-intro .chip.has-ic[aria-pressed="true"] .ic{background:var(--ink);color:#fff;}
+
+/* The current child's initial (kids.js), wherever a page offers something for them. */
+.kid-dot{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--star);color:var(--ink);font:700 12.5px/1 var(--font-display);}
+.page-intro .chip[aria-pressed="true"] .kid-dot{background:var(--ink);color:var(--star);}
+.chip.has-kid{padding-left:6px;}
+.kid-dots{display:inline-flex;}
+.kid-dots .kid-dot + .kid-dot{margin-left:-7px;box-shadow:0 0 0 2px var(--panel);}
+
+/* A dropdown that matches the chips beside it. */
+.select{
+  min-height:38px;max-width:100%;padding:0 32px 0 14px;border:1px solid var(--line);border-radius:var(--r-pill);
+  background:var(--panel) var(--select-arrow) no-repeat right 13px center;
+  color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;-webkit-appearance:none;appearance:none;
+}
+.select:hover{border-color:var(--line-strong);}
+
+/* What's narrowing a list right now, one chip each; tap one to drop it. */
+.x-chip{
+  display:inline-flex;align-items:center;gap:5px;flex:none;min-height:34px;padding:0 9px 0 13px;
+  border:0;border-radius:var(--r-pill);background:var(--ink);color:#fff;
+  font-family:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;
+}
+.x-chip:hover{background:var(--accent-hover);}
+.x-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;opacity:.8;}
+.x-chip.all{background:var(--panel);color:var(--ink);padding:0 13px;box-shadow:inset 0 0 0 1px var(--line);}
+.x-chip.all:hover{background:var(--bg);}
+
+a.chip{text-decoration:none;}
+a.chip:hover{color:var(--ink);}
+.page-intro a.chip:hover{color:#fff;}
+
+/* ---- A list: how many it holds and what's narrowing it above, and the button that
+   opens the rest of a section below. ---- */
+.list-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:20px;scroll-margin-top:16px;}
+.list-count:focus{outline:none;}   /* focus is only sent here to say where you are */
+.list-count{margin:0;font-family:var(--font-display);font-size:20px;font-weight:700;}
+.list-active{display:flex;flex-wrap:wrap;gap:6px;}
+.more-btn{margin-top:12px;}
+.more-btn svg{transition:transform .2s ease;}
+.more-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+@media (max-width: 860px){
+  .list-status{flex-wrap:nowrap;margin-top:16px;}
+  .list-count{flex:none;}
+  .list-active{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;margin-right:calc(-1 * var(--gutter));padding:1px var(--gutter) 1px 1px;scrollbar-width:none;}
+  .list-active::-webkit-scrollbar{display:none;}
+  .more-btn{width:100%;}
+}
+
+/* ---- Rows: one place on the map page, one provider on Classes. The parts: a round
+   icon, the name, a line about where, then badges. On phones the row opens in place
+   (.open, with .card-more under it): the name is a button that covers the whole row. ---- */
+.card.row{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-1);}
+.card.row:hover{border-color:var(--line-strong);}
+.card.row.selected,.card.row.open{border-color:color-mix(in srgb, var(--c, var(--accent)) 45%, var(--line));}
+.card.row.selected{box-shadow:0 0 0 3px color-mix(in srgb, var(--c, var(--accent)) 20%, transparent);}
+.row-head{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:13px 4px 13px 13px;}
+.row-head .ic{--ic:42px;}
+.card-name{margin:0;font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.24;letter-spacing:-.005em;text-wrap:pretty;overflow-wrap:anywhere;}
+.row-open{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;}
+.row-open::after{content:"";position:absolute;inset:0;border-radius:var(--r-md);}
+.row-open:focus-visible{outline:none;}
+.row-open:focus-visible::after{outline:2px solid var(--accent);outline-offset:2px;}
+.row-sub{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink-soft);}
+.row-badges{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px;}
+.cost-badge,.age-badge,.in-badge,.been-badge{
+  display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:12.5px;font-weight:600;line-height:1.45;white-space:nowrap;
+}
+.cost-badge.free{background:var(--done-bg);color:#28683F;}
+.cost-badge.paid{background:var(--gold-bg);color:var(--gold-ink);}
+.cost-badge.out-season{background:var(--bg);color:var(--ink-soft);box-shadow:inset 0 0 0 1px var(--line);}
+.age-badge{background:var(--info-bg);color:var(--info-ink);}
+.in-badge{background:var(--accent-tint);color:var(--accent-hover);}
+.been-badge{background:var(--star);color:var(--ink);}
+.row-side{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;}
+.row-chev{width:44px;display:grid;place-items:center;color:var(--ink-soft);pointer-events:none;}
+.row-chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease;}
+.card.open .row-chev svg{transform:rotate(180deg);}
+.card.row .card-more{padding:0 16px 14px;}
+/* What's inside: a note, a list of facts with an icon each, and the buttons. */
+.card-note{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink);text-wrap:pretty;}
+.info{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:13.5px;line-height:1.45;color:var(--ink-soft);}
+.info li{display:grid;grid-template-columns:17px minmax(0,1fr);gap:9px;}
+.info svg{width:17px;height:17px;margin-top:1px;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.75;}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}
+.card-actions .btn{flex:1 1 auto;padding:0 13px;}
+@media (max-width: 420px){ .row-head{gap:0 10px;padding-left:12px;} }
+
+/* Nothing to show: the star says so. */
+.empty{padding:36px 10px;text-align:center;color:var(--ink-soft);}
+.map-empty .brand-logo,.empty .brand-logo{display:block;margin:0 auto 10px;width:54px;height:54px;filter:none;}
+.map-empty .btn,.empty .btn{margin-top:14px;}
+
+/* A gold pill floating at the bottom of the screen: List/Map on the phone's map page;
+   "Show 23 places" or back up to the filters on Classes. One at a time. */
+.float-btn{
+  display:inline-flex;align-items:center;gap:8px;position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + var(--tabbar-h));z-index:600;min-height:50px;padding:0 24px;
+  border:0;border-radius:var(--r-pill);background:var(--star);color:var(--ink);
+  font-family:inherit;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(30,42,74,.34);cursor:pointer;
+}
+.float-btn:hover{background:var(--star-hover);}
+.float-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ---- Footer: the page ends on the little town in art/hills.svg, then the links,
+   the numbers to call, and the page's fine print in columns. ---- */
+.site-footer{margin-top:44px;color:var(--sky-soft);font-size:13.5px;line-height:1.6;}
+.foot-hills{overflow:hidden;}
+.foot-hills svg{display:block;width:100%;height:84px;}
+.foot-body{position:relative;margin-top:-2px;padding:28px 0 34px;background:var(--ink);}
+.site-footer a{color:#fff;text-underline-offset:2px;text-decoration-color:rgba(255,255,255,.4);}
+.site-footer a:hover{text-decoration-color:currentColor;}
+.foot-top{display:grid;grid-template-columns:minmax(200px,1fr) minmax(150px,.7fr) minmax(280px,1.6fr);gap:24px 48px;padding-bottom:24px;}
+.site-footer h2{margin:0 0 8px;font-family:var(--font-display);font-size:16px;font-weight:600;color:#fff;}
+.site-footer ul{list-style:none;margin:0;padding:0;}
+.sign-off{display:flex;align-items:center;gap:8px;margin:0;font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1;color:#fff;letter-spacing:-.02em;}
+.sign-off b{font-weight:inherit;color:var(--star);}
+.foot-tag{margin:8px 0 0;font-size:14.5px;}
+.foot-nav ul{display:grid;gap:4px;}
+.foot-nav a{text-decoration:none;font-weight:500;}
+.foot-nav a:hover{text-decoration:underline;}
+.foot-help ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 24px;}
+.foot-help b{font-weight:700;color:var(--star);}
+.foot-fine{padding-top:20px;border-top:1px solid rgba(255,255,255,.14);columns:2 420px;column-gap:48px;}
+.foot-fine p{break-inside:avoid;margin:0 0 12px;}
+.foot-fine strong{color:#fff;}
+@media (max-width: 860px){
+  .site-footer{margin-top:28px;}
+  .foot-hills svg{height:64px;}
+  .foot-top{grid-template-columns:1fr;gap:22px;}
+  .foot-nav ul{grid-template-columns:1fr 1fr;}
+  .foot-nav a,.foot-help a{display:inline-flex;align-items:center;min-height:40px;}
+  .foot-help ul{gap:0;}
+  .foot-fine{columns:1;}
+}
+@media print{ .site-nav,.scene,.foot-hills,.foot-top{display:none;} }
+
+/* Anything touch-driven gets 44px targets, tablets included. */
+@media (max-width: 860px), (pointer: coarse){
+  .btn,.chip,.select{min-height:44px;}
+  .select{font-size:16px;}
+  .x-chip{min-height:40px;}
+}

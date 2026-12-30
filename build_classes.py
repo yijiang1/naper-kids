@@ -21,7 +21,7 @@ import pathlib
 import re
 import sys
 
-from site_shell import SIGN_OFF, site_css, site_header
+from site_shell import STAR, fill_shell, site_css, site_header
 
 ROOT = pathlib.Path(__file__).parent
 DATA = ROOT / "classes.json"
@@ -113,14 +113,12 @@ def check(data):
 
 def render(data):
     template = TEMPLATE.read_text(encoding="utf-8")
-    for marker in ("__SITE_HEADER__", "/*__SITE_CSS__*/", "/*__KIDS_JS__*/", "__CLASSES_JSON__",
-                   "__COUNT__", "__UPDATED__"):
+    for marker in ("/*__SITE_CSS__*/", "/*__KIDS_JS__*/", "__CLASSES_JSON__",
+                   "__COUNT__", "__UPDATED__", "__STAR__"):
         if marker not in template:
             raise SystemExit("classes_template.html is missing the %s placeholder" % marker)
-    search = ('<div class="site-search"><input type="search" id="search" class="search-input" '
-              'placeholder="Search classes, e.g. ballet or chess" aria-label="Search classes" '
-              'enterkeyhint="search" autocomplete="off"></div>')
-    header = site_header("classes", search=search)
+    # The search box is in the page's title, not the header.
+    template = fill_shell(template, site_header("classes"), "mainstreet")
     payload = {"updated": data["updated"], "categories": CATEGORIES,
                "programs": [ordered(p) for p in data["programs"]]}
     # "</" can't appear inside the inline <script>, whatever a name or note holds.
@@ -129,8 +127,7 @@ def render(data):
     updated = "%s %d, %d" % (d.strftime("%B"), d.day, d.year)
     return (template.replace("/*__SITE_CSS__*/", site_css())
                     .replace("/*__KIDS_JS__*/", KIDS_JS.read_text(encoding="utf-8"))
-                    .replace("__SITE_HEADER__", header)
-                    .replace("__SIGN_OFF__", SIGN_OFF)
+                    .replace("__STAR__", STAR)
                     .replace("__COUNT__", str(len(data["programs"])))
                     .replace("__UPDATED__", updated)
                     .replace("__CLASSES_JSON__", blob))

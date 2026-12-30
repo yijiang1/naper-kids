@@ -1,0 +1,76 @@
+<!-- The Classes page: a row of little studios on main street after dark, one per
+     kind of class (dance, martial arts, music, art, swimming). Drawn for this site. -->
+<svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  <defs>
+    <radialGradient id="ms-glow"><stop offset="0" stop-color="#FFE6A8" stop-opacity=".85"/><stop offset="1" stop-color="#FFC94A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ms-halo"><stop offset=".45" stop-color="#FFF3CF" stop-opacity=".28"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ms-dusk"><stop offset="0" stop-color="#FFC38A" stop-opacity=".7"/><stop offset=".5" stop-color="#E58BA0" stop-opacity=".3"/><stop offset="1" stop-color="#8E7BC4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ms-spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></linearGradient>
+    <g id="ms-lamp"><circle cx="0" cy="-46" r="24" fill="url(#ms-glow)" class="sc-glow"/><path d="M0 0v-41M-4 0h8" stroke="#141B3A" stroke-width="2.6" stroke-linecap="round"/><path d="M-5-51H5l-1.6 10h-6.8z" fill="#FFE08A"/><path d="M-6.5-51h13L0-56.5z" fill="#141B3A"/></g>
+    <g id="ms-tree"><path d="M-2.5 0h5l-1-24h-3z" fill="#4A3352"/><circle cx="0" cy="-36" r="16" fill="#23686C"/><circle cx="-10" cy="-27" r="11" fill="#1D585F"/><circle cx="10" cy="-27" r="11" fill="#1D585F"/><circle cx="4" cy="-41" r="9" fill="#34857F"/></g>
+    <!-- a scalloped awning, 104 wide; the color comes from the shop -->
+    <g id="ms-awning"><path d="M4 0h96l6 15H-2z" fill="currentColor"/><path d="M-2 15h108v2a9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0z" fill="currentColor"/><path d="M20 0l-3.6 15v2a9 9 0 0 1-9 9M52 0v17" stroke="none" fill="none"/><path d="M20 0h16l-2 15H16zM52 0h16l2 15H52zM84 0h16l6 15H88z" fill="#fff" opacity=".85"/><path d="M16 15h18v2a9 9 0 0 1-18 0zM52 15h18v2a9 9 0 0 1-18 0zM88 15h18v2a9 9 0 0 1-18 0z" fill="#fff" opacity=".85"/></g>
+  </defs>
+
+  <g class="sc-moon"><circle cx="60" cy="36" r="54" fill="url(#ms-halo)"/><path d="M66 18a19 19 0 1 0 11 28 15.5 15.5 0 0 1-11-28z" fill="#FFF1C9"/></g>
+  <ellipse cx="420" cy="180" rx="400" ry="96" fill="url(#ms-dusk)"/>
+  <path d="M-240 200c90-2 170-10 240-30c60-26 130-30 200-14s150-22 240-10 150-12 220-4 70 6 100 4v54z" fill="#3B4688"/>
+
+  <!-- 1 dance -->
+  <g transform="translate(118 0)">
+    <path d="M0 178V76h108v102z" fill="#8A6BC0"/><path d="M-4 76h116v-7H-4z" fill="#6D50A2"/><path d="M34 69V54h40v15z" fill="#6D50A2"/>
+    <path d="M46 65c2-6 5-8 8-8s6 2 8 8" fill="none" stroke="#FFC94A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M9 108h62v56H9z" fill="#FFE3A3" class="sc-win"/><path d="M9 146h62" stroke="#B98A55" stroke-width="2.4"/>
+    <g fill="#5B3B86"><circle cx="38" cy="122" r="4.6"/><path d="M34.5 119c-1-4 1-6.5 3.5-6.5s4 2 3.5 5z" fill="#3A2558"/><path d="M36 127h4.5l1.5 10h-7.5z"/><path d="M26 141c4-6 20-6 25 0-7 3-18 3-25 0z" fill="#E98BB4"/></g>
+    <path d="M36 129l-10-9M41 129l10-9M37 143l-1.5 17M40.5 143l9 9" stroke="#5B3B86" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <path d="M79 112h22v66H79z" fill="#5B3B86"/><path d="M82.5 116h15v32h-15z" fill="#FFE3A3" class="sc-win"/><circle cx="96" cy="154" r="1.5" fill="#FFC94A"/>
+    <g transform="translate(2 88)" color="#C2417C"><use href="#ms-awning"/></g>
+  </g>
+
+  <!-- 2 martial arts -->
+  <g transform="translate(236 0)">
+    <path d="M0 178V88h108v90z" fill="#C65A4F"/><path d="M-6 88 14 66h80l20 22z" fill="#3D2A4D"/><path d="M-9 88h126v4H-9z" fill="#2E2040"/>
+    <circle cx="54" cy="78" r="6" fill="#FFF3DC"/>
+    <path d="M9 112h90v52H9z" fill="#FFE3A3" class="sc-win"/><path d="M39 112v52M69 112v52M9 138h90" stroke="#D59F61" stroke-width="1.2" opacity=".7"/>
+    <g stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M43 134l-3 13M40 148l-3 13M41 147l20-8"/><path d="M43 134l9 5M42 135l-7 5" stroke-width="3.4"/></g>
+    <path d="M38 145.5l6 1" stroke="#1E2A4A" stroke-width="2.4" stroke-linecap="round"/><circle cx="45" cy="126" r="4.8" fill="#D79A74"/><path d="M40.3 125.5c0-5 2.7-6.3 5.2-6 2.7.3 4 2.5 3.8 4.5-2.5.6-5-.8-6-.4s-1.4 2-3 1.9z" fill="#2B2130"/>
+    <path d="M76 141h11v19H76z" fill="#A84A4C"/><path d="M81.5 141v-29" stroke="#5B3248" stroke-width="1.6"/>
+  </g>
+
+  <!-- 3 music -->
+  <g transform="translate(354 0)">
+    <path d="M0 178V60h108v118z" fill="#4F74C9"/><path d="M-4 60h116v-7H-4z" fill="#3A59A6"/>
+    <g fill="#FFE3A3"><path d="M12 68h20v14H12zM44 68h20v14H44zM76 68h20v14H76z" class="sc-win"/></g>
+    <path d="M9 108h62v56H9z" fill="#FFE3A3" class="sc-win"/>
+    <path d="M14 164v-22c0-2 1-3 3-3h27v7h9v18z" fill="#2B2F5E"/><path d="M42 146h12v4H42z" fill="#fff"/>
+    <circle cx="61" cy="135" r="4.8" fill="#F2C5A0"/><path d="M56.5 133c0-4.5 2.5-6 5-5.7s4.5 2.2 4.3 5c-.2 2-1 3-1.5 5-1-3-4-5-7.8-4.3z" fill="#8A4A2B"/><path d="M58 141h6l1.5 14H57z" fill="#E4576B"/><path d="M59 144l-8 3" stroke="#F2C5A0" stroke-width="2.4" stroke-linecap="round"/><path d="M56 155h10M58 155v9M65 155v9" stroke="#5B3248" stroke-width="2"/>
+    <path d="M79 112h22v66H79z" fill="#2E4A8E"/><path d="M82.5 116h15v32h-15z" fill="#FFE3A3" class="sc-win"/><circle cx="96" cy="154" r="1.5" fill="#FFC94A"/>
+    <g transform="translate(2 88)" color="#E9A31B"><use href="#ms-awning"/></g>
+    <g fill="#FFE9B8" class="sc-notes"><path d="M52 44v-14l9-2v13a3.4 2.7 0 1 1-1.8-2.3V32l-5.4 1.2V45a3.4 2.7 0 1 1-1.8-1z"/><path d="M78 30V18l1.8.2c.6 3 4.7 3 3.7 7.3-.8-1.9-2-2.5-3.7-2.7V31A3.3 2.6 0 1 1 78 30z"/></g>
+  </g>
+
+  <!-- 4 art -->
+  <g transform="translate(472 0)">
+    <path d="M0 178V82h108v96z" fill="#E7B04B"/><path d="M0 82l54-26 54 26z" fill="#C98B2C"/><circle cx="54" cy="72" r="6" fill="#FFF3DC"/><path d="M50 72c0-3 2-4 4-4s4 1.4 4 3.4-2 1.6-2.6 2.6.2 2-1.4 2-4-1.4-4-4z" fill="#C2417C"/>
+    <path d="M9 108h62v56H9z" fill="#FFF0C9" class="sc-win"/>
+    <path d="M24 164l7-34M46 164l-7-34M35 128v-5" stroke="#8A5A2B" stroke-width="2"/><path d="M21 128h28v20H21z" fill="#fff" stroke="#8A5A2B" stroke-width="1.4"/><circle cx="29" cy="135" r="3.5" fill="#E9A31B"/><path d="M22 147l8-7 6 5 5-6 7 8z" fill="#2F8F9D"/>
+    <circle cx="60" cy="133" r="4.8" fill="#8C5A3C"/><g fill="#2B2130"><circle cx="57" cy="129" r="2.8"/><circle cx="61" cy="127.5" r="3"/><circle cx="64.5" cy="130" r="2.6"/></g><path d="M56.5 139h7.5l2 16H55z" fill="#4F74C9"/><path d="M57 143l-8-3" stroke="#8C5A3C" stroke-width="2.4" stroke-linecap="round"/><path d="M50 141l-3-3" stroke="#C2417C" stroke-width="2.2" stroke-linecap="round"/><path d="M58 155v9M63 155v9" stroke="#3A2558" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M79 112h22v66H79z" fill="#A86C1E"/><path d="M82.5 116h15v32h-15z" fill="#FFF0C9" class="sc-win"/><circle cx="96" cy="154" r="1.5" fill="#fff"/>
+    <g transform="translate(2 88)" color="#2E9E6B"><use href="#ms-awning"/></g>
+  </g>
+
+  <!-- 5 swimming -->
+  <g transform="translate(590 0)">
+    <path d="M0 178V72h120v106z" fill="#3E93A8"/><path d="M-4 72h128v-7H-4z" fill="#2C7386"/>
+    <path d="M44 58c3-4 6-4 9 0s6 4 9 0 6-4 9 0" fill="none" stroke="#CFF1F7" stroke-width="3" stroke-linecap="round"/>
+    <path d="M10 100h100v64H10z" fill="#E6FAFD" class="sc-win"/><path d="M10 134c8-5 16-5 25 0s16 5 25 0 16-5 25 0 16 5 25 0v30H10z" fill="#5CB8D6"/><path d="M10 147c8-4 16-4 25 0s16 4 25 0 16-4 25 0 16 4 25 0v17H10z" fill="#3E93C4"/>
+    <circle cx="58" cy="126" r="5.2" fill="#F2C5A0"/><path d="M52.5 125.5a5.6 5.6 0 0 1 11 0z" fill="#E4576B"/><path d="M53.5 126.5h9" stroke="#1E2A4A" stroke-width="1.8"/><path d="M64 131c5-9 10-9 14-3" fill="none" stroke="#F2C5A0" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M10 100h100M43 100v28M77 100v24" stroke="#2C7386" stroke-width="2"/>
+  </g>
+
+  <!-- light on the sidewalk, street, lamps and trees -->
+  <path d="M-3000 176h3760v32h-3760z" fill="#202A5A"/><path d="M-3000 176h3760v5h-3760z" fill="#4B5596"/>
+  <g fill="url(#ms-spill)"><path d="M127 178h62l12 20h-88zM245 178h90l12 20H233zM363 178h62l12 20h-88zM481 178h62l12 20h-88zM600 178h100l12 20H588z"/></g>
+  <use href="#ms-lamp" transform="translate(104 180)"/><use href="#ms-lamp" transform="translate(349 180)"/><use href="#ms-lamp" transform="translate(585 180)"/>
+  <use href="#ms-tree" transform="translate(62 180) scale(1.1)"/><use href="#ms-tree" transform="translate(18 182) scale(.85)"/><use href="#ms-tree" transform="translate(738 180) scale(1.15)"/>
+</svg>

@@ -1,0 +1,48 @@
+<!-- The parenting guide: a house on a hill at bedtime, a story in the lit window.
+     Drawn for this site. -->
+<svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  <defs>
+    <radialGradient id="bt-glow"><stop offset="0" stop-color="#FFE6A8" stop-opacity=".8"/><stop offset="1" stop-color="#FFC94A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bt-halo"><stop offset=".4" stop-color="#FFF3CF" stop-opacity=".30"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bt-dusk"><stop offset="0" stop-color="#FFC38A" stop-opacity=".72"/><stop offset=".5" stop-color="#E58BA0" stop-opacity=".3"/><stop offset="1" stop-color="#8E7BC4" stop-opacity="0"/></radialGradient>
+    <g id="bt-tree"><path d="M-2.5 0h5l-1-24h-3z" fill="#4A3352"/><circle cx="0" cy="-36" r="16" fill="#23686C"/><circle cx="-10" cy="-27" r="11" fill="#1D585F"/><circle cx="10" cy="-27" r="11" fill="#1D585F"/><circle cx="4" cy="-41" r="9" fill="#34857F"/></g>
+    <g id="bt-pine"><path d="M-1.8 0h3.6v-8h-3.6z" fill="#4A3352"/><path d="M0-52l11 18h-5l8 13h-5l8 14h-34l8-14h-5l8-13h-5z" fill="#1A4F59" stroke="#1A4F59" stroke-width="2" stroke-linejoin="round"/><path d="M0-52l5 9-5 3-5-3z" fill="#2E7A78"/></g>
+  </defs>
+
+  <!-- moon with a sleepy face, and a star hanging from it -->
+  <circle cx="450" cy="62" r="84" fill="url(#bt-halo)"/>
+  <g class="sc-bob">
+    <path d="M462 26a38 38 0 1 0 22 56 30 30 0 0 1-22-56z" fill="#FFF1C9"/>
+    <path d="M424 62q4 4 8 0" fill="none" stroke="#8A6A3A" stroke-width="2" stroke-linecap="round"/><path d="M428 76q5 4 9 1" fill="none" stroke="#8A6A3A" stroke-width="2" stroke-linecap="round"/><circle cx="419" cy="70" r="3.6" fill="#F6B9A0" opacity=".8"/>
+    <path d="M474 44v22" stroke="#FFF1C9" stroke-width="1.2" opacity=".7"/><path d="M474 64l2.7 5.5 6 .8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6-.8z" fill="#FFC94A" stroke="#FFC94A" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+
+  <ellipse cx="300" cy="232" rx="330" ry="110" fill="url(#bt-dusk)"/>
+  <path d="M-240 260c90-2 170-10 240-28c60-34 130-40 210-20s170-26 350-8v56z" fill="#46509A" opacity=".8"/>
+  <path d="M40 260c50-38 120-58 210-58s210 20 310 40v26H40z" fill="#202A5A"/>
+
+  <!-- picket fence -->
+  <g fill="#C9CFE6"><path d="M118 214l4-5 4 5v18h-8zM134 211l4-5 4 5v18h-8zM150 208l4-5 4 5v18h-8zM350 212l4-5 4 5v18h-8zM366 215l4-5 4 5v18h-8zM382 218l4-5 4 5v18h-8zM398 221l4-5 4 5v18h-8z"/><path d="M114 219.5l48-8 .6 3-48 8zM346 218.5l64 11-.6 3-64-11z"/></g>
+
+  <!-- house -->
+  <g transform="translate(176 0)">
+    <path d="M124 92V64h18v44z" fill="#9C4A52"/><path d="M121 64h24v-6h-24z" fill="#7C3743"/>
+    <g fill="none" stroke="#DDE2F5" stroke-width="3" stroke-linecap="round" class="sc-smoke"><path d="M133 50c-7-6 6-10 0-17s4-10 0-16"/></g>
+    <path d="M10 212V124h148v88z" fill="#F4E7D2"/><path d="M10 212V124h16v88z" fill="#E4D2BA"/>
+    <path d="M-4 128 84 62l88 66z" fill="#4B3A78"/><path d="M-4 128 84 62l8 6L16 128z" fill="#5E4A92"/>
+    <circle cx="84" cy="102" r="11" fill="#FFE3A3" class="sc-win"/><path d="M84 91v22M73 102h22" stroke="#C98B2C" stroke-width="2"/><circle cx="84" cy="102" r="11" fill="none" stroke="#fff" stroke-width="2.6"/>
+    <!-- the story window -->
+    <circle cx="58" cy="164" r="58" fill="url(#bt-glow)" class="sc-glow"/>
+    <path d="M26 138h64v48H26z" fill="#FFE3A3" class="sc-win"/>
+    <path d="M36 186c-1-16 2-26 11-26s13 9 13 26z" fill="#7A4FB0"/><circle cx="48" cy="154" r="6.4" fill="#8C5A3C"/><path d="M41.5 155c-1-7 2-10 7-10 5.5 0 7 4 6 9-2-3-6-4-8-3-2.2.9-3 2-5 4z" fill="#2B2130"/><path d="M41 151c-5 4-5 14-3 20" stroke="#2B2130" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M58 186c0-10 2-15 8-15s9 6 9 15z" fill="#E9A31B"/><circle cx="67" cy="166" r="5.2" fill="#8C5A3C"/><g fill="#2B2130"><circle cx="63" cy="161.5" r="2.8"/><circle cx="67" cy="160" r="3"/><circle cx="71" cy="162" r="2.7"/></g>
+    <path d="M52 174l9-3 9 4v9l-9-3-9 3z" fill="#fff"/><path d="M61 171v10" stroke="#C9CFE6" stroke-width="1.2"/><path d="M50 172l5 5" stroke="#8C5A3C" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M26 138h64v48H26zM22 188h72" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M22 190h72v5H22z" fill="#A84A4C"/><g fill="#34857F"><circle cx="30" cy="189" r="4"/><circle cx="43" cy="188" r="4.5"/><circle cx="58" cy="189" r="4"/><circle cx="72" cy="188" r="4.5"/><circle cx="86" cy="189" r="4"/></g><g fill="#FF9DB1"><circle cx="36" cy="186" r="2"/><circle cx="51" cy="185.5" r="2"/><circle cx="65" cy="186" r="2"/><circle cx="80" cy="185.5" r="2"/></g>
+    <!-- door -->
+    <path d="M108 212v-46a15 15 0 0 1 30 0v46z" fill="#2F7E98"/><path d="M114 178v-12a9 9 0 0 1 18 0v12z" fill="#FFE3A3" class="sc-win"/><circle cx="132" cy="192" r="1.9" fill="#FFC94A"/><path d="M102 212h42v5h-42z" fill="#C9B59A"/>
+  </g>
+  <path d="M284 217c4 14 26 24 60 43h-52c-14-16-22-30-30-43z" fill="#4B5596"/>
+
+  <use href="#bt-tree" transform="translate(94 226) scale(1.35)"/><use href="#bt-pine" transform="translate(48 240) scale(1.15)"/><use href="#bt-pine" transform="translate(20 252) scale(.8)"/>
+  <use href="#bt-tree" transform="translate(440 236) scale(1.5)"/><use href="#bt-pine" transform="translate(492 246) scale(1.25)"/><use href="#bt-pine" transform="translate(530 252) scale(1)"/>
+</svg>

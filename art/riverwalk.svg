@@ -1,0 +1,90 @@
+<!-- The map page: Naperville's Riverwalk at night, with the carillon tower, the
+     dandelion fountain and a covered bridge. Drawn for this site. -->
+<svg viewBox="0 0 760 180" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  <defs>
+    <radialGradient id="rw-glow"><stop offset="0" stop-color="#FFE6A8" stop-opacity=".85"/><stop offset="1" stop-color="#FFC94A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rw-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA3E0"/><stop offset="1" stop-color="#3E5DB0"/></linearGradient>
+    <radialGradient id="rw-halo"><stop offset=".45" stop-color="#FFF3CF" stop-opacity=".28"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="rw-dusk"><stop offset="0" stop-color="#FFC38A" stop-opacity=".75"/><stop offset=".5" stop-color="#E58BA0" stop-opacity=".32"/><stop offset="1" stop-color="#8E7BC4" stop-opacity="0"/></radialGradient>
+    <g id="rw-tree"><path d="M-2.5 0h5l-1-22h-3z" fill="#4A3352"/><circle cx="0" cy="-32" r="15" fill="#23686C"/><circle cx="-10" cy="-24" r="10" fill="#1D585F"/><circle cx="10" cy="-24" r="10" fill="#1D585F"/><circle cx="4" cy="-37" r="8" fill="#34857F"/></g>
+    <g id="rw-pine"><path d="M-1.8 0h3.6v-8h-3.6z" fill="#4A3352"/><path d="M0-52l11 18h-5l8 13h-5l8 14h-34l8-14h-5l8-13h-5z" fill="#1A4F59" stroke="#1A4F59" stroke-width="2" stroke-linejoin="round"/><path d="M0-52l5 9-5 3-5-3z" fill="#2E7A78"/></g>
+    <g id="rw-lamp"><circle cx="0" cy="-41" r="22" fill="url(#rw-glow)" class="sc-glow"/><path d="M0 0v-36" stroke="#141B3A" stroke-width="2.4" stroke-linecap="round"/><path d="M-4 0h8" stroke="#141B3A" stroke-width="2.4" stroke-linecap="round"/><path d="M-4.5-45h9l-1.5 9h-6z" fill="#FFE08A"/><path d="M-6-45h12l-6-5z" fill="#141B3A"/></g>
+  </defs>
+
+  <!-- moon -->
+  <g class="sc-moon"><circle cx="566" cy="80" r="40" fill="url(#rw-halo)"/><path d="M570.5 65.5a15.3 15.3 0 1 0 8.7 22.7 12.4 12.4 0 0 1-8.7-22.7z" fill="#FFF1C9"/></g>
+
+  <!-- the last of the sunset, then far hills -->
+  <ellipse cx="450" cy="156" rx="400" ry="74" fill="url(#rw-dusk)"/>
+  <path d="M-260 180C-150 178-70 166 0 146C70 118 130 112 200 128S330 112 400 122s110-22 190-14 110 22 170 14v58z" fill="#46509A" opacity=".75"/>
+  <path d="M-60 180c50-2 100-8 150-20 60-22 120-26 190-14s110-18 180-14 120-12 180-4 80 14 120 8v44z" fill="#35407F"/>
+
+  <!-- carillon tower -->
+  <g transform="translate(338 152)">
+    <ellipse cx="0" cy="0" rx="34" ry="5" fill="#141B3A" opacity=".5"/>
+    <path d="M-15 0-9.5-96h19L15 0z" fill="#5B78B8"/>
+    <g fill="#FFDF93"><path d="M-3-84h2.4v9H-3zM.8-84h2.4v9H.8zM-4-68h2.8v10H-4zM1.2-68H4v10H1.2zM-5-50h3.4v11H-5zM1.6-50H5v11H1.6zM-6-31h4v12h-4zM2-31h4v12H2z" class="sc-win"/></g>
+    <path d="M-18 0-10.5-98h4.4L-9.5 0z" fill="#F1E5D3"/><path d="M18 0 10.5-98H6.1L9.5 0z" fill="#CFBFB4"/>
+    <path d="M-1.3 0v-98h2.6V0z" fill="#E4D6C6"/>
+    <path d="M-13-98h26v4h-26zM-14.5-54h29v3h-29zM-16-22h32v3h-32z" fill="#F1E5D3"/>
+    <path d="M-9-98h18v-15H-9z" fill="#232C5E"/>
+    <g fill="#FFC94A"><path d="M-6.5-100c0-5 .8-7 2.3-7s2.3 2 2.3 7zM1.9-100c0-5 .8-7 2.3-7s2.3 2 2.3 7z"/></g>
+    <path d="M-12-98c-2.5-13-1-24 6-33 .8 10-1 21-2 33z" fill="#F1E5D3"/><path d="M12-98c2.5-13 1-24-6-33-.8 10 1 21 2 33z" fill="#CFBFB4"/>
+    <path d="M-1.6-98C-2-112-1.5-126 0-138c1.5 12 2 26 1.6 40z" fill="#E9DCCB"/>
+    <circle cx="0" cy="-139" r="2.4" fill="#FFC94A" class="sc-win"/>
+  </g>
+
+  <!-- river, from under the bridge to the front -->
+  <path d="M470 180c10-14 34-22 62-26 16-2 24-6 26-10h54c-2 8-12 14-26 19-22 7-34 10-38 17z" fill="url(#rw-water)"/>
+  <g stroke="#FFE3A0" stroke-width="1.6" stroke-linecap="round" opacity=".8" class="sc-shimmer"><path d="M556 154h20M540 161h14M520 168h22M508 175h12"/></g>
+
+  <!-- near ground -->
+  <path d="M-190 180c70-1 130-6 190-18c40-14 92-20 150-18s110 12 170 8 96-8 140 0c18 4 26 14 18 28v8H-190z" fill="#202A5A"/>
+  <path d="M560 180c8-12 30-18 52-22 30-6 90-12 148-6v36H560z" fill="#202A5A"/>
+
+  <!-- covered bridge -->
+  <g transform="translate(500 146)">
+    <path d="M6 0h14v12H6zM116 0h14v12h-14z" fill="#8F86A8"/><path d="M6 0h14v3H6zM116 0h14v3h-14z" fill="#B5ACC9"/>
+    <path d="M0-30h136V2H0z" fill="#A84A4C"/>
+    <path d="M8-30V2M18-30V2M28-30V2M108-30V2M118-30V2M128-30V2" stroke="#8C3A42" stroke-width="1.5"/>
+    <path d="M34-25h68v16H34z" fill="#FFDF93" class="sc-win"/>
+    <path d="M34-25l17 16 17-16 17 16 17-16M34-9h68M51-25v16M68-25v16M85-25v16" fill="none" stroke="#6E2D3B" stroke-width="2.2"/>
+    <path d="M-9-29 6-46h124l15 17z" fill="#3D2A4D"/><path d="M-9-29h154v3H-9z" fill="#2E2040"/>
+    <path d="M6-46h124" stroke="#5B4270" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- dandelion fountain -->
+  <g class="sc-side2" transform="translate(222 118)">
+    <circle r="34" fill="#CFE3FF" opacity=".10"/>
+    <g stroke="#DCEBFF" stroke-width="1.1" stroke-linecap="round" opacity=".95">
+      <path d="M0 0V-26M0 0l10-24M0 0l18.4-18.4M0 0l24-10M0 0h26M0 0l24 10M0 0-10-24M0 0l-18.4-18.4M0 0l-24-10M0 0h-26M0 0l-24 10M0 0l18.4 18.4M0 0l-18.4 18.4M0 0l10 24M0 0l-10 24"/>
+    </g>
+    <g fill="#fff" class="sc-spray"><circle cy="-26" r="2.3"/><circle cx="10" cy="-24" r="2"/><circle cx="18.4" cy="-18.4" r="2.3"/><circle cx="24" cy="-10" r="2"/><circle cx="26" r="2.3"/><circle cx="24" cy="10" r="2"/><circle cx="-10" cy="-24" r="2"/><circle cx="-18.4" cy="-18.4" r="2.3"/><circle cx="-24" cy="-10" r="2"/><circle cx="-26" r="2.3"/><circle cx="-24" cy="10" r="2"/><circle cx="18.4" cy="18.4" r="2"/><circle cx="-18.4" cy="18.4" r="2"/></g>
+    <circle r="3.6" fill="#FFC94A"/>
+    <path d="M-1.6 2h3.2v27h-3.2z" fill="#B9C7E8"/>
+    <path d="M-34 29c6 8 18 10 34 10s28-2 34-10z" fill="#8F9CCB"/><ellipse cx="0" cy="29" rx="34" ry="4.6" fill="#8FB4EE"/>
+  </g>
+
+  <!-- swing set, one child mid-swing -->
+  <g class="sc-side1" transform="translate(92 150)">
+    <g stroke="#F6A04D" stroke-width="3" stroke-linecap="round" fill="none"><path d="M-40 0l10-52M-20 0l-10-52M44 0 34-52M24 0l10-52M-30-52h64"/></g>
+    <g class="sc-swing" style="transform-origin:-10px -52px"><path d="M-14-52v35M-6-52v35" stroke="#DDE2F5" stroke-width="1.2"/><path d="M-17-17h14" stroke="#E4576B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-12-19c-1-8 1-13 5-13s5 5 4 13z" fill="#FFC94A"/><path d="M-5-19l9 1 1 7" fill="none" stroke="#7C93F0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="-37" r="5.2" fill="#F2C5A0"/><path d="M-12.5-38c0-5 3-7 6-6.6 3 .3 4.8 2.2 4.6 4.6-3 .8-6-1-7.6-.6-1.4.4-1.6 2.6-3 2.6z" fill="#5A3427"/><path d="M-6-29l-7-3" stroke="#F2C5A0" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g class="sc-swing sc-late" style="transform-origin:16px -52px"><path d="M12-52v35M20-52v35" stroke="#DDE2F5" stroke-width="1.2"/><path d="M9-17h14" stroke="#E4576B" stroke-width="3" stroke-linecap="round"/></g>
+  </g>
+
+  <!-- trees and lamps -->
+  <use href="#rw-pine" transform="translate(18 164) scale(.86)"/>
+  <use href="#rw-tree" transform="translate(166 150) scale(.9)"/>
+  <use href="#rw-lamp" transform="translate(274 152)"/>
+  <use href="#rw-tree" transform="translate(398 154) scale(1.1)"/>
+  <use href="#rw-pine" transform="translate(432 158) scale(.92)"/>
+  <use href="#rw-lamp" transform="translate(470 160)"/>
+  <use href="#rw-tree" transform="translate(668 158) scale(1.2)"/>
+  <use href="#rw-pine" transform="translate(704 160)"/>
+  <use href="#rw-pine" transform="translate(738 166) scale(1.25)"/>
+  <use href="#rw-lamp" transform="translate(640 162) scale(.92)"/>
+
+  <!-- a duck on the river -->
+  <g class="sc-bob" transform="translate(528 164)"><path d="M-8 0c0-4 3-5 7-5l5 1 3-3 1 4c0 3-3 4-7 4-5 0-9 0-9-1z" fill="#fff"/><circle cx="6.5" cy="-6.5" r="3" fill="#fff"/><path d="M9-6.5l4 .8-4 1z" fill="#F6A04D"/><circle cx="7.3" cy="-7.2" r=".7" fill="#141B3A"/></g>
+</svg>

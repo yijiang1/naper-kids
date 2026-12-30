@@ -29,7 +29,7 @@ adjust, `venues.json` is hand-curated.
 | 2.6 | More restaurants (and re-check menus) | 28 verified so far; some big names still blocked | Content | ☐ |
 | 3.1 | Filters + selected place in the URL | Text a link to your spouse | Small | ☐ |
 | 3.2 | Saved home location | Distance sort without a GPS prompt | Small | ☐ |
-| 3.3 | "Been there" log + surprise me | Remember, and break ties | Small | ☐ |
+| 3.3 | "Been there" log + surprise me | Remember, and break ties — both done; "longest since visit" sort still to do | Small | ☐ |
 | 4.1 | Data validation in tests/workflow | Catches hand-edit slips for free | Small | ☑ |
 | 4.2 | Dark mode | Bedtime planning | Small | ☐ |
 | 4.3 | Weekly link check | Dead websites get noticed | Small | ☐ |
@@ -142,12 +142,11 @@ or click a spot on the map) stored in `localStorage` as
 
 ### 3.3 "Been there" log and surprise me
 
-- A **Been here** button per card, storing dates in
-  `naperkids_visits_v1` (`{id: ["2026-08-03", …]}`). Card shows *Last
-  visit: Aug 3*.
-- Sort option **Longest since visit**.
-- A **Surprise me** button that picks a random place matching the current
-  filters and selects it. Cheap, and genuinely useful on indecisive days.
+- ☑ A **Been here** button per card: landed with My kids (Dec 2026), saved per
+  child in `nk-quests` (`visits`).
+- ☐ Sort option **Longest since visit**.
+- ☑ A **Surprise me** button that picks a random place matching the current
+  filters and selects it: the first of the quick picks (Dec 2026).
 
 Same per-browser caveat as favorites and votes; the footer already says so.
 

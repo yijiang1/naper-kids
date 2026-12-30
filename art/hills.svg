@@ -1,0 +1,18 @@
+<!-- The top edge of every footer: a little town at night. One navy shape, so it
+     runs straight into the footer (same color as --ink). Drawn for this site. -->
+<svg viewBox="0 0 1600 92" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+  <path d="M0 70c110-26 220-30 330-12s200 16 300-2 170-18 270-4 190 22 300 2 250-28 400 0v38H0z" fill="#AEB5DA" opacity=".55"/>
+  <g fill="#1E2A4A">
+    <path d="M0 92V80c120-16 230-20 340-10s210 14 320 2 200-12 300-2 220 14 330 0 210-10 310 6v16z"/>
+    <!-- tower and bridge near the middle, so phones see them too -->
+    <path d="M790 74l5-52 2-10 2.5-9L802 12l2 10 5 52z"/>
+    <path d="M848 74V58h58v16zM842 59l9-9h52l9 9z"/>
+    <!-- houses -->
+    <path d="M668 76V56l15-12 15 12v20zM690 50v-9h5v13zM706 76V60l12-9 12 9v16zM936 78V58l16-13 16 13v20zM958 52v-10h5v14z"/>
+    <path d="M356 76V54l17-13 17 13v22zM398 78V60l13-10 13 10v18zM1130 82V60l16-13 16 13v22zM1172 82V64l12-9 12 9v18zM88 86V64l16-13 16 13v22zM1452 82V62l16-13 16 13v20zM1494 84V68l11-8 11 8v16z"/>
+    <!-- trees -->
+    <path d="M640 78l10-30 10 30zM652 79l8-22 8 22zM745 76l10-32 10 32zM762 76l7-22 7 22zM920 78l8-26 8 26zM984 80l10-30 10 30zM1000 81l8-22 8 22zM330 78l10-32 10 32zM440 80l9-28 9 28zM456 81l7-20 7 20zM1100 84l10-32 10 32zM1210 84l10-30 10 30zM1226 85l8-20 8 20zM50 88l11-34 11 34zM140 86l10-30 10 30zM156 84l8-22 8 22zM1420 86l10-32 10 32zM1534 88l10-30 10 30zM560 80l9-26 9 26zM240 80l10-28 10 28zM256 80l7-20 7 20zM1330 84l9-28 9 28z"/>
+    <circle cx="828" cy="58" r="10"/><path d="M826 60h4v16h-4z"/><circle cx="1052" cy="60" r="11"/><path d="M1050 62h4v20h-4z"/><circle cx="520" cy="56" r="11"/><path d="M518 58h4v22h-4z"/><circle cx="200" cy="58" r="12"/><path d="M198 60h4v20h-4z"/><circle cx="1290" cy="62" r="11"/><path d="M1288 64h4v20h-4z"/>
+  </g>
+  <g fill="#FFC94A" class="sc-win"><path d="M679 60h7v8h-7zM714 64h7v7h-7zM948 62h8v8h-8zM368 59h9v9h-9zM407 65h7v7h-7zM1142 66h8v8h-8zM1180 69h7v7h-7zM100 70h8v8h-8zM1464 67h8v8h-8zM1501 71h7v7h-7zM860 62h34v6h-34z"/><path d="M797.5 24h2v5h-2zM797.5 36h2v5h-2zM797.5 48h2v5h-2z"/></g>
+</svg>
